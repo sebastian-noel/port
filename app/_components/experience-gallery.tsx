@@ -132,6 +132,19 @@ export function ExperienceGallery({
           </div>
         ))}
       </div>
+      <div className={styles.galleryDots} aria-label="Choose an image">
+        {slides.map((_, index) => (
+          <button
+            key={index}
+            type="button"
+            aria-label={`Show image ${index + 1}`}
+            aria-pressed={current === index}
+            onClick={() => goTo(index)}
+          >
+            <span />
+          </button>
+        ))}
+      </div>
       <div className={styles.galleryControls}>
         <span
           className={styles.imageCount}
@@ -141,19 +154,6 @@ export function ExperienceGallery({
           <span className="sr-only">Image </span>
           {current + 1} / {slides.length}
         </span>
-        <div className={styles.galleryDots} aria-label="Choose an image">
-          {slides.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={`Show image ${index + 1}`}
-              aria-pressed={current === index}
-              onClick={() => goTo(index)}
-            >
-              <span />
-            </button>
-          ))}
-        </div>
         <div className={styles.galleryArrows}>
           <button
             type="button"
