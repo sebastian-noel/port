@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Entry } from "../_content/entries";
 import styles from "./experiences.module.css";
 
@@ -14,11 +14,45 @@ export function ExperienceGallery({
   const [current, setCurrent] = useState(0);
   const slides = entry.gallery?.length ? entry.gallery : [null, null, null];
 
+  const destination = useRef<number | null>(null);
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    const viewport = track.current;
+    if (!viewport || manual || slides.length < 2) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    let visible = false;
+    function schedule() {
+      window.clearInterval(timer);
+      if (!visible || motion.matches || document.hidden || !viewport) return;
+      timer = window.setInterval(() => {
+        const width = viewport.clientWidth;
+        const next =
+          (Math.round(viewport.scrollLeft / width) + 1) % slides.length;
+        viewport.scrollTo({ left: next * width, behavior: "smooth" });
+      }, 5500);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    observer.observe(viewport);
+    motion.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+      motion.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [manual, slides.length]);
+
   function goTo(index: number) {
     const viewport = track.current;
     if (!viewport) return;
+    destination.current = (index + slides.length) % slides.length;
     viewport.scrollTo({
-      left: index * viewport.clientWidth,
+      left: destination.current * viewport.clientWidth,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -29,12 +63,21 @@ export function ExperienceGallery({
     <div
       className={styles.gallery}
       role="region"
+      onPointerDown={() => setManual(true)}
+      onFocusCapture={() => setManual(true)}
       aria-roledescription="carousel"
       aria-label={`${entry.title} image gallery`}
     >
       <div
         className={styles.galleryTrack}
         ref={track}
+        onPointerDown={() => {
+          destination.current = null;
+        }}
+        onWheel={() => {
+          destination.current = null;
+          setManual(true);
+        }}
         tabIndex={0}
         aria-label="Images. Use left and right arrow keys to browse."
         onScroll={() => {
@@ -46,8 +89,8 @@ export function ExperienceGallery({
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
           const index = {
-            ArrowLeft: Math.max(0, current - 1),
-            ArrowRight: Math.min(slides.length - 1, current + 1),
+            ArrowLeft: current - 1,
+            ArrowRight: current + 1,
             Home: 0,
             End: slides.length - 1,
           }[event.key];
@@ -90,7 +133,7 @@ export function ExperienceGallery({
       <div className={styles.galleryControls}>
         <span
           className={styles.imageCount}
-          aria-live="polite"
+          aria-live={manual ? "polite" : "off"}
           aria-atomic="true"
         >
           <span className="sr-only">Image </span>
@@ -113,8 +156,8 @@ export function ExperienceGallery({
           <button
             type="button"
             aria-label="Previous image"
-            disabled={current === 0}
-            onClick={() => goTo(current - 1)}
+            disabled={slides.length < 2}
+            onClick={() => goTo((destination.current ?? current) - 1)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m14 6-6 6 6 6" />
@@ -123,8 +166,8 @@ export function ExperienceGallery({
           <button
             type="button"
             aria-label="Next image"
-            disabled={current === slides.length - 1}
-            onClick={() => goTo(current + 1)}
+            disabled={slides.length < 2}
+            onClick={() => goTo((destination.current ?? current) + 1)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m10 6 6 6-6 6" />
