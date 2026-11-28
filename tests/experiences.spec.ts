@@ -86,23 +86,10 @@ test("timeline tracks scrolling, navigates anchors, and leaves mobile navigation
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/experiences");
-  const timeline = page.getByRole("navigation", {
-    name: "Experience timeline",
-  });
-  const jump = timeline.getByRole("link", { name: /Jan 2026.*Knight Hacks/ });
-  await jump.click();
-  await expect(page).toHaveURL(/#knight-hacks$/);
-  await expect(page.locator("#knight-hacks h2")).toBeFocused();
-  await expect(jump).toHaveAttribute("aria-current", "step");
-  await expect(page.locator("#knight-hacks details")).not.toHaveAttribute(
-    "open",
-  );
-  await page.locator("#fsec").scrollIntoViewIfNeeded();
-  await expect(
-    timeline.getByRole("link", { name: /May 2025.*FSEC/ }),
-  ).toHaveAttribute("aria-current", "step");
+  await expect(page.getByText("7 experiences", { exact: true })).toHaveCount(0);
+  await page.goto("/experiences#knight-hacks");
+  await expect(page.locator("#knight-hacks")).toBeInViewport();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(timeline).toBeHidden();
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await page.getByRole("button", { name: "Show all details" }).click();
   const mentors = page.getByRole("heading", { name: /^mentors?$/i });
@@ -122,8 +109,8 @@ test("rounded cards fit phone, tablet, wide desktop, and enlarged text", async (
   for (const width of [1600, 1280, 900, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.locator("#bny .experience-card")).toBeVisible();
-    const card = page.locator("#bny .experience-card");
-    expect((await card.boundingBox())!.width).toBeLessThanOrEqual(720);
+    const card = page.locator("#bny [aria-roledescription=carousel]");
+    expect((await card.boundingBox())!.width).toBeGreaterThan(width * 0.55);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

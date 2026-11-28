@@ -184,13 +184,7 @@ export function ExperienceResources({ entry }: { entry: Entry }) {
 
 export function ExperienceList({ items }: { items: Entry[] }) {
   return (
-    <ExperienceTimeline
-      items={items.map((entry) => ({
-        slug: entry.slug,
-        title: entry.organizationShortName ?? entry.title,
-        date: entry.startDate ? month(entry.startDate) : "",
-      }))}
-    >
+    <ExperienceTimeline>
       {items.map((entry) => (
         <article
           className={`timeline-entry ${styles.entry}`}

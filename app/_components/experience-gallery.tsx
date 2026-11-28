@@ -72,7 +72,7 @@ export function ExperienceGallery({
                 alt={photo.alt}
                 unoptimized={photo.src.endsWith(".gif")}
                 fill
-                sizes="(max-width: 840px) 92vw, (min-width: 1050px) 400px, 720px"
+                sizes="(max-width: 1150px) 90vw, 1060px"
               />
             ) : (
               <div className={styles.blankImage}>
