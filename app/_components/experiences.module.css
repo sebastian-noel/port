@@ -73,7 +73,7 @@
 }
 .cards {
   --rail-gap: clamp(16px, 3vw, 44px);
-  padding-inline-start: clamp(16px, 3vw, 44px);
+  padding-inline-start: calc(var(--rail-gap) + 10px);
 }
 .cardDate {
   position: relative;
@@ -154,7 +154,7 @@
   color: #e0e9f1;
 }
 .details {
-  border-top: 1px solid #639cc52e;
+  border-top: 0;
 }
 .details summary {
   display: flex;
@@ -202,7 +202,7 @@
   display: inline;
 }
 .detailsBody {
-  padding: 26px 0 8px;
+  padding: 20px clamp(16px, 3vw, 32px);
 }
 .details[open] .detailsBody {
   animation: details-enter 300ms ease both;
@@ -228,6 +228,7 @@
   color: var(--muted);
 }
 .gallery {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   border-radius: 16px;
@@ -521,12 +522,17 @@
   width: fit-content;
   gap: 0.75rem;
   padding: 0 1rem;
-  margin: 10px 0 0;
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  min-height: 44px;
+  margin: 0;
+  background: var(--canvas);
   border: 1px solid currentColor;
   border-radius: 8px;
   color: var(--highlight);
   font-weight: 650;
 }
 .details summary:hover {
-  background: #ff626914;
+  background: var(--surface);
 }

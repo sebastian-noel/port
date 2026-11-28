@@ -232,8 +232,7 @@ export function ExperienceList({ items }: { items: Entry[] }) {
             </div>
             <ExperienceGallery
               entry={{ title: entry.title, gallery: entry.gallery }}
-            />
-            <div className={styles.copy}>
+            >
               <details className={styles.details}>
                 <summary>
                   <span className={styles.showLabel}>Show more details</span>
@@ -278,7 +277,7 @@ export function ExperienceList({ items }: { items: Entry[] }) {
                   <ExperienceResources entry={entry} />
                 </div>
               </details>
-            </div>
+            </ExperienceGallery>
           </div>
         </article>
       ))}
