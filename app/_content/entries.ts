@@ -1384,7 +1384,7 @@ export const records: Entry[] = [
     slug: "knight-hacks",
     logo: { src: "/media/awards/knight-hacks-ix.svg", alt: "Knight Hacks" },
     title: "Knight Hacks",
-    role: "Mentor & Outreach Board Member",
+    role: "Mentor & Outreach",
     startDate: "2026-01",
     endDate: null,
     summary:
@@ -1396,7 +1396,7 @@ export const records: Entry[] = [
       "(bullet 4)",
     ],
     tone: "pale",
-    context: "Mentor & Outreach Board Member",
+    context: "Mentor & Outreach",
     published: false,
     featured: true,
     cover: {

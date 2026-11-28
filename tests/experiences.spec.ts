@@ -15,24 +15,10 @@ test("experience details open individually, globally, and with the keyboard", as
   await expect(first.locator("details")).toHaveAttribute("open", "");
   await expect(first.getByRole("link", { name: /LinkedIn/ })).toBeVisible();
   await expect(page.locator("details[open]")).toHaveCount(1);
-  await page
-    .getByRole("button", { name: "Show all details", exact: true })
-    .click();
-  await expect(page.locator("details[open]")).toHaveCount(7);
   await expect(
-    page.getByRole("button", { name: "Hide all details", exact: true }),
-  ).toHaveAttribute("aria-expanded", "true");
+    page.getByRole("button", { name: "Show all details" }),
+  ).toHaveCount(0);
   await disclosure.click();
-  await expect(page.locator("details[open]")).toHaveCount(6);
-  await expect(
-    page.getByRole("button", { name: "Show all details", exact: true }),
-  ).toHaveAttribute("aria-expanded", "false");
-  await page
-    .getByRole("button", { name: "Show all details", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Hide all details", exact: true })
-    .click();
   await expect(page.locator("details[open]")).toHaveCount(0);
 });
 
@@ -46,7 +32,7 @@ test("image carousels support controls and keyboard without leaving their bounds
     .getByRole("region", { name: "BNY image gallery" });
   await expect(
     gallery.getByRole("button", { name: "Previous image" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await gallery.getByRole("button", { name: "Next image" }).click();
   await expect(
     gallery.getByRole("button", { name: "Show image 2" }),
@@ -59,23 +45,23 @@ test("image carousels support controls and keyboard without leaving their bounds
   await page.keyboard.press("End");
   await expect(
     gallery.getByRole("button", { name: "Next image" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await page.keyboard.press("ArrowRight");
   await expect(
-    gallery.getByRole("button", { name: "Show image 3" }),
+    gallery.getByRole("button", { name: "Show image 1" }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(
-    gallery.getByRole("button", { name: "Show image 2" }),
+    gallery.getByRole("button", { name: "Show image 3" }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Home");
   await expect(
     gallery.getByRole("button", { name: "Previous image" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await gallery.getByRole("button", { name: "Show image 3" }).click();
   await expect(
     gallery.getByRole("button", { name: "Next image" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await expect(
     page.locator("#bny-spring").getByRole("button", { name: "Show image 1" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -91,7 +77,7 @@ test("timeline tracks scrolling, navigates anchors, and leaves mobile navigation
   await expect(page.locator("#knight-hacks")).toBeInViewport();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("combobox")).toHaveCount(0);
-  await page.getByRole("button", { name: "Show all details" }).click();
+  await page.locator("#ucf-ai summary").click();
   const mentors = page.getByRole("heading", { name: /^mentors?$/i });
   await expect(mentors).toHaveCount(1);
   await expect(
@@ -123,9 +109,8 @@ test("rounded cards fit phone, tablet, wide desktop, and enlarged text", async (
     }
   }
   await page.addStyleTag({ content: "html { font-size: 200%; }" });
-  await page
-    .getByRole("button", { name: "Show all details", exact: true })
-    .click();
+  for (const summary of await page.locator("article summary").all())
+    await summary.click();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

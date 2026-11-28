@@ -409,9 +409,8 @@ test("experience chronology and timeline descriptions", async ({
   ).toHaveCount(0);
   await expect(page.locator("details[open]")).toHaveCount(0);
   await expect(page.locator("#bny li").first()).not.toBeVisible();
-  await page
-    .getByRole("button", { name: "Show all details", exact: true })
-    .click();
+  for (const summary of await page.locator("article summary").all())
+    await summary.click();
   await expect(page.locator("details[open]")).toHaveCount(7);
   await expect(
     page.getByRole("heading", { name: "Links & Resources", exact: true }),
@@ -492,9 +491,8 @@ test("experience chronology and timeline descriptions", async ({
   for (const width of [1600, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/experiences");
-    await page
-      .getByRole("button", { name: "Show all details", exact: true })
-      .click();
+    for (const summary of await page.locator("article summary").all())
+      await summary.click();
     await expect(page.getByText(/99.5%/)).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath(`experiences-${width}.png`),
