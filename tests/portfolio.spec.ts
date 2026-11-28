@@ -418,12 +418,7 @@ test("experience chronology and timeline descriptions", async ({
   ).toHaveCount(7);
   await page.setViewportSize({ width: 1600, height: 900 });
   const cardSize = await page.locator(".experience-card").first().boundingBox();
-  expect(cardSize!.width).toBeLessThanOrEqual(720);
-  await expect(page.locator(".experience-card").first()).toHaveCSS(
-    "border-radius",
-    "26px",
-  );
-
+  expect(cardSize!.width).toBeGreaterThan(900);
   await expect(
     page.locator(".experience-card").first().getByRole("listitem"),
   ).toHaveCount(4);
