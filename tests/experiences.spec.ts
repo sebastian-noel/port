@@ -8,7 +8,7 @@ test("experience details open individually, globally, and with the keyboard", as
   const disclosure = first.locator("summary");
   await expect(page.locator("details[open]")).toHaveCount(0);
   await expect(first.getByRole("heading", { level: 2 })).toBeVisible();
-  await expect(first.getByText(/Building cloud infrastructure/)).toBeVisible();
+  await expect(first.getByText(/Built Azure infrastructure/)).toBeVisible();
   await expect(first.getByRole("link", { name: /LinkedIn/ })).not.toBeVisible();
   await disclosure.focus();
   await page.keyboard.press("Enter");

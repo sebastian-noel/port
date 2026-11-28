@@ -192,7 +192,10 @@ export function ExperienceList({ items }: { items: Entry[] }) {
           key={entry.slug}
           aria-labelledby={`${entry.slug}-role`}
         >
-          <div className={styles.cardDate}>
+          <div
+            className={styles.cardDate}
+            data-current={entry.endDate === null || undefined}
+          >
             <Dates entry={entry} />
           </div>
           <div

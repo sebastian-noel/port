@@ -71,7 +71,7 @@
   gap: 16px;
 }
 .cards {
-  border-inline-start: 1px solid #45627a;
+  --rail-gap: clamp(16px, 3vw, 44px);
   padding-inline-start: clamp(16px, 3vw, 44px);
 }
 .cardDate {
@@ -481,5 +481,47 @@
   .desktopTimeline a:hover,
   .desktopTimeline a:focus-visible {
     transform: none;
+  }
+}
+
+.entry {
+  position: relative;
+}
+.entry::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--rail-gap) - 1px);
+  top: 0.65em;
+  bottom: calc(-1 * var(--entry-gap, 54px) - 0.65em);
+  width: 1px;
+  background: #64819a;
+  transform-origin: top;
+}
+.entry:last-child::before {
+  bottom: 0;
+}
+.description {
+  max-inline-size: 40ch;
+  text-wrap: pretty;
+}
+@media (max-width: 840px) {
+  .entry {
+    --entry-gap: 36px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry[data-observed]::before {
+    transition: transform 450ms ease-out;
+  }
+  .entry[data-observed]:not([data-revealed])::before {
+    transform: scaleY(0);
+  }
+  .cardDate[data-current]::before {
+    animation: current-pulse 2.8s ease-in-out infinite;
+  }
+}
+@keyframes current-pulse {
+  50% {
+    opacity: 0.63;
   }
 }

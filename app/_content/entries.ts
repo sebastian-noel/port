@@ -1244,9 +1244,9 @@ export const records: Entry[] = [
     title: "BNY",
     role: "Software Engineer Intern",
     startDate: "2026-08",
-    endDate: null,
+    endDate: "2026-11",
     summary:
-      "Building cloud infrastructure, service monitoring, and recovery workflows for financial microservices.",
+      "Built Azure infrastructure to keep five financial services online and monitor their health.",
     bullets: [
       "Provisioned **Azure VMs** with **Terraform** to host **five Spring Boot** services via **Docker Compose** for repeatable builds.",
       "Balanced traffic across **two VMs** using **Azure Application Gateway** and health probes for node failover.",
@@ -1277,7 +1277,7 @@ export const records: Entry[] = [
     startDate: "2026-01",
     endDate: "2026-04",
     summary:
-      "Built automated issue detection and remediation for financial microservices.",
+      "Built a pipeline that detected faults and restored financial services in under 90 seconds.",
     bullets: [
       "Architected a **four-stage** fault-remediation agent pipeline with **Python**, **FastAPI**, and **Docker**, handling **more than ten** fault types end to end.",
       "Sped up fault detection by **75%** by parallelizing **Prometheus**, **Grafana**, and **Docker SDK** operations across **five Java Spring Boot** services.",
@@ -1309,7 +1309,7 @@ export const records: Entry[] = [
     startDate: "2026-01",
     endDate: "2026-04",
     summary:
-      "Studied efficient test-time adaptation for long videos, reducing repeated computation while preserving temporal context.",
+      "Studied how video models can adapt to new frames without reprocessing earlier footage.",
     bullets: [
       "Co-authored an **ECCV 2026** paper on a **Frame Forgetting Network** for **Test-Time Training**.",
       "Optimized long-form video segmentation by eliminating redundant sliding-window computations to process only **three frames** per update.",
@@ -1346,7 +1346,7 @@ export const records: Entry[] = [
     startDate: "2025-07",
     endDate: null,
     summary:
-      "Co-founded a graphics programming community at UCF and now lead its website and Discord bot development team.",
+      "Co-founded the club and lead the team building its website and Discord bot.",
     bullets: [
       "**Co-founded** the student organization, growing membership to **more than 200** through outreach and events.",
       "Led **ten developers** building the organization’s website with **TypeScript** and **Next.js**.",
@@ -1388,7 +1388,7 @@ export const records: Entry[] = [
     startDate: "2026-01",
     endDate: null,
     summary:
-      "Mentor students in the Kickstart program and support UCF’s software development and hackathon community through social media, tabling, and presentations.",
+      "Mentor four Kickstart students and introduce UCF students to the hackathon community.",
     bullets: [
       "Mentoring four students in the Kickstart Mentorship Program.",
       "(bullet 2)",
@@ -1432,7 +1432,7 @@ export const records: Entry[] = [
     startDate: "2026-05",
     endDate: "2026-07",
     summary:
-      "Investigated reproducible 3D reconstruction from photos and evaluated workflows for creating textured, riggable assets for Unity VR.",
+      "Turned photos into textured 3D models and documented the workflow for Unity VR.",
     bullets: [
       "Researched and validated a **four-stage photogrammetry pipeline**, converting photos into textured, **VR**-ready 3D assets.",
       "Evaluated **RealityScan** alignment and reconstruction workflows, producing **more than ten 3D models** to demonstrate pipeline reproducibility.",
@@ -1457,14 +1457,12 @@ export const records: Entry[] = [
   {
     collection: "experiences",
     slug: "fsec",
-    organizationShortName: "FSEC",
-    logoText: "FSEC",
-    title: "FSEC · Florida Solar Energy Center",
+    title: "Florida Solar Energy Center",
     role: "Software Engineer Intern",
     startDate: "2025-05",
     endDate: "2025-09",
     summary:
-      "Studied solar cell defects and electrical performance by combining image analysis with voltage prediction. Built photovoltaic image-processing pipelines and refactored Python and Marimo tooling.",
+      "Paired solar cell images with electrical measurements to study defects and predict voltage.",
     bullets: [
       "Engineered a **Python** multimodal pipeline aligning **2,075** solar cell images with IV performance data for photovoltaic defect analysis.",
       "Implemented wavelet-enhanced **LSTM** models for time-series analysis, achieving **77%** voltage prediction accuracy.",
@@ -1608,6 +1606,10 @@ export const entries = visibleEntries(records, site.indexable);
 export function collectionEntries(collection: Collection) {
   const items = entries.filter((entry) => entry.collection === collection);
   return collection === "experiences"
-    ? items.sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""))
+    ? items.sort(
+        (a, b) =>
+          Number(b.endDate === null) - Number(a.endDate === null) ||
+          (b.startDate ?? "").localeCompare(a.startDate ?? ""),
+      )
     : items;
 }
