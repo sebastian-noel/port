@@ -253,7 +253,6 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   background: #234765;
 }
 .slide:nth-child(2) {

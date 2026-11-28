@@ -14,6 +14,7 @@ export function ExperienceGallery({
   const [current, setCurrent] = useState(0);
   const slides = entry.gallery?.length ? entry.gallery : [null, null, null];
 
+  const destination = useRef<number | null>(null);
   const [manual, setManual] = useState(false);
   useEffect(() => {
     const viewport = track.current;
@@ -49,8 +50,9 @@ export function ExperienceGallery({
   function goTo(index: number) {
     const viewport = track.current;
     if (!viewport) return;
+    destination.current = (index + slides.length) % slides.length;
     viewport.scrollTo({
-      left: ((index + slides.length) % slides.length) * viewport.clientWidth,
+      left: destination.current * viewport.clientWidth,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -69,6 +71,13 @@ export function ExperienceGallery({
       <div
         className={styles.galleryTrack}
         ref={track}
+        onPointerDown={() => {
+          destination.current = null;
+        }}
+        onWheel={() => {
+          destination.current = null;
+          setManual(true);
+        }}
         tabIndex={0}
         aria-label="Images. Use left and right arrow keys to browse."
         onScroll={() => {
@@ -148,7 +157,7 @@ export function ExperienceGallery({
             type="button"
             aria-label="Previous image"
             disabled={slides.length < 2}
-            onClick={() => goTo(current - 1)}
+            onClick={() => goTo((destination.current ?? current) - 1)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m14 6-6 6 6 6" />
@@ -158,7 +167,7 @@ export function ExperienceGallery({
             type="button"
             aria-label="Next image"
             disabled={slides.length < 2}
-            onClick={() => goTo(current + 1)}
+            onClick={() => goTo((destination.current ?? current) + 1)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m10 6 6 6-6 6" />
