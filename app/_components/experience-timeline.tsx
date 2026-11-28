@@ -31,6 +31,7 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
         entries.forEach(({ target, isIntersecting }) => {
           if (!isIntersecting) return;
           reveal.unobserve(target);
+          target.setAttribute("data-revealed", "");
           if (preference.matches || target.contains(document.activeElement))
             return;
           const card = target.querySelector("[data-experience-card]");
@@ -49,6 +50,7 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
       { threshold: 0.08 },
     );
     cards.forEach((card) => {
+      card.setAttribute("data-observed", "");
       reveal.observe(card);
     });
     details.forEach((detail) => detail.addEventListener("toggle", syncDetails));
@@ -58,6 +60,7 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
 
     return () => {
       reveal.disconnect();
+      cards.forEach((card) => card.removeAttribute("data-observed"));
       finishAnimations();
       details.forEach((detail) =>
         detail.removeEventListener("toggle", syncDetails),
