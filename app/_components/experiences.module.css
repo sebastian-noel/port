@@ -1,4 +1,5 @@
 .experiences {
+  overflow-x: clip;
   --timeline-progress: 0;
   --muted: #b1c7db;
   --surface: #102e4a;
