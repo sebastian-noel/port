@@ -202,7 +202,8 @@
   display: inline;
 }
 .detailsBody {
-  padding: 20px clamp(16px, 3vw, 32px);
+  clear: both;
+  padding: 20px 0;
 }
 .details[open] .detailsBody {
   animation: details-enter 300ms ease both;
@@ -231,8 +232,8 @@
   position: relative;
   min-width: 0;
   overflow: hidden;
-  border-radius: 16px;
-  background: #193b58;
+  display: flow-root;
+  border-bottom: 1px solid #45627a;
 }
 .galleryTrack {
   display: flex;
@@ -240,7 +241,7 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  border-radius: 16px;
+  border-start-end-radius: clamp(24px, 5vw, 72px);
 }
 .galleryTrack::-webkit-scrollbar {
   display: none;
@@ -284,19 +285,24 @@
   stroke-width: 1;
 }
 .galleryControls {
+  float: right;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 20px;
+  padding-block: 6px;
 }
 .imageCount {
-  min-width: 64px;
+  white-space: nowrap;
   color: #d0dfea;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .galleryDots {
+  position: relative;
+  margin: -44px auto 0;
+  width: fit-content;
+  max-width: 100%;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -311,8 +317,8 @@
   border-radius: 50%;
 }
 .galleryDots button span {
-  width: 6px;
-  height: 6px;
+  width: 16px;
+  height: 3px;
   border-radius: 8px;
   background: #88a5bb;
   transition:
@@ -430,28 +436,6 @@
     padding-inline: 14px;
   }
 
-  .gallery,
-  .galleryTrack {
-    border-radius: 14px;
-  }
-  .slide {
-    aspect-ratio: 4 / 3;
-  }
-  .galleryControls {
-    padding-inline: 14px;
-    gap: 0;
-  }
-  .galleryDots button {
-    width: 44px;
-  }
-  .imageCount {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   .identity {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -518,21 +502,39 @@
     transform: scaleY(0);
   }
 }
+.gallery .details {
+  border: 0;
+  display: flow-root;
+}
+.gallery .details[open] {
+  display: block;
+}
 .details summary {
   width: fit-content;
-  gap: 0.75rem;
-  padding: 0 1rem;
-  position: absolute;
-  inset-block-start: 10px;
-  inset-inline-end: 10px;
-  min-height: 44px;
+  min-height: 56px;
   margin: 0;
-  background: var(--canvas);
-  border: 1px solid currentColor;
-  border-radius: 8px;
+  padding: 0;
+  gap: 0.4rem;
   color: var(--highlight);
   font-weight: 650;
 }
 .details summary:hover {
-  background: var(--surface);
+  text-decoration: underline;
+}
+@media (min-width: 841px) {
+  .identity h2 {
+    font-size: clamp(1.8rem, 3.3vw, 3rem);
+    line-height: 1.08;
+  }
+}
+@media (max-width: 600px) {
+  .galleryControls {
+    gap: 2px;
+  }
+  .galleryArrows {
+    gap: 0;
+  }
+  .details summary {
+    font-size: 0.9375rem;
+  }
 }
