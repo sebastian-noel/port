@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Entry } from "../_content/entries";
 import styles from "./experiences.module.css";
 
 export function ExperienceGallery({
   entry,
+  children,
 }: {
+  children: ReactNode;
   entry: Pick<Entry, "title" | "gallery">;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -175,6 +177,7 @@ export function ExperienceGallery({
           </button>
         </div>
       </div>
+      {children}
     </div>
   );
 }
