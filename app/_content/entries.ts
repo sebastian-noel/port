@@ -1273,7 +1273,7 @@ export const records: Entry[] = [
     summary:
       "Built automated issue detection and remediation for financial microservices.",
     bullets: [
-      "Architected a **4-stage** fault-remediation agent pipeline with **Python**, **FastAPI**, and **Docker**, handling **more than 10** fault types end to end.",
+      "Architected a **4-stage** fault-remediation agent pipeline with **Python**, **FastAPI**, and **Docker**, handling **10+** fault types end to end.",
       "Sped up fault detection by **75%** by parallelizing **Prometheus**, **Grafana**, and **Docker SDK** operations across **5 Java Spring Boot** services.",
       "Achieved microservice health remediation in **under 90 seconds** by routing edge cases to an **LLM** fallback and persisting results to **PostgreSQL**.",
       "Trained **IsolationForest**, **RandomForest**, and **XGBoost** on **4,250** samples to classify **6** microservice fault types.",
@@ -1338,7 +1338,7 @@ export const records: Entry[] = [
     summary:
       "Co-founded a graphics programming community at UCF and now lead its website and Discord bot development team.",
     bullets: [
-      "**Co-founded** the student organization, growing membership to **more than 200** through outreach and events.",
+      "**Co-founded** the student organization, growing membership to **200+** through outreach and events.",
       "Led **10 developers** building the organization’s website with **TypeScript** and **Next.js**.",
       "Reduced website deployment time by **25%** with **Docker** and **GitHub Actions CI/CD**.",
     ],
@@ -1422,8 +1422,8 @@ export const records: Entry[] = [
       "Investigated reproducible 3D reconstruction from photos and evaluated workflows for creating textured, riggable assets for Unity VR.",
     bullets: [
       "Researched and validated a **4-stage photogrammetry pipeline**, converting photos into textured, **VR**-ready 3D assets.",
-      "Evaluated **RealityScan** alignment and reconstruction workflows, producing **more than 10 3D models** to demonstrate pipeline reproducibility.",
-      "Authored a **23-page research guide** and **more than 17 minutes** of tutorials documenting methods, tradeoffs, and common pitfalls.",
+      "Evaluated **RealityScan** alignment and reconstruction workflows, producing **10+ 3D models** to demonstrate pipeline reproducibility.",
+      "Authored a **23-page research guide** and **17+ minutes** of tutorials documenting methods, tradeoffs, and common pitfalls.",
       "Used **Blender** decimation to simplify geometry by **99.5%**, from **2,000,000** to **10,000**, for **VR** applications.",
     ],
     tone: "slate",
