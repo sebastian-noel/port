@@ -192,10 +192,7 @@ export function ExperienceList({ items }: { items: Entry[] }) {
           key={entry.slug}
           aria-labelledby={`${entry.slug}-role`}
         >
-          <div
-            className={styles.cardDate}
-            data-current={entry.endDate === null || undefined}
-          >
+          <div className={styles.cardDate}>
             <Dates entry={entry} />
           </div>
           <div
@@ -220,10 +217,15 @@ export function ExperienceList({ items }: { items: Entry[] }) {
                   </span>
                 )}
               </div>
-              <div>
+              <div className={styles.identityText}>
                 <h2 id={`${entry.slug}-role`} tabIndex={-1}>
                   {entry.role}
                 </h2>
+                {entry.previousRole && (
+                  <p className={styles.previousRole}>
+                    Prev {entry.previousRole}
+                  </p>
+                )}
                 <p className={`organization ${styles.organization}`}>
                   {entry.title}
                 </p>

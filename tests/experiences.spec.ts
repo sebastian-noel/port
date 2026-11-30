@@ -85,14 +85,18 @@ test("timeline tracks scrolling, navigates anchors, and leaves mobile navigation
   ).toBeVisible();
 });
 
-test("rounded cards fit phone, tablet, wide desktop, and enlarged text", async ({
+test("experience headings fit one line and the layout supports enlarged text", async ({
   page,
 }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/experiences");
-  for (const width of [1600, 1280, 900, 768, 390, 320]) {
+  await page.evaluate(() => document.fonts.ready);
+  const gpk = page.locator("#graphics-programming-knights");
+  await expect(gpk.getByRole("heading", { level: 2 })).toHaveText("Dev Lead");
+  await expect(gpk.getByText("Prev Co-founder & Secretary")).toBeVisible();
+  for (const width of [1600, 1280, 1100, 900, 768, 481, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.locator("#bny .experience-card")).toBeVisible();
     const card = page.locator("#bny [aria-roledescription=carousel]");
@@ -102,6 +106,16 @@ test("rounded cards fit phone, tablet, wide desktop, and enlarged text", async (
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const wrappedTitles = await page
+      .locator(".timeline-entry h2")
+      .evaluateAll((headings) =>
+        headings.flatMap((heading) => {
+          const range = document.createRange();
+          range.selectNodeContents(heading);
+          return range.getClientRects().length > 1 ? [heading.textContent] : [];
+        }),
+      );
+    expect(wrappedTitles, `Wrapped role titles at ${width}px`).toEqual([]);
     if (width === 1280 || width === 390) {
       await page.screenshot({
         path: testInfo.outputPath(`experiences-${width}.png`),

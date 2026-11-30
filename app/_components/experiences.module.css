@@ -1,6 +1,6 @@
 .experiences {
   overflow-x: clip;
-  --timeline-progress: 0;
+  --marker-top: 11px;
   --muted: #b1c7db;
   --surface: #102e4a;
   --highlight: #ff6269;
@@ -39,51 +39,28 @@
   background: #234865;
 }
 .cards {
+  --rail-gap: clamp(16px, 3vw, 44px);
+  --entry-gap: clamp(32px, 4vw, 52px);
   min-width: 0;
+  padding-inline-start: calc(var(--rail-gap) + 10px);
 }
 .experiences .entry {
+  position: relative;
   padding: 0;
   scroll-margin-top: 24px;
 }
 .entry + .entry {
-  margin-top: 54px;
-}
-.cardDate {
-  margin: 0 0 12px 6px;
-}
-.cardDate :global(.dates) {
-  margin: 0;
-  background: transparent;
-  color: var(--muted);
-}
-.entry .card {
-  display: grid;
-  gap: 24px;
-  padding: 24px 0 0;
-  border-top: 1px solid #64819a;
-  background: transparent;
-}
-.copy {
-  grid-column: 1 / -1;
-}
-.identity {
-  display: grid;
-  align-content: start;
-  gap: 16px;
-}
-.cards {
-  --rail-gap: clamp(16px, 3vw, 44px);
-  padding-inline-start: calc(var(--rail-gap) + 10px);
+  margin-top: var(--entry-gap);
 }
 .cardDate {
   position: relative;
-  margin-left: 0;
+  margin: 0 0 12px;
 }
 .cardDate::before {
   content: "";
   position: absolute;
-  top: 0.65em;
-  left: calc(-1 * clamp(16px, 3vw, 44px) - 5px);
+  top: calc(var(--marker-top) - 4px);
+  inset-inline-start: calc(-1 * var(--rail-gap) - 5px);
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -91,13 +68,56 @@
   box-shadow: 0 0 0 4px var(--canvas);
 }
 .cardDate :global(.dates) {
+  margin: 0;
+  background: transparent;
   color: var(--muted);
 }
-@media (min-width: 841px) {
+.cardDate time {
+  white-space: nowrap;
+}
+.entry .card {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  background: transparent;
+}
+.identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 16px;
+}
+.description {
+  grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
   .identity {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.85fr);
-    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.72fr);
   }
+  .description {
+    grid-column: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .cards {
+    --rail-gap: 24px;
+    --date-width: 94px;
+    padding-inline-start: calc(var(--date-width) + var(--rail-gap) + 13px);
+  }
+  .cardDate {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(100% + var(--rail-gap) + 13px);
+    width: var(--date-width);
+    margin: 0;
+    text-align: end;
+  }
+  .cardDate::before {
+    inset-inline-start: auto;
+    inset-inline-end: -16px;
+  }
+}
+@media (min-width: 841px) {
   .gallery .slide {
     aspect-ratio: 2.6;
   }
@@ -133,14 +153,19 @@
   object-fit: contain;
 }
 .identity h2 {
-  margin: 0 0 8px;
-  font-size: clamp(23px, 2.4vw, 30px);
+  margin: 0 0 4px;
+  font-size: clamp(1.0625rem, 2.1vw, 1.5rem);
   line-height: 1.2;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .identity h2:focus {
   outline: none;
+}
+.previousRole {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 .identity .organization {
   font-size: 16px;
@@ -233,7 +258,6 @@
   min-width: 0;
   overflow: hidden;
   display: flow-root;
-  border-bottom: 1px solid #45627a;
 }
 .galleryTrack {
   display: flex;
@@ -317,8 +341,8 @@
   border-radius: 50%;
 }
 .galleryDots button span {
-  width: 16px;
-  height: 3px;
+  width: 6px;
+  height: 6px;
   border-radius: 8px;
   background: #88a5bb;
   transition:
@@ -405,13 +429,6 @@
     max-width: 100%;
     margin-inline: auto;
   }
-  .entry + .entry {
-    margin-top: 36px;
-  }
-  .identity h2 {
-    font-size: 1.5rem;
-    font-weight: 650;
-  }
   .identity .organization,
   .description,
   .detailsBody li,
@@ -436,17 +453,35 @@
     padding-inline: 14px;
   }
 
-  .identity {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
+  .identityText {
+    display: contents;
   }
-  .description {
+  .identity .organization {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+  }
+  .identity h2,
+  .previousRole {
     grid-column: 1 / -1;
+    margin: 0;
+  }
+  .identity {
+    column-gap: 10px;
   }
   .logo {
-    width: 70px;
-    height: 70px;
-    flex-basis: 70px;
+    grid-row: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .logo[data-logo="bny"] {
+    font-size: 15px;
+  }
+  .logo img {
+    width: 28px;
+    height: 28px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -469,15 +504,12 @@
   }
 }
 
-.entry {
-  position: relative;
-}
 .entry::before {
   content: "";
   position: absolute;
   inset-inline-start: calc(-1 * var(--rail-gap) - 1px);
-  top: 0.65em;
-  bottom: calc(-1 * var(--entry-gap, 54px) - 0.65em);
+  top: var(--marker-top);
+  bottom: calc(-1 * (var(--entry-gap) + var(--marker-top)));
   width: 1px;
   background: #64819a;
   transform-origin: top;
@@ -488,11 +520,6 @@
 .description {
   max-inline-size: 40ch;
   text-wrap: pretty;
-}
-@media (max-width: 840px) {
-  .entry {
-    --entry-gap: 36px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .entry[data-observed]::before {
@@ -520,12 +547,6 @@
 }
 .details summary:hover {
   text-decoration: underline;
-}
-@media (min-width: 841px) {
-  .identity h2 {
-    font-size: clamp(1.8rem, 3.3vw, 3rem);
-    line-height: 1.08;
-  }
 }
 @media (max-width: 600px) {
   .galleryControls {

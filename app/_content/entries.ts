@@ -42,6 +42,7 @@ export type Entry = {
   teamProfiles?: { name: string; href: string }[];
   event?: string;
   role?: string;
+  previousRole?: string;
   organizationShortName?: string;
   logo?: { src: string; alt: string };
   logoText?: string;
@@ -1342,7 +1343,8 @@ export const records: Entry[] = [
     organizationShortName: "Graphics Programming Knights",
     logoText: "GPK",
     title: "Graphics Programming Knights",
-    role: "Co-founder, Secretary & Software Engineer Lead",
+    role: "Dev Lead",
+    previousRole: "Co-founder & Secretary",
     startDate: "2025-07",
     endDate: null,
     summary:
@@ -1353,7 +1355,7 @@ export const records: Entry[] = [
       "Reduced website deployment time by **25%** with **Docker** and **GitHub Actions CI/CD**.",
     ],
     tone: "deep",
-    context: "Co-founder, Secretary & Software Engineer Lead",
+    context: "Dev Lead",
     published: false,
     featured: true,
     cover: {
@@ -1368,12 +1370,12 @@ export const records: Entry[] = [
     ],
     roles: [
       {
-        title: "Software Engineer Lead",
+        title: "Dev Lead",
         startDate: "2026-05",
         endDate: null,
       },
       {
-        title: "Co-founder, Secretary",
+        title: "Co-founder & Secretary",
         startDate: "2025-07",
         endDate: "2026-04",
       },
