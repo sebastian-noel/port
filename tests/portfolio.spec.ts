@@ -377,12 +377,12 @@ test("experience chronology and timeline descriptions", async ({
 }, testInfo) => {
   const items = collectionEntries("experiences");
   expect(items.map((e) => e.startDate ?? "")).toEqual([
+    "2026-01",
+    "2025-07",
     "2026-08",
     "2026-05",
     "2026-01",
     "2026-01",
-    "2026-01",
-    "2025-07",
     "2025-05",
   ]);
   expect(() =>
@@ -402,33 +402,24 @@ test("experience chronology and timeline descriptions", async ({
   ).toHaveText(["Home", "Experiences", "Projects", "About"]);
   await expect(page.getByText("Future experience 1")).toHaveCount(0);
   await expect(
-    page.locator(".experience-card").first().getByRole("heading", { level: 2 }),
+    page.locator("#bny").getByRole("heading", { level: 2 }),
   ).toHaveText("Software Engineer Intern");
   await expect(
     page.locator(".experience-card a[href^='/experiences/']"),
   ).toHaveCount(0);
+  await expect(page.locator("details[open]")).toHaveCount(0);
+  await expect(page.locator("#bny li").first()).not.toBeVisible();
+  for (const summary of await page.locator("article summary").all())
+    await summary.click();
+  await expect(page.locator("details[open]")).toHaveCount(7);
   await expect(
     page.getByRole("heading", { name: "Links & Resources", exact: true }),
   ).toHaveCount(7);
   await page.setViewportSize({ width: 1600, height: 900 });
-  expect(
-    await page.locator(".experience-card li").evaluateAll((items) =>
-      items.every((item) => {
-        const range = document.createRange();
-        range.selectNodeContents(item);
-        return (
-          new Set(
-            Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
-          ).size === 1
-        );
-      }),
-    ),
-  ).toBe(true);
-
-  await expect(
-    page.locator(".experience-card").first().getByRole("listitem"),
-  ).toHaveCount(4);
-  await expect(page.locator("time").first()).toHaveText("Aug 2026");
+  const cardSize = await page.locator(".experience-card").first().boundingBox();
+  expect(cardSize!.width).toBeGreaterThan(900);
+  await expect(page.locator("#bny").getByRole("listitem")).toHaveCount(4);
+  await expect(page.locator("#bny time")).toHaveText(["Aug 2026", "Nov 2026"]);
   const bny = page.locator("#bny");
   await expect(bny.locator("li strong")).toContainText([
     "Azure VMs",
@@ -478,6 +469,8 @@ test("experience chronology and timeline descriptions", async ({
   await expect(fsec.locator("time")).toHaveText(["May 2025", "Sep 2025"]);
   await expect(fsec.getByRole("listitem")).toHaveCount(3);
   await page.goto("/experiences#knight-hacks");
+  await page.reload();
+  await page.locator("#knight-hacks summary").click();
   await expect(
     page
       .locator("#knight-hacks .experience-roles")
@@ -498,6 +491,8 @@ test("experience chronology and timeline descriptions", async ({
   for (const width of [1600, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/experiences");
+    for (const summary of await page.locator("article summary").all())
+      await summary.click();
     await expect(page.getByText(/99.5%/)).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath(`experiences-${width}.png`),

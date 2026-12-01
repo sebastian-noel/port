@@ -395,6 +395,16 @@ For the #98 revision, replace most generic workflow cards with figures that show
 
 Issue #100 gives the catalog search a wider field, a visible search hint and result count, and a touch-sized clear button. Clearing restores input focus, and Escape provides a keyboard shortcut. Remove the personal contribution sections for TideSense and Next Step at Sebastian’s request.
 
+## 2026-11-22 experience gallery cards
+
+Sebastian requested narrower, rounded experience cards emphasizing company logos and
+image carousels. Show role, company, logo, carousel, and summary initially; reveal
+bullets, role history, links, and resources through per-card disclosures, with a top
+control to open all. Blank image slots are approved for structure. Preserve chronology
+and anchors, add interactive timeline navigation, scroll entrances, and hover motion,
+and retain keyboard, touch, no-JavaScript reading, and reduced-motion support.
+Tracked in [issue #101](https://github.com/sebastian-noel/port/issues/101).
+
 ## Homepage experience highlights
 
 Issue #54 names the section “What has shaped me.” Reuse the project showcase’s large typography, framed surfaces, and scarlet accents. Lead with the organizations and place role labels above the panels. Present BNY under its name and keep both role links. Use UCF IAI as the homepage label and omit the period from the Featured Projects heading.
