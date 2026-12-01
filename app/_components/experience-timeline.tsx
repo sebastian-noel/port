@@ -9,51 +9,96 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
   useEffect(() => {
     const container = root.current;
     if (!container) return;
-    const cards = Array.from(
-      container.querySelectorAll<HTMLElement>("article"),
+    const entries = Array.from(
+      container.querySelectorAll<HTMLElement>(".timeline-entry"),
     );
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const animations = new Set<Animation>();
-    function finishAnimations() {
-      animations.forEach((animation) => animation.finish());
-      animations.clear();
+    if (preference.matches) return;
+
+    let nextIndex = 0;
+    let requestedIndex = -1;
+    let revealing = false;
+
+    function finishThrough(index: number) {
+      if (index < nextIndex) return;
+      for (; nextIndex <= index; nextIndex++) {
+        const entry = entries[nextIndex];
+        observer.unobserve(entry);
+        entry.removeAttribute("data-reveal");
+      }
+      revealing = false;
     }
-    const reveal = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-          if (!isIntersecting) return;
-          reveal.unobserve(target);
-          target.setAttribute("data-revealed", "");
-          if (preference.matches || target.contains(document.activeElement))
-            return;
-          const card = target.querySelector("[data-experience-card]");
-          if (!card) return;
-          const animation = card.animate(
-            [
-              { opacity: 0.55, transform: "translateX(28px)" },
-              { opacity: 1, transform: "translateX(0)" },
-            ],
-            { duration: 750, easing: "cubic-bezier(.22,1,.36,1)" },
-          );
-          animations.add(animation);
-          animation.onfinish = () => animations.delete(animation);
-        });
+
+    function revealNext() {
+      if (revealing) return;
+      // Settle entries skipped by a fast scroll before animating the visible one.
+      while (
+        nextIndex <= requestedIndex &&
+        entries[nextIndex].getBoundingClientRect().bottom <= 0
+      ) {
+        finishThrough(nextIndex);
+      }
+      if (nextIndex > requestedIndex) return;
+      revealing = true;
+      entries[nextIndex].setAttribute("data-reveal", "running");
+    }
+
+    const observer = new IntersectionObserver(
+      (updates) => {
+        for (const { target, isIntersecting } of updates) {
+          if (!isIntersecting) continue;
+          const index = entries.findIndex((entry) => entry === target);
+          requestedIndex = Math.max(requestedIndex, index);
+          observer.unobserve(target);
+        }
+        revealNext();
       },
       { threshold: 0.08 },
     );
-    cards.forEach((card) => {
-      card.setAttribute("data-observed", "");
-      reveal.observe(card);
+
+    function handleAnimationEnd(event: AnimationEvent) {
+      const card = entries[nextIndex]?.querySelector("[data-experience-card]");
+      if (!revealing || event.target !== card) return;
+      finishThrough(nextIndex);
+      revealNext();
+    }
+
+    function revealTarget(target: Element | null) {
+      const index = entries.findIndex((entry) => entry.contains(target));
+      finishThrough(index);
+      revealNext();
+    }
+
+    function handleFocus(event: FocusEvent) {
+      if (event.target instanceof Element) revealTarget(event.target);
+    }
+
+    function handleHashChange() {
+      revealTarget(document.querySelector(":target"));
+    }
+
+    function handleMotionChange() {
+      if (preference.matches) finishThrough(entries.length - 1);
+    }
+
+    entries.forEach((entry) => {
+      entry.setAttribute("data-reveal", "pending");
+      observer.observe(entry);
     });
-    container.addEventListener("focusin", finishAnimations);
-    preference.addEventListener("change", finishAnimations);
+    container.addEventListener("animationend", handleAnimationEnd);
+    container.addEventListener("focusin", handleFocus);
+    window.addEventListener("hashchange", handleHashChange);
+    preference.addEventListener("change", handleMotionChange);
+    handleHashChange();
+    revealTarget(document.activeElement);
 
     return () => {
-      reveal.disconnect();
-      cards.forEach((card) => card.removeAttribute("data-observed"));
-      finishAnimations();
-      container.removeEventListener("focusin", finishAnimations);
-      preference.removeEventListener("change", finishAnimations);
+      observer.disconnect();
+      entries.forEach((entry) => entry.removeAttribute("data-reveal"));
+      container.removeEventListener("animationend", handleAnimationEnd);
+      container.removeEventListener("focusin", handleFocus);
+      window.removeEventListener("hashchange", handleHashChange);
+      preference.removeEventListener("change", handleMotionChange);
     };
   }, []);
 
