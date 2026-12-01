@@ -85,6 +85,41 @@ test("timeline tracks scrolling, navigates anchors, and leaves mobile navigation
   ).toBeVisible();
 });
 
+test("visible experience reveals wait for the previous entrance", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/experiences");
+  const first = page.locator("#knight-hacks");
+  const second = page.locator("#graphics-programming-knights");
+  const third = page.locator("#bny");
+  await expect(second).toHaveAttribute("data-reveal", "pending");
+  await expect(first).not.toHaveAttribute("data-reveal", /.+/);
+
+  await page.evaluate(() => {
+    const events: string[] = [];
+    function record(event: AnimationEvent) {
+      const target = event.target as HTMLElement;
+      if (event.pseudoElement || !target.hasAttribute("data-experience-card"))
+        return;
+      events.push(
+        `${target.closest("article")?.id} ${event.type} ${event.elapsedTime}`,
+      );
+      document.documentElement.dataset.reveals = events.join("|");
+    }
+    document.addEventListener("animationstart", record);
+    document.addEventListener("animationend", record);
+  });
+
+  await page.setViewportSize({ width: 1280, height: 2250 });
+  await expect(third).not.toHaveAttribute("data-reveal", /.+/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-reveals",
+    /^graphics-programming-knights animationstart 0\|graphics-programming-knights animationend 0\.5\|bny animationstart 0\|bny animationend 0\.5/,
+  );
+});
+
 test("experience headings fit one line and the layout supports enlarged text", async ({
   page,
 }, testInfo) => {
