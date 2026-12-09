@@ -78,7 +78,11 @@ test("timeline tracks scrolling, navigates anchors, and leaves mobile navigation
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await page.locator("#ucf-ai summary").click();
-  const mentors = page.getByRole("heading", { name: /^mentors?$/i });
+  const mentors = page.getByRole("heading", {
+    level: 3,
+    name: "Mentors",
+    exact: true,
+  });
   await expect(mentors).toHaveCount(1);
   await expect(
     page.locator("#ucf-ai").getByRole("heading", { name: "Mentors" }),
