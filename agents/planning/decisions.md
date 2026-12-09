@@ -408,3 +408,10 @@ Tracked in [issue #101](https://github.com/sebastian-noel/port/issues/101).
 ## Homepage experience highlights
 
 Issue #54 names the section “What has shaped me.” Reuse the project showcase’s large typography, framed surfaces, and scarlet accents. Lead with the organizations and place role labels above the panels. Present BNY under its name and keep both role links. Use UCF IAI as the homepage label and omit the period from the Featured Projects heading.
+
+## 2026-12-09 Knight Hacks and Graphics Programming Knights roles
+
+Sebastian confirmed his promotion to Outreach Director and requested separate
+experience cards for that role, Mentor, and Outreach Board Member. Graphics
+Programming Knights has separate cards for Dev Lead and Co-founder & Secretary.
+See the [content guide](../../docs/content.md) and [issue #132](https://github.com/sebastian-noel/port/issues/132).

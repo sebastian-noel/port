@@ -91,9 +91,9 @@ test("visible experience reveals wait for the previous entrance", async ({
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/experiences");
-  const first = page.locator("#knight-hacks");
-  const second = page.locator("#graphics-programming-knights");
-  const third = page.locator("#bny");
+  const first = page.locator("#knight-hacks-outreach-director");
+  const second = page.locator("#knight-hacks-mentor");
+  const third = page.locator("#graphics-programming-knights");
   await expect(second).toHaveAttribute("data-reveal", "pending");
   await expect(first).not.toHaveAttribute("data-reveal", /.+/);
 
@@ -116,7 +116,7 @@ test("visible experience reveals wait for the previous entrance", async ({
   await expect(third).not.toHaveAttribute("data-reveal", /.+/);
   await expect(page.locator("html")).toHaveAttribute(
     "data-reveals",
-    /^graphics-programming-knights animationstart 0\|graphics-programming-knights animationend 0\.5\|bny animationstart 0\|bny animationend 0\.5/,
+    /^knight-hacks-mentor animationstart 0\|knight-hacks-mentor animationend 0\.5\|graphics-programming-knights animationstart 0\|graphics-programming-knights animationend 0\.5/,
   );
 });
 
@@ -128,9 +128,6 @@ test("experience headings fit one line and the layout supports enlarged text", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/experiences");
   await page.evaluate(() => document.fonts.ready);
-  const gpk = page.locator("#graphics-programming-knights");
-  await expect(gpk.getByRole("heading", { level: 2 })).toHaveText("Dev Lead");
-  await expect(gpk.getByText("Prev Co-founder & Secretary")).toBeVisible();
   for (const width of [1600, 1280, 1100, 900, 768, 481, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect(page.locator("#bny .experience-card")).toBeVisible();
