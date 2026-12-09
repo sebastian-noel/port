@@ -216,18 +216,23 @@ export function HomeShowcase() {
                 key={highlight.name}
                 id={highlight.slugs[0]}
                 initiallyOpen={index === 0}
+                label={
+                  <>
+                    <span
+                      className={styles.experiencePhoto}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.experienceRole}>
+                      {highlight.role}
+                    </span>
+                    <h3>{highlight.name}</h3>
+                    <span
+                      className={styles.experienceToggle}
+                      aria-hidden="true"
+                    />
+                  </>
+                }
               >
-                <summary className={styles.experienceTrigger}>
-                  <span className={styles.experiencePhoto} aria-hidden="true" />
-                  <span className={styles.experienceRole}>
-                    {highlight.role}
-                  </span>
-                  <h3>{highlight.name}</h3>
-                  <span
-                    className={styles.experienceToggle}
-                    aria-hidden="true"
-                  />
-                </summary>
                 <div className={styles.experienceBody}>
                   <p className={styles.experienceDetail}>{highlight.detail}</p>
                   <div className={styles.experienceLinks}>
