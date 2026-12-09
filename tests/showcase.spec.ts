@@ -504,6 +504,9 @@ test("experience accordion expands on hover and preserves keyboard access", asyn
     path: testInfo.outputPath("experience-accordion-hover.png"),
   });
 
+  await ucf.locator("summary").click();
+  await expect(ucf).toHaveAttribute("open", "");
+
   const ucfLink = ucf.getByRole("link", { name: "Explore the research" });
   await page.keyboard.press("Tab");
   await ucfLink.focus();

@@ -1,7 +1,10 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import styles from "./showcase.module.css";
+
+const desktopHover =
+  "(min-width: 900px) and (hover: hover) and (pointer: fine)";
 
 export function ExperiencePanel({
   id,
@@ -14,8 +17,6 @@ export function ExperiencePanel({
   label: ReactNode;
   children: ReactNode;
 }) {
-  const openedByHover = useRef(false);
-
   return (
     <details
       className={styles.experience}
@@ -25,9 +26,7 @@ export function ExperiencePanel({
       onPointerEnter={(event) => {
         if (
           event.pointerType !== "mouse" ||
-          !matchMedia(
-            "(min-width: 900px) and (hover: hover) and (pointer: fine)",
-          ).matches
+          !matchMedia(desktopHover).matches
         ) {
           return;
         }
@@ -40,25 +39,24 @@ export function ExperiencePanel({
         // Keep the current links visible while a visitor is using the keyboard.
         if (panel.open || (focusedPanel && focusedPanel !== panel)) return;
         panel.open = true;
-        openedByHover.current = true;
-      }}
-      onPointerLeave={() => {
-        openedByHover.current = false;
       }}
     >
       <summary
         className={styles.experienceTrigger}
         onClick={(event) => {
-          // A desktop click can land on the same panel the pointer just opened.
+          if (event.detail === 0 || !matchMedia(desktopHover).matches) return;
           if (
-            openedByHover.current &&
-            event.detail > 0 &&
-            (!(event.nativeEvent instanceof PointerEvent) ||
-              event.nativeEvent.pointerType === "mouse")
+            event.nativeEvent instanceof PointerEvent &&
+            (event.nativeEvent.pointerType === "touch" ||
+              event.nativeEvent.pointerType === "pen")
           ) {
-            event.preventDefault();
+            return;
           }
-          openedByHover.current = false;
+
+          // Desktop mouse clicks select panels even when the hover already opened them.
+          event.preventDefault();
+          const panel = event.currentTarget.parentElement;
+          if (panel instanceof HTMLDetailsElement) panel.open = true;
         }}
       >
         {label}

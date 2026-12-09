@@ -304,10 +304,9 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
     "Knight Hacks",
   ]);
   await expect(experiences.getByRole("link")).toHaveCount(3);
-  await experiences.locator('[data-experience="ucf-ai"] summary').click();
   await expect(
-    experiences.getByRole("link", { name: "Explore the research" }),
-  ).toBeVisible();
+    experiences.getByRole("link", { name: "Infrastructure engineering" }),
+  ).toHaveAttribute("href", "/experiences#bny");
   const resume = page.locator(".resume-link");
   await expect(resume).toHaveAttribute("target", "_blank");
   await expect(resume).toHaveAttribute("href", "/resume.pdf");
