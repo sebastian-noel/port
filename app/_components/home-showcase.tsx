@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { collectionEntries, type Entry } from "../_content/entries";
+import { ExperiencePanel } from "./experience-accordion";
 import { Icon } from "./icons";
 import { ShowcaseMotion } from "./showcase-motion";
 import styles from "./showcase.module.css";
@@ -184,6 +185,11 @@ export function HomeShowcase() {
             <FeaturedProject key={entry.slug} entry={entry} />
           ))}
         </div>
+        <div className={styles.projectAction}>
+          <Link className={styles.allLink} href="/projects">
+            All Projects <Icon name="arrow" />
+          </Link>
+        </div>
       </section>
       <section
         className={styles.experiences}
@@ -198,7 +204,7 @@ export function HomeShowcase() {
           </Link>
         </div>
         <div className={styles.experienceList}>
-          {experienceHighlights.map((highlight) => {
+          {experienceHighlights.map((highlight, index) => {
             const links = highlight.slugs.flatMap((slug, index) =>
               experiences
                 .filter((entry) => entry.slug === slug)
@@ -206,25 +212,37 @@ export function HomeShowcase() {
             );
             if (!links.length) return null;
             return (
-              <article
-                className={styles.experience}
+              <ExperiencePanel
                 key={highlight.name}
-                data-experience
+                id={highlight.slugs[0]}
+                initiallyOpen={index === 0}
               >
-                <div className={styles.experiencePanel}>
-                  <p className={styles.experienceRole}>{highlight.role}</p>
+                <summary className={styles.experienceTrigger}>
+                  <span className={styles.experiencePhoto} aria-hidden="true" />
+                  <span className={styles.experienceRole}>
+                    {highlight.role}
+                  </span>
                   <h3>{highlight.name}</h3>
+                  <span
+                    className={styles.experienceToggle}
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className={styles.experienceBody}>
+                  <p className={styles.experienceDetail}>{highlight.detail}</p>
+                  <div className={styles.experienceLinks}>
+                    {links.map(({ entry, label }) => (
+                      <Link
+                        href={`/experiences#${entry.slug}`}
+                        key={entry.slug}
+                      >
+                        {label}
+                        <Icon name="external" />
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-                <p className={styles.experienceDetail}>{highlight.detail}</p>
-                <div className={styles.experienceLinks}>
-                  {links.map(({ entry, label }) => (
-                    <Link href={`/experiences#${entry.slug}`} key={entry.slug}>
-                      {label}
-                      <Icon name="external" />
-                    </Link>
-                  ))}
-                </div>
-              </article>
+              </ExperiencePanel>
             );
           })}
         </div>

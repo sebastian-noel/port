@@ -408,3 +408,12 @@ Tracked in [issue #101](https://github.com/sebastian-noel/port/issues/101).
 ## Homepage experience highlights
 
 Issue #54 names the section “What has shaped me.” Reuse the project showcase’s large typography, framed surfaces, and scarlet accents. Lead with the organizations and place role labels above the panels. Present BNY under its name and keep both role links. Use UCF IAI as the homepage label and omit the period from the Featured Projects heading.
+
+## 2026-12-09 homepage experience accordion
+
+Issue #131 replaces the homepage experience cards with an image accordion. Keep
+the current organizations and anchor links. Start with BNY open and switch panels
+on desktop hover or with the native disclosure controls. Use a stacked layout for
+narrow screens and blank photo treatments until approved photography is available.
+Restore the All Projects button below the featured cards. Review on an experiment
+branch before promotion.

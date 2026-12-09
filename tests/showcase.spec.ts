@@ -10,7 +10,7 @@ test("showcase has a centered lead project and balanced outer margins", async ({
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const showcase = page.getByRole("region", { name: "Featured Projects" });
-  await expect(showcase.getByRole("link")).toHaveCount(3);
+  await expect(showcase.getByRole("link")).toHaveCount(4);
   await expect(showcase.getByRole("listitem")).toHaveCount(5);
   await expect(showcase.locator("li img")).toHaveCount(5);
   for (const label of [
@@ -25,10 +25,10 @@ test("showcase has a centered lead project and balanced outer margins", async ({
     ).toBeVisible();
   }
   await expect(
-    showcase.getByRole("link", { name: "All projects" }),
-  ).toHaveCount(0);
+    showcase.getByRole("link", { name: "All Projects", exact: true }),
+  ).toHaveAttribute("href", "/projects");
   await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
-  expect(await showcase.locator("svg").count()).toBe(3);
+  await expect(showcase.locator("[data-project] svg")).toHaveCount(3);
   await expect(showcase).not.toContainText(
     /HackUSF|Knight Hacks IX|BloomKnights/,
   );
@@ -473,4 +473,87 @@ test("showcase stays readable without JavaScript and loads only approved media",
   await page.getByRole("link", { name: "Greghouse", exact: true }).click();
   await expect(page).toHaveURL(/\/projects\/greghouse$/);
   await context.close();
+});
+
+test("experience accordion expands on hover and preserves keyboard access", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "What has shaped me" });
+  const bny = section.locator('[data-experience="bny"]');
+  const ucf = section.locator('[data-experience="ucf-ai"]');
+  const knightHacks = section.locator('[data-experience="knight-hacks"]');
+
+  await section.scrollIntoViewIfNeeded();
+  await expect(bny).toHaveAttribute("open", "");
+  const collapsedWidth = (await ucf.boundingBox())!.width;
+  const sectionHeight = (await section.boundingBox())!.height;
+
+  await ucf.hover({ position: { x: 48, y: 100 } });
+  await expect(ucf).toHaveAttribute("open", "");
+  await expect(bny).not.toHaveAttribute("open");
+  await expect
+    .poll(async () => (await ucf.boundingBox())!.width)
+    .toBeGreaterThan(collapsedWidth * 1.75);
+  expect((await section.boundingBox())!.height).toBe(sectionHeight);
+  await expect(
+    ucf.getByRole("link", { name: "Explore the research" }),
+  ).toHaveAttribute("href", "/experiences#ucf-ai");
+  await section.screenshot({
+    path: testInfo.outputPath("experience-accordion-hover.png"),
+  });
+
+  const ucfLink = ucf.getByRole("link", { name: "Explore the research" });
+  await page.keyboard.press("Tab");
+  await ucfLink.focus();
+  await knightHacks.hover({ position: { x: 48, y: 100 } });
+  await expect(ucfLink).toBeFocused();
+  await expect(ucf).toHaveAttribute("open", "");
+
+  await knightHacks.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(knightHacks).toHaveAttribute("open", "");
+  await expect(ucf).not.toHaveAttribute("open");
+  await page.keyboard.press("Tab");
+  await expect(knightHacks.getByRole("link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/experiences#knight-hacks$/);
+});
+
+test("the experience accordion opens on touch without JavaScript", async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const section = page.getByRole("region", { name: "What has shaped me" });
+    const bny = section.locator('[data-experience="bny"]');
+    const knightHacks = section.locator('[data-experience="knight-hacks"]');
+    const trigger = knightHacks.locator("summary");
+    const collapsedHeight = (await trigger.boundingBox())!.height;
+
+    await trigger.tap();
+    await expect(knightHacks).toHaveAttribute("open", "");
+    await expect(bny).not.toHaveAttribute("open");
+    await expect(trigger).toHaveCSS("transition-duration", "0s");
+    expect((await trigger.boundingBox())!.height).toBeGreaterThan(
+      collapsedHeight,
+    );
+    await section.screenshot({
+      path: testInfo.outputPath("experience-accordion-touch.png"),
+    });
+
+    await knightHacks.getByRole("link").tap();
+    await expect(page).toHaveURL(/\/experiences#knight-hacks$/);
+  } finally {
+    await context.close();
+  }
 });

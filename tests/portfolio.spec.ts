@@ -298,12 +298,16 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
   const experiences = page.getByRole("region", {
     name: "What has shaped me",
   });
-  await expect(experiences.getByRole("heading", { level: 3 })).toHaveText([
+  await expect(experiences.locator("summary h3")).toHaveText([
     "BNY",
     "UCF IAI",
     "Knight Hacks",
   ]);
-  await expect(experiences.getByRole("link")).toHaveCount(5);
+  await expect(experiences.getByRole("link")).toHaveCount(3);
+  await experiences.locator('[data-experience="ucf-ai"] summary').click();
+  await expect(
+    experiences.getByRole("link", { name: "Explore the research" }),
+  ).toBeVisible();
   const resume = page.locator(".resume-link");
   await expect(resume).toHaveAttribute("target", "_blank");
   await expect(resume).toHaveAttribute("href", "/resume.pdf");
