@@ -307,7 +307,7 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
   for (const [role, slug] of [
     ["Outreach Director", "knight-hacks-outreach-director"],
     ["Mentor", "knight-hacks-mentor"],
-    ["Outreach Board Member", "knight-hacks"],
+    ["Outreach Member", "knight-hacks"],
   ]) {
     await expect(
       experiences.getByRole("link", { name: role, exact: true }),
@@ -387,8 +387,8 @@ test("experience chronology and timeline descriptions", async ({
   const items = collectionEntries("experiences");
   expect(items.map((e) => e.startDate ?? "")).toEqual([
     "2026-12",
-    "2026-09",
     "2026-05",
+    "2026-09",
     "2026-08",
     "2026-05",
     "2026-01",
@@ -481,8 +481,8 @@ test("experience chronology and timeline descriptions", async ({
   await expect(fsec.getByRole("listitem")).toHaveCount(3);
   for (const [slug, role, dates] of [
     ["knight-hacks-outreach-director", "Outreach Director", ["Dec 2026"]],
-    ["knight-hacks-mentor", "Mentor", ["Sep 2026"]],
-    ["knight-hacks", "Outreach Board Member", ["Jan 2026", "Dec 2026"]],
+    ["knight-hacks-mentor", "Mentor", ["Sep 2026", "Dec 2026"]],
+    ["knight-hacks", "Outreach Member", ["Jan 2026", "Dec 2026"]],
     ["graphics-programming-knights", "Dev Lead", ["May 2026"]],
     [
       "graphics-programming-knights-co-founder-secretary",
@@ -501,7 +501,7 @@ test("experience chronology and timeline descriptions", async ({
     );
   }
   await expect(page.locator("#knight-hacks-mentor")).toContainText(
-    "Mentor four students in the Kickstart Mentorship Program.",
+    "Mentored four students in the Kickstart Mentorship Program.",
   );
   await expect(page.locator("#graphics-programming-knights li")).toHaveCount(2);
   await expect(

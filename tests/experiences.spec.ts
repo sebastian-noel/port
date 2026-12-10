@@ -96,8 +96,8 @@ test("visible experience reveals wait for the previous entrance", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/experiences");
   const first = page.locator("#knight-hacks-outreach-director");
-  const second = page.locator("#knight-hacks-mentor");
-  const third = page.locator("#graphics-programming-knights");
+  const second = page.locator("#graphics-programming-knights");
+  const third = page.locator("#knight-hacks-mentor");
   await expect(second).toHaveAttribute("data-reveal", "pending");
   await expect(first).not.toHaveAttribute("data-reveal", /.+/);
 
@@ -120,7 +120,7 @@ test("visible experience reveals wait for the previous entrance", async ({
   await expect(third).not.toHaveAttribute("data-reveal", /.+/);
   await expect(page.locator("html")).toHaveAttribute(
     "data-reveals",
-    /^knight-hacks-mentor animationstart 0\|knight-hacks-mentor animationend 0\.5\|graphics-programming-knights animationstart 0\|graphics-programming-knights animationend 0\.5/,
+    /^graphics-programming-knights animationstart 0\|graphics-programming-knights animationend 0\.5\|knight-hacks-mentor animationstart 0\|knight-hacks-mentor animationend 0\.5/,
   );
 });
 

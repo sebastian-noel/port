@@ -127,7 +127,7 @@ const experienceHighlights = [
       "knight-hacks-mentor",
       "knight-hacks",
     ],
-    labels: ["Outreach Director", "Mentor", "Outreach Board Member"],
+    labels: ["Outreach Director", "Mentor", "Outreach Member"],
   },
 ];
 
