@@ -122,8 +122,12 @@ const experienceHighlights = [
     name: "Knight Hacks",
     role: "Mentoring & Outreach",
     detail: "Supporting UCF's hackathon community.",
-    slugs: ["knight-hacks"],
-    labels: ["Explore the experience"],
+    slugs: [
+      "knight-hacks-outreach-director",
+      "knight-hacks-mentor",
+      "knight-hacks",
+    ],
+    labels: ["Outreach Director", "Mentor", "Outreach Member"],
   },
 ];
 
