@@ -381,9 +381,8 @@ test("project search covers names, technology, teammate, event, and reset", asyn
   }
 });
 
-test("experience chronology and timeline descriptions", async ({
-  page,
-}, testInfo) => {
+test("experience chronology and timeline descriptions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const items = collectionEntries("experiences");
   expect(items.map((e) => e.startDate ?? "")).toEqual([
     "2026-12",
@@ -507,23 +506,30 @@ test("experience chronology and timeline descriptions", async ({
   await expect(
     page.locator("#graphics-programming-knights-co-founder-secretary li"),
   ).toContainText("growing membership to 200+");
-  for (const width of [1600, 390]) {
+});
+
+for (const width of [1600, 390]) {
+  test(`expanded experience cards fit at ${width}px`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/experiences");
     for (const summary of await page.locator("article summary").all())
       await summary.click();
+    await expect(page.locator("details[open]")).toHaveCount(10);
     await expect(page.getByText(/99.5%/)).toBeVisible();
-    await page.screenshot({
-      path: testInfo.outputPath(`experiences-${width}.png`),
-      fullPage: false,
-    });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-  }
-});
+    await page.screenshot({
+      path: testInfo.outputPath(`experiences-${width}.png`),
+      fullPage: false,
+    });
+  });
+}
 
 test("intro replays on home navigation and refresh", async ({
   browser,
