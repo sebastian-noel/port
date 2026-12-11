@@ -1,0 +1,315 @@
+"use client";
+
+import {
+  type CSSProperties,
+  memo,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  type PassageId,
+  choosePassage,
+  countNewKeystrokes,
+  ghostWpm,
+  initialPassage,
+  makePassage,
+  scoreWpm,
+  winWpm,
+} from "../_lib/typing-race";
+import { TypingGhost } from "./typing-ghost";
+import { TypingKeyboard } from "./typing-keyboard";
+import styles from "./typing-game.module.css";
+
+type Round = {
+  passage: PassageId;
+  text: string;
+  startedAt: number | null;
+  finishedAt: number | null;
+  totalKeys: number;
+  correctKeys: number;
+};
+
+function newRound(passage: PassageId): Round {
+  return {
+    passage,
+    text: "",
+    startedAt: null,
+    finishedAt: null,
+    totalKeys: 0,
+    correctKeys: 0,
+  };
+}
+
+const RaceWord = memo(function RaceWord({
+  target,
+  typed,
+  active,
+  submitted,
+  showCaret,
+}: {
+  target: string;
+  typed: string;
+  active: boolean;
+  submitted: boolean;
+  showCaret: boolean;
+}) {
+  return (
+    <span
+      data-race-word=""
+      data-active={active || undefined}
+      data-extra={typed.length > target.length || undefined}
+      className={styles.word}
+    >
+      {Array.from(target, (letter, index) => {
+        let state;
+        if (index < typed.length) {
+          state = typed[index] === letter ? "correct" : "incorrect";
+        } else if (submitted) {
+          state = "missed";
+        }
+
+        return (
+          <span
+            key={index}
+            className={styles.letter}
+            data-race-letter=""
+            data-state={state}
+            data-caret={
+              showCaret && index === typed.length ? "before" : undefined
+            }
+          >
+            {letter}
+          </span>
+        );
+      })}
+      {showCaret && typed.length >= target.length && (
+        <i className={styles.endCaret} />
+      )}
+    </span>
+  );
+});
+
+export function TypingGame() {
+  const [round, setRound] = useState(() => newRound(initialPassage));
+  const currentRound = useRef(round);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const composing = useRef(false);
+  const gameRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const passage = useMemo(() => makePassage(round.passage), [round.passage]);
+  const typed = round.text.split(" ");
+  const finished = round.finishedAt !== null;
+  const running = round.startedAt !== null && !finished;
+  const activeWordIndex = Math.min(typed.length, passage.words.length) - 1;
+  const elapsedMs =
+    round.finishedAt !== null && round.startedAt !== null
+      ? round.finishedAt - round.startedAt
+      : null;
+  const wpm =
+    elapsedMs === null ? 0 : scoreWpm(passage.words, typed, elapsedMs);
+  const won = wpm >= winWpm;
+  const accuracy = round.totalKeys
+    ? Math.round((round.correctKeys / round.totalKeys) * 100)
+    : 0;
+
+  useLayoutEffect(() => {
+    if (finished) actionRef.current?.focus();
+  }, [finished]);
+
+  function updateRound(next: Round) {
+    currentRound.current = next;
+    setRound(next);
+  }
+
+  function restart() {
+    composing.current = false;
+    setDraft(null);
+    updateRound(newRound(choosePassage(currentRound.current.passage)));
+    inputRef.current?.focus();
+  }
+
+  function edit(value: string) {
+    const previous = currentRound.current;
+    if (previous.finishedAt !== null) return;
+    // Spaces separate started words. Apply the same rule to desktop and mobile input.
+    const text = value
+      .toLowerCase()
+      .replace(/[^a-z ]/g, "")
+      .replace(/ {2,}/g, " ")
+      .trimStart();
+    if (text === previous.text) return;
+
+    const now = performance.now();
+    const words = text.split(" ");
+    const last = passage.words.length - 1;
+    const complete =
+      words.length > passage.words.length ||
+      (words.length === passage.words.length &&
+        words[last] === passage.words[last]);
+    const keys = countNewKeystrokes(previous.text, text, passage.words);
+    updateRound({
+      passage: previous.passage,
+      text: words.slice(0, passage.words.length).join(" "),
+      startedAt: previous.startedAt ?? now,
+      finishedAt: complete ? now : null,
+      totalKeys: previous.totalKeys + keys.total,
+      correctKeys: previous.correctKeys + keys.correct,
+    });
+  }
+
+  return (
+    <section
+      ref={gameRef}
+      aria-labelledby="game-heading"
+      className={styles.game}
+      id="typing-game"
+    >
+      <div className={styles.content}>
+        <header className={styles.intro}>
+          <h2 id="game-heading" className={styles.title}>
+            Speed Type Test
+          </h2>
+          <p>Can you beat me in a typing speed test?</p>
+        </header>
+
+        <div className={styles.layout}>
+          <div className={styles.race} data-finished={finished || undefined}>
+            <p className="sr-only" id="game-passage">
+              {passage.text}
+            </p>
+            <div className={styles.startSlot}>
+              {!running && !finished && (
+                <button
+                  className={styles.startButton}
+                  type="button"
+                  onClick={() => inputRef.current?.focus()}
+                >
+                  Start race
+                </button>
+              )}
+            </div>
+            <div className={styles.playfield}>
+              <div className={styles.passageWindow} aria-hidden="true">
+                <div
+                  ref={trackRef}
+                  className={styles.passage}
+                  style={{ "--line-width": passage.widest } as CSSProperties}
+                  key={round.passage}
+                >
+                  {passage.lines.map(({ start, words }) => (
+                    <div className={styles.line} data-race-line="" key={start}>
+                      {words.map((word, offset) => {
+                        const index = start + offset;
+                        return (
+                          <RaceWord
+                            key={index}
+                            target={word}
+                            typed={typed[index] ?? ""}
+                            active={!finished && index === activeWordIndex}
+                            submitted={index < activeWordIndex || finished}
+                            showCaret={
+                              focused && !finished && index === activeWordIndex
+                            }
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                  <TypingGhost
+                    trackRef={trackRef}
+                    passage={passage.text}
+                    startedAt={round.startedAt}
+                    finishedAt={round.finishedAt}
+                  />
+                </div>
+              </div>
+              <input
+                ref={inputRef}
+                className={styles.input}
+                aria-label="Type the passage"
+                aria-describedby="game-passage"
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                inputMode="text"
+                maxLength={400}
+                readOnly={finished}
+                tabIndex={finished ? -1 : undefined}
+                value={draft ?? round.text}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  if (composing.current) setDraft(value);
+                  else edit(value);
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onPaste={(event) => event.preventDefault()}
+                onDrop={(event) => event.preventDefault()}
+                onCompositionStart={() => {
+                  composing.current = true;
+                }}
+                onCompositionEnd={(event) => {
+                  composing.current = false;
+                  setDraft(null);
+                  edit(event.currentTarget.value);
+                }}
+              />
+            </div>
+            <TypingKeyboard gameRef={gameRef} />
+            <div className={styles.controls}>
+              <div role="status" className={styles.result}>
+                {finished && (
+                  <>
+                    {won && <strong>You won</strong>}
+                    <div className={styles.metrics}>
+                      <div>
+                        <strong>
+                          {(Math.floor(wpm * 10) / 10).toFixed(1)}
+                        </strong>
+                        <span>WPM</span>
+                      </div>
+                      <div>
+                        <strong>{accuracy}%</strong>
+                        <span>Accuracy</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+              {!finished && (
+                <span className={styles.pace}>
+                  <i className={styles.ghostMark} aria-hidden="true" />
+                  {ghostWpm} WPM ghost · My average typing speed
+                </span>
+              )}
+              {(running || finished) && (
+                <button ref={actionRef} type="button" onClick={restart}>
+                  {finished ? "Try again" : "Restart"}
+                </button>
+              )}
+              {!finished && (
+                <small className={styles.restartHint}>
+                  Press <kbd>Tab</kbd> then <kbd>Enter</kbd> to restart while
+                  typing.
+                </small>
+              )}
+            </div>
+          </div>
+          <aside
+            className={styles.leaderboard}
+            aria-labelledby="game-leaderboard"
+          >
+            <h3 id="game-leaderboard">Leaderboard</h3>
+            <p>Ranked races coming soon.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}

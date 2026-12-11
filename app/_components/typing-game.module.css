@@ -1,0 +1,352 @@
+.game {
+  --ghost: #a0c9e9;
+  --player: #ff818b;
+  --muted: #abc3d8;
+  background: var(--canvas);
+  padding-block: clamp(64px, 8.5vw, 128px);
+}
+
+.content {
+  width: min(1600px, calc(100% - 2 * clamp(20px, 3.5vw, 56px)));
+  margin-inline: auto;
+}
+
+.intro {
+  margin-block-end: clamp(32px, 4.3vw, 64px);
+  text-align: center;
+}
+
+.intro p {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+}
+
+.title {
+  margin: 0;
+  color: var(--on-canvas);
+  font-size: clamp(2rem, 1.35rem + 3.4vw, 4.75rem);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, min(54rem, 65vw))
+    minmax(0, 1fr);
+  column-gap: clamp(20px, 2.6vw, 42px);
+}
+
+.race {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.startSlot {
+  display: grid;
+  justify-items: center;
+  min-height: 48px;
+  margin-bottom: 16px;
+}
+
+.playfield {
+  position: relative;
+  padding: 8px;
+  outline: 1px solid #a0c9e96b;
+  border-radius: 3px;
+}
+
+.playfield:focus-within {
+  outline-color: var(--ghost);
+}
+
+.passageWindow {
+  container-type: inline-size;
+}
+
+.passage {
+  position: relative;
+  font:
+    min(1.75rem, calc(100cqi / (var(--line-width) * 0.64))) / 1.62 ui-monospace,
+    "Cascadia Code",
+    "Liberation Mono",
+    monospace;
+}
+
+.line {
+  display: flex;
+  min-height: 1lh;
+  column-gap: 1ch;
+  white-space: nowrap;
+}
+
+.word {
+  position: relative;
+  flex: none;
+  color: var(--muted);
+}
+
+.letter {
+  position: relative;
+  display: inline-block;
+}
+
+.letter[data-state="correct"] {
+  color: var(--on-canvas);
+}
+
+.letter[data-state="incorrect"],
+.word[data-extra] .letter:last-of-type {
+  color: var(--player);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.letter[data-state="missed"] {
+  color: var(--player);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}
+
+.letter[data-caret]::before,
+.endCaret,
+.ghost {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.29em;
+  width: 2px;
+  height: 1.08em;
+  border-radius: 1px;
+  background: var(--player);
+  pointer-events: none;
+}
+
+.letter[data-caret]::before {
+  inset-inline-start: -1px;
+  content: "";
+}
+
+.endCaret {
+  inset-inline-end: -2px;
+}
+
+.ghost {
+  inset-inline-start: -3px;
+  background: var(--ghost);
+  opacity: 0.88;
+}
+
+.input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  caret-color: transparent;
+  color: transparent;
+  cursor: text;
+  opacity: 0;
+}
+
+[data-finished] .input {
+  pointer-events: none;
+}
+
+.controls,
+.pace {
+  display: flex;
+  align-items: center;
+}
+
+.controls {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  min-height: 44px;
+  margin-top: clamp(24px, 3vw, 38px);
+}
+
+[data-finished] .controls {
+  flex-direction: column;
+  gap: 22px;
+}
+
+.result:empty {
+  position: absolute;
+}
+
+.result {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px clamp(28px, 5vw, 68px);
+  color: var(--muted);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics > div {
+  display: grid;
+  gap: 4px;
+}
+
+.metrics strong {
+  color: var(--on-canvas);
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 2.9rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.pace {
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.ghostMark {
+  width: 2px;
+  height: 0.9em;
+  border-radius: 1px;
+  background: var(--ghost);
+}
+
+.restartHint {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.restartHint kbd {
+  color: var(--on-canvas);
+  font: inherit;
+}
+
+.startButton,
+.controls button {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 9px 18px;
+  border-radius: 5px;
+  background: #132d49;
+  color: var(--on-canvas);
+  font-size: 1rem;
+  transition: background-color 140ms ease;
+}
+
+.startButton {
+  background: var(--ghost);
+  color: var(--canvas);
+}
+
+.startButton:hover {
+  background: var(--on-canvas);
+}
+
+.controls button:hover {
+  background-color: #234663;
+}
+
+.leaderboard {
+  grid-column: 3;
+  align-self: start;
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.leaderboard h3 {
+  margin-block: 0 6px;
+  color: var(--on-canvas);
+  font-size: 1.12rem;
+  font-weight: 400;
+}
+
+.leaderboard p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.keyboard {
+  display: none;
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .keyboard {
+    --key-size: clamp(34px, 3.45vw, 48px);
+    --key-gap: 6px;
+    display: grid;
+    justify-items: center;
+    gap: var(--key-gap);
+    width: fit-content;
+    max-width: 100%;
+    margin: clamp(22px, 3vw, 36px) auto 0;
+    user-select: none;
+  }
+
+  .keyRow {
+    display: flex;
+    justify-content: center;
+    gap: var(--key-gap);
+  }
+
+  .keycap {
+    display: grid;
+    place-items: center;
+    width: var(--key-size);
+    height: var(--key-size);
+    border-radius: 5px;
+    background: #102943;
+    color: var(--muted);
+    font:
+      clamp(0.85rem, 1.13vw, 1rem) ui-monospace,
+      "Cascadia Code",
+      "Liberation Mono",
+      monospace;
+    transition:
+      background-color 130ms ease-out,
+      color 130ms ease-out;
+  }
+
+  .keycap[data-code="Space"] {
+    width: calc(5 * var(--key-size) + 4 * var(--key-gap));
+  }
+
+  .keycap[data-pressed],
+  .keycap:active {
+    background-color: var(--ghost);
+    color: var(--canvas);
+    transition: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .layout {
+    grid-template-columns: minmax(0, 54rem);
+    justify-content: center;
+    row-gap: 28px;
+  }
+
+  .race,
+  .leaderboard {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startButton,
+  .controls button,
+  .keycap {
+    transition: none;
+  }
+}

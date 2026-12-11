@@ -495,9 +495,6 @@ dialog nav a[aria-current] {
   outline-color: var(--canvas);
   box-shadow: none;
 }
-.game-space {
-  min-height: 450px;
-}
 .cover {
   overflow: hidden;
   aspect-ratio: 16 / 10;
@@ -1192,9 +1189,6 @@ dialog nav a[aria-current] {
   }
   .intro-name {
     font-size: 10.5vw;
-  }
-  .game-space {
-    min-height: 300px;
   }
   .page-heading {
     padding-top: 40px;

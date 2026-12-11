@@ -293,8 +293,6 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
       featured.getByRole("listitem", { name: new RegExp(placement) }),
     ).toBeVisible();
   }
-  await expect(page.locator(".game-space").getByRole("button")).toHaveCount(0);
-  await expect(page.locator(".game-space > :not(.sr-only)")).toHaveCount(0);
   const experiences = page.getByRole("region", {
     name: "What has shaped me",
   });
@@ -307,6 +305,13 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
   await expect(
     experiences.getByRole("link", { name: "Infrastructure engineering" }),
   ).toHaveAttribute("href", "/experiences#bny");
+  const typingGame = page.getByRole("region", { name: "Speed Type Test" });
+  await expect(
+    typingGame.getByRole("button", { name: "Start race" }),
+  ).toBeVisible();
+  expect((await typingGame.boundingBox())!.y).toBeGreaterThan(
+    (await experiences.boundingBox())!.y,
+  );
   const resume = page.locator(".resume-link");
   await expect(resume).toHaveAttribute("target", "_blank");
   await expect(resume).toHaveAttribute("href", "/resume.pdf");

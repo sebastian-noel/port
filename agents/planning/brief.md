@@ -29,18 +29,20 @@ Introduce Sebastian Noel, present his experience and projects with evidence, and
 | N2 | Use a hamburger menu on mobile and consider mobile in every UI/UX decision | [Site structure](site-structure.md) |
 | G1 | A typing speed game near the bottom of home, inspired by Monkeytype, with no visitor login | [Typing game](../features/typing-game.md) |
 | G2 | Starting a challenge increments the global attempt count once | [Game backend](../engineering/game-backend.md) |
-| G3 | Completing a test with at least 100 WPM is a win and triggers a small celebration | [Typing game](../features/typing-game.md) |
-| G4 | An unfinished test or a completed score below 100 WPM is a loss | [Game backend](../engineering/game-backend.md) |
+| G3 | Completing a test with at least 101 WPM is a win and triggers a small celebration | [Typing game](../features/typing-game.md) |
+| G4 | An unfinished test or a completed score below 101 WPM is a loss | [Game backend](../engineering/game-backend.md) |
 | G5 | Live shared attempt, win, and loss numbers and percentages appear beside the game | [Game backend](../engineering/game-backend.md) |
 | G6 | An arcade-styled leaderboard shows the top 10 submitted winning speeds; a loss never qualifies, including when the board is empty | [Typing game](../features/typing-game.md) |
 | G7 | Ask for exactly two initials only when a result qualifies for the top 10; show initials and WPM | [Typing game](../features/typing-game.md) |
 | G8 | Include practical abuse prevention for the game and leaderboard | [Game backend](../engineering/game-backend.md) |
-| G9 | Use Sebastian's own keyboard recordings: multiple randomized samples for letters, spacebar, enter, and backspace | [Typing game](../features/typing-game.md) |
+| G9 | Once supplied, use randomized samples from Sebastian's keyboard recordings for letters, spacebar, enter, and backspace, enabled by default | [Typing game](../features/typing-game.md) |
 | G10 | Make the game comfortable to play on mobile | [Typing game](../features/typing-game.md) |
 | G11 | Reset the leaderboard every calendar month | [Game backend](../engineering/game-backend.md) |
-| G12 | Standardized passage length, interpreted as exactly 30 words. Use lowercase letters and spaces. | [Typing game](../features/typing-game.md) |
-| G13 | Show a live ghost cursor at 100 WPM during the test | [Typing game](../features/typing-game.md) |
+| G12 | Use up to 25 words about Sebastian's public projects and experiences. Use lowercase letters and spaces, and spell out short numbers. | [Typing game](../features/typing-game.md) |
+| G13 | Show a smoothly moving ghost cursor at 100 WPM during the test | [Typing game](../features/typing-game.md) |
 | G14 | Count confirmed fraudulent attempts as losses | [Game backend](../engineering/game-backend.md) |
+| G15 | Space advances through started words, including incomplete ones, and Tab then Enter activates Restart during the test | [Typing game](../features/typing-game.md) |
+| G16 | Use a line-shaped ghost, a compact leaderboard, and a desktop-only visualizer with three key rows and a spacebar. Keep the timer and rule summary out of live play. | [Typing game](../features/typing-game.md) |
 | A1 | Track site/page views and resume, GitHub, and LinkedIn button clicks | [Analytics](../features/analytics-and-admin.md) |
 | A2 | Provide an owner-only analytics page, absent from public navigation and inaccessible to regular users | [Analytics](../features/analytics-and-admin.md) |
 | T1 | Use Next.js and likely animation libraries | [Architecture](../engineering/architecture.md) |
@@ -58,13 +60,13 @@ Potential future additions such as a blog, CMS, visitor accounts, contact form, 
 
 ## Interpretation notes
 
-- Exactly 100 WPM qualifies because Sebastian said “at least 100.” Prefer UI wording such as “Match or beat my 100 WPM” unless that rule changes.
+- A win requires at least 101 WPM before display rounding. The ghost still runs at the 100 WPM benchmark.
 - “No login” applies to game visitors. The analytics owner still requires authentication and authorization.
 - A URL hidden from the menu is insufficient protection for analytics.
 - Hover effects need a touch and keyboard equivalent; no important content may depend on hover.
 - The ban on arbitrary color shades must coexist with the explicitly requested multitone tile grid. Use a small named palette.
 - The requested smooth corners and the dislike of squircles can coexist as modest conventional radii.
 - A running attempt has no result yet. The proposed counters explicitly track pending attempts rather than showing a premature loss.
-- Interpret “30 words per minute” as 30 words per passage because the same update calls for a 100 WPM pacer. Keep the passage-completion format and measure elapsed time. Exact correction behavior and abandonment timeout remain proposals.
+- Each passage has up to 25 words. Measure elapsed time to completion. Confirm final ranked scoring and the abandonment timeout before accepting public scores.
 - Only the leaderboard was requested to reset monthly. Keep lifetime attempt/win/loss totals unless Sebastian requests otherwise; a monthly stats filter can coexist with them.
 - The $0 service budget is firm. The previously purchased domain is already established; no domain purchase or renewal action is part of this plan.

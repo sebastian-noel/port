@@ -22,10 +22,11 @@ Slugs remain stable. If one changes, preserve the old link with a redirect. Each
 ## Home sequence
 
 1. **Splash:** large centered “Sebastian Noel” typed live once per tab session, followed by the radial tile impulse. No subtitle or promotional copy. Navigation stays immediately usable.
-2. **Workspace:** reserve a large blank area for the future typing game. A small side column links to selected projects and experiences. Stack it below the reserved space on narrow screens.
-3. **Footer:** minimal name and public links.
+2. **Featured Projects and Featured Experiences:** show the selected work and the “What has shaped me” experience panels.
+3. **Typing challenge:** place the game directly below Featured Experiences.
+4. **Footer:** minimal name and public links.
 
-Do not place an About promotion or About link in home content. About remains in persistent navigation. The game is implemented after design acceptance in a separate PR.
+Do not place an About promotion or About link in home content. About remains in persistent navigation. Track the local typing game separately from ranked play.
 
 ## Collections and case studies
 
