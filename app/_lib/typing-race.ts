@@ -42,10 +42,18 @@ export function makePassage(id: PassageId) {
   };
 }
 
-export function choosePassage(previous: PassageId) {
-  const previousIndex = passageIds.indexOf(previous);
-  const next = Math.floor(Math.random() * (passageIds.length - 1));
-  return passageIds[next < previousIndex ? next : next + 1];
+export function shufflePassages(previous?: PassageId) {
+  const order = [...passageIds];
+  for (let index = order.length - 1; index > 0; index--) {
+    const selected = Math.floor(Math.random() * (index + 1));
+    [order[index], order[selected]] = [order[selected], order[index]];
+  }
+
+  if (order.length > 1 && order[0] === previous) {
+    const selected = 1 + Math.floor(Math.random() * (order.length - 1));
+    [order[0], order[selected]] = [order[selected], order[0]];
+  }
+  return order;
 }
 
 export function countNewKeystrokes(
