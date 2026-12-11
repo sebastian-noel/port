@@ -675,3 +675,61 @@ test("the experience accordion opens on touch without JavaScript", async ({
     await context.close();
   }
 });
+
+for (const width of [1280, 390]) {
+  test(`scrolling through featured projects at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 850 });
+    const prefetches = new Set<string>();
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (
+        /^\/projects\/(recall|permanence|greghouse)$/.test(url.pathname) &&
+        request.headers().rsc === "1"
+      )
+        prefetches.add(url.pathname);
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-motion]")).toHaveAttribute(
+      "data-motion",
+      "playing",
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const stage = page.locator("[data-project-stage]");
+    const stats = await stage.evaluate(async (element) => {
+      const top =
+        element.getBoundingClientRect().top + scrollY - innerHeight / 2;
+      const intervals: number[] = [];
+      let previous = 0;
+      let start: number | undefined;
+      await new Promise<void>((resolve) => {
+        function step(now: number) {
+          start ??= now;
+          if (previous) intervals.push(now - previous);
+          previous = now;
+          const elapsed = now - start;
+          // Enter the stage and reverse scroll twice while the projects are revealing.
+          window.scrollTo({
+            top: top + Math.sin(elapsed / 180) * 120,
+            behavior: "instant",
+          });
+          if (elapsed < 1800) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+      intervals.sort((a, b) => a - b);
+      return {
+        p95FrameMs: intervals[Math.floor(intervals.length * 0.95)],
+        framesOver50ms: intervals.filter((ms) => ms > 50).length,
+      };
+    });
+    console.log("Featured project scroll sample", {
+      width,
+      ...stats,
+      prefetchedProjects: [...prefetches].sort(),
+    });
+    await expect(stage.locator("[data-project]")).toHaveCount(3);
+  });
+}
