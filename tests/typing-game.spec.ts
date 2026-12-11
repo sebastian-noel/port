@@ -219,23 +219,24 @@ test("all passages fit three visible lines on a narrow phone", async ({
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  const lines = game.locator("[data-race-line]");
+  const viewport = game.locator("[data-race-window]");
   const passages = Object.values(typingPassages);
   for (const passage of passages) {
     await expect(game.locator("#game-passage")).toHaveText(passage);
-    await expect(lines).toHaveCount(3);
     expect(
-      await lines.evaluateAll((rows) =>
-        rows.every(
-          (row) =>
-            row.scrollWidth <= row.clientWidth &&
-            [...row.children].every(
-              (word) =>
-                word.getBoundingClientRect().height ===
-                row.getBoundingClientRect().height,
-            ),
-        ),
-      ),
+      await viewport.evaluate((element) => {
+        const rows = new Set(
+          Array.from(
+            element.querySelectorAll("[data-race-word]"),
+            (word) => word.getBoundingClientRect().top,
+          ),
+        );
+        return (
+          rows.size <= 3 &&
+          element.scrollHeight <= element.clientHeight &&
+          element.scrollWidth <= element.clientWidth
+        );
+      }),
     ).toBe(true);
     if (passage === passages.at(-1)) break;
     await input.fill(passage[0]);
@@ -272,10 +273,8 @@ test("mistyped letters preserve the target and extra letters disappear on correc
   );
   expect(
     await game
-      .locator("[data-race-line]")
-      .evaluateAll((rows) =>
-        rows.every((row) => row.scrollWidth <= row.clientWidth),
-      ),
+      .locator("[data-race-track]")
+      .evaluate((track) => track.scrollWidth <= track.clientWidth),
   ).toBe(true);
   await input.press("Backspace");
   await expect(extra).toHaveCount(1);
@@ -300,7 +299,7 @@ test("overflow advances the visible window immediately when the active line chan
   const targets = await words.allTextContents();
   await game.getByRole("button", { name: "Start race" }).click();
   await input.fill(targets[0] + "x".repeat(32));
-  const viewport = game.locator("[data-race-line]").first().locator("../..");
+  const viewport = game.locator("[data-race-window]");
   expect(
     await viewport.evaluate((el) => el.scrollHeight > el.clientHeight),
   ).toBe(true);
@@ -323,4 +322,43 @@ test("overflow advances the visible window immediately when the active line chan
   const box = await words.nth(next).boundingBox();
   const windowBox = await viewport.boundingBox();
   expect(Math.abs(box!.y - windowBox!.y)).toBeLessThan(2);
+});
+
+test("extra letters reflow the entire passage without artificial line breaks", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  await input.fill("p");
+  await page.evaluate(() => {
+    Math.random = () => 6.25 / 19;
+  });
+  await game.getByRole("button", { name: "Restart" }).click();
+  await expect(game.locator("#game-passage")).toHaveText(
+    typingPassages["greghouse-garden"],
+  );
+  const targets = typingPassages["greghouse-garden"].split(" ");
+  const visitorIndex = targets.indexOf("visitors");
+  await input.fill(
+    targets.slice(0, visitorIndex + 1).join(" ") + "s".repeat(10),
+  );
+  const track = game.locator("[data-race-track]");
+  // Each line must use the available space before wrapping the next whole word.
+  expect(
+    await track.evaluate((element) => {
+      const boxes = Array.from(
+        element.querySelectorAll("[data-race-word]"),
+        (word) => word.getBoundingClientRect(),
+      );
+      const right = element.getBoundingClientRect().right;
+      const gap = parseFloat(getComputedStyle(element).columnGap);
+      return boxes.slice(1).every((box, index) => {
+        const previous = boxes[index];
+        if (box.top <= previous.top + 1) return true;
+        return right - previous.right + 1 < gap + box.width;
+      });
+    }),
+  ).toBe(true);
 });

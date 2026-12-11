@@ -252,31 +252,26 @@ export function TypingGame() {
               <div
                 ref={windowRef}
                 className={styles.passageWindow}
+                data-race-window=""
                 aria-hidden="true"
               >
                 <div
                   ref={trackRef}
                   className={styles.passage}
+                  data-race-track=""
                   key={round.passage}
                 >
-                  {passage.lines.map(({ start, words }) => (
-                    <div className={styles.line} data-race-line="" key={start}>
-                      {words.map((word, offset) => {
-                        const index = start + offset;
-                        return (
-                          <RaceWord
-                            key={index}
-                            target={word}
-                            typed={typed[index] ?? ""}
-                            active={!finished && index === activeWordIndex}
-                            submitted={index < activeWordIndex || finished}
-                            showCaret={
-                              focused && !finished && index === activeWordIndex
-                            }
-                          />
-                        );
-                      })}
-                    </div>
+                  {passage.words.map((word, index) => (
+                    <RaceWord
+                      key={index}
+                      target={word}
+                      typed={typed[index] ?? ""}
+                      active={!finished && index === activeWordIndex}
+                      submitted={index < activeWordIndex || finished}
+                      showCaret={
+                        focused && !finished && index === activeWordIndex
+                      }
+                    />
                   ))}
                   <TypingGhost
                     trackRef={trackRef}

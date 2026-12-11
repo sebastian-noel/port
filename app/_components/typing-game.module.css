@@ -74,9 +74,6 @@
 
 .passage {
   position: relative;
-}
-
-.line {
   display: flex;
   min-height: 1lh;
   flex-wrap: wrap;
