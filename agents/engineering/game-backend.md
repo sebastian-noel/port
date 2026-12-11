@@ -1,6 +1,20 @@
 # Typing game backend and realtime data
 
-Status: Supabase Free is the selected backend. Detailed implementation remains proposed. No database, endpoint, or account has been created.
+Status: Supabase Free is the selected backend. The first migration adds private
+rules, passages, attempts, and totals. Starts default to paused with no rule
+version selected. The hosted project setup and the remaining design below are
+pending.
+
+## Database foundation
+
+[Issue #147](https://github.com/sebastian-noel/port/issues/147) adds two
+server-only database functions. `typing_start` assigns a passage and counts one
+start for an idempotency key bound to a server-derived session digest. It allows
+one pending attempt per session and returns existing attempts even during a
+pause. `typing_expire` settles due pending attempts in bounded batches and
+updates lifetime totals in the same transaction. Cron scheduling and public
+snapshot reads are follow-up work. The migrations ship without a live rule or
+passage seed. Exercise them using the [local database guide](../../docs/ranked-typing.md).
 
 ## Selected backend
 
