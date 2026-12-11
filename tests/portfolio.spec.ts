@@ -561,8 +561,7 @@ test("intro replays on home navigation and refresh", async ({
     "data-wave",
     "idle",
   );
-  await expect(page.locator(".tile").first().locator("i")).toHaveCount(1);
-  await expect(page.locator(".tile").first()).toHaveCSS("width", "20px");
+  await expect(page.locator("canvas.tile-field")).toHaveAttribute("width", "0");
   await expect(page.locator(".motion-toggle")).toHaveCount(0);
   await page
     .getByRole("navigation", { name: "Main", exact: true })
@@ -597,11 +596,7 @@ test("reduced motion and early navigation cancel decorative motion", async ({
     "complete",
   );
   await expect(page.locator(".intro-name .caret")).toHaveCSS("opacity", "0");
-  expect(
-    await page
-      .locator(".tile-field")
-      .evaluate((el) => el.getAnimations({ subtree: true }).length),
-  ).toBe(0);
+  await expect(page.locator(".tile-field")).toHaveAttribute("height", "0");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.reload();
   await page
@@ -609,11 +604,7 @@ test("reduced motion and early navigation cancel decorative motion", async ({
     .getByRole("link", { name: "Projects", exact: true })
     .click();
   await page.waitForTimeout(2100);
-  expect(
-    await page
-      .locator(".tile-field")
-      .evaluate((el) => el.getAnimations({ subtree: true }).length),
-  ).toBe(0);
+  await expect(page.locator(".tile-field")).toHaveAttribute("width", "0");
 });
 
 test("scroll hint waits for the intro and disappears after scrolling", async ({

@@ -17,7 +17,8 @@
   padding-inline: var(--section-gutter);
 }
 .work {
-  padding-block: 64px 76px;
+  --work-bottom: 76px;
+  padding-block: 64px var(--work-bottom);
   scroll-margin-top: 70px;
   overflow: clip;
 }
@@ -56,7 +57,6 @@
 .project[data-project="greghouse"] {
   grid-column: 3;
 }
-.showcase [data-experience][data-pending="true"],
 .project[data-pending="true"] .projectLink {
   opacity: 0;
 }
@@ -201,9 +201,6 @@
   isolation: isolate;
   background: #17364c;
   border: 1px solid #51718a;
-  transition:
-    border-color 300ms,
-    box-shadow 380ms;
 }
 .media::before {
   content: "";
@@ -214,10 +211,13 @@
 .mediaVisual {
   position: absolute;
   inset: 0;
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mediaVisual[data-has-media] {
   filter: grayscale(1);
   transition:
-    transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 500ms;
+    transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 220ms;
 }
 .mediaPlaceholder {
   position: absolute;
@@ -292,55 +292,39 @@
   line-height: 1.65;
   color: #c4d4e1;
 }
-.projectLink:focus-visible {
+.projectLink:is([data-hovered], :focus-visible) {
   transform: translateY(-8px) scale(1.025);
 }
-.projectLink:focus-visible .media {
+.projectLink:is([data-hovered], :focus-visible) .media {
   border-color: var(--accent);
-  box-shadow: 0 18px 40px #0004;
 }
-.projectLink:focus-visible .mediaVisual {
-  filter: grayscale(0);
+.projectLink:is([data-hovered], :focus-visible) .mediaVisual {
   transform: scale(1.06);
 }
-.projectLink:focus-visible .projectArrow {
+.projectLink:is([data-hovered], :focus-visible) .projectArrow {
   background: var(--accent);
   border-color: var(--accent);
   transform: rotate(45deg);
 }
-.projectLink:focus-visible .awardFlag {
+.projectLink:is([data-hovered], :focus-visible) .awardFlag {
   transform: translate(var(--badge-outward), var(--badge-lift))
     rotate(var(--badge-angle)) scale(1.06);
 }
+.projectLink:is([data-hovered], :focus-visible) .mediaVisual[data-has-media] {
+  filter: grayscale(0);
+}
 @media (hover: hover) and (pointer: fine) {
-  .projectLink:hover {
-    transform: translateY(-8px) scale(1.025);
-  }
-  .projectLink:hover .media {
-    border-color: var(--accent);
-    box-shadow: 0 18px 40px #0004;
-  }
-  .projectLink:hover .mediaVisual {
-    filter: grayscale(0);
-    transform: scale(1.06);
-  }
-  .projectLink:hover .projectArrow {
-    background: var(--accent);
-    border-color: var(--accent);
-    transform: rotate(45deg);
-  }
-  .projectLink:hover .awardFlag {
-    transform: translate(var(--badge-outward), var(--badge-lift))
-      rotate(var(--badge-angle)) scale(1.06);
+  .projectLink:not([data-hovered], :focus-visible) .mediaPlaceholder {
+    background: #656565;
   }
 }
 @media (hover: none) {
-  .mediaVisual {
+  .mediaVisual[data-has-media] {
     filter: none;
   }
 }
 .experiences {
-  background: linear-gradient(155deg, #80b4d5 0%, var(--sky) 58%);
+  background: var(--sky);
   color: var(--canvas);
   padding-block: clamp(52px, 6vw, 96px);
 }
@@ -363,7 +347,7 @@
   gap: clamp(10px, 1.25vw, 20px);
 }
 .experience {
-  --photo-color: #477eac;
+  --panel-color: #264865;
   --panel-padding: clamp(16px, 2vw, 36px);
   position: relative;
   isolation: isolate;
@@ -376,21 +360,20 @@
   overflow: hidden;
   border: 1px solid #ffffff30;
   border-radius: 20px;
-  background: #09192b;
+  background: var(--panel-color);
   color: white;
   transform-origin: left center;
   transition: border-color 140ms;
 }
 .experience[data-experience="ucf-ai"] {
-  --photo-color: #777499;
+  --panel-color: #4d4669;
 }
 .experience[data-experience="knight-hacks-outreach-director"] {
-  --photo-color: #ac535f;
+  --panel-color: #683a47;
 }
 .experience[open] {
   flex-grow: 2.15;
   border-color: #ffffffa6;
-  box-shadow: 0 14px 30px #03203d28;
 }
 .experienceTrigger {
   display: block;
@@ -407,32 +390,11 @@
   outline-offset: -5px;
   border-radius: 16px;
 }
-.experiencePhoto {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg, #09192b15 4%, #09192b55 43%, #09192b 88%),
-    radial-gradient(ellipse at 72% 8%, var(--photo-color), transparent 73%);
-}
-.experiencePhoto::before {
+/* Extend the native summary hit target across the empty part of the panel. */
+.experienceTrigger::after {
+  content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(#ffffff13 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff13 1px, transparent 1px);
-  background-size: 30px 30px;
-  mask-image: linear-gradient(155deg, #000, transparent 72%);
-  content: "";
-}
-.experiencePhoto::after {
-  position: absolute;
-  inset: 18px;
-  border: 1px solid #ffffff38;
-  border-radius: 10px;
-  mask-image: linear-gradient(155deg, #000, transparent 58%);
-  content: "";
 }
 .experienceRole {
   transform-origin: left center;
@@ -452,11 +414,12 @@
   text-wrap: wrap;
 }
 .experienceBody {
+  position: relative;
   transform-origin: left center;
   padding: 0 var(--panel-padding) var(--panel-padding);
 }
 .experience[open] .experienceBody {
-  animation: experience-copy-in 180ms ease-out both;
+  animation: experience-copy-in 180ms ease-out;
 }
 @keyframes experience-copy-in {
   from {
@@ -550,7 +513,6 @@
     flex-direction: column;
     justify-content: end;
     min-height: 98px;
-    transition: min-height 180ms ease-out;
   }
   .experience[open] .experienceTrigger {
     min-height: clamp(174px, 28vw, 240px);
@@ -609,6 +571,7 @@
   .projectLink,
   .media,
   .mediaVisual,
+  .mediaVisual[data-has-media],
   .projectArrow {
     transition: none;
     transform: none !important;

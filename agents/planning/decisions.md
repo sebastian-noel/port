@@ -1,5 +1,20 @@
 # Decisions and open questions
 
+## 2026-12-11 featured project scroll performance
+
+Issue #144 retains the desktop reveal order with a 400 ms interval between successive starts.
+Stacked project cards travel 32 px within their own row. Start a case-study
+prefetch on intentional hover or focus so scrolling past the showcase does not
+download three routes.
+
+## 2026-12-11 homepage experience scroll performance
+
+Issue #142 keeps the experience heading and panels still as they enter view.
+Use solid blue for BNY, violet for UCF IAI, and burgundy for Knight Hacks.
+Mouse movement can select a panel while scrolling under a resting cursor
+preserves the selection. Render the intro tile wave on one temporary canvas
+bitmap and release it when the wave finishes or the splash scrolls away.
+
 ## 2026-11-13 showcase integration and navigation polish
 
 Sebastian approved moving the showcase to `dev` after the requested refinements.

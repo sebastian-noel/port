@@ -2,127 +2,147 @@
 
 import { useEffect, useRef } from "react";
 
+const flipDuration = 220;
+const waveSpeed = 1.2;
+
 export function TileField() {
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const element = root.current!;
+    const canvas = root.current!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const colors = ["var(--sky)", "var(--deep)", "var(--on-canvas)"];
-    const animations = new Set<Animation>();
-    let tiles: {
-      face: HTMLSpanElement;
-      x: number;
-      y: number;
-    }[] = [];
-    let resize: number | undefined;
+    let frame = 0;
     let width = 0;
     let height = 0;
+    const resize = new ResizeObserver(([entry]) => {
+      if (
+        canvas.dataset.wave === "active" &&
+        (Math.round(entry.contentRect.width) !== width ||
+          Math.round(entry.contentRect.height) !== height)
+      )
+        stop();
+    });
 
-    function cancel() {
-      const wasActive = element.dataset.wave === "active";
-      animations.forEach((animation) => animation.cancel());
-      animations.clear();
-      element.dataset.wave = "idle";
-      if (wasActive) window.dispatchEvent(new Event("port:wave-complete"));
+    function stop() {
+      if (canvas.dataset.wave !== "active") return;
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      canvas.dataset.wave = "idle";
+      canvas.width = canvas.height = 0;
+      window.dispatchEvent(new Event("port:wave-complete"));
     }
-    function build() {
-      const nextWidth = element.clientWidth;
-      const nextHeight = element.clientHeight;
-      if (nextWidth === width && nextHeight === height) return;
-      width = nextWidth;
-      height = nextHeight;
-      cancel();
-      const size = Math.max(18, Math.ceil(Math.sqrt((width * height) / 3000)));
-      const cols = Math.ceil(width / size);
-      const rows = Math.ceil(height / size);
-      const fragment = document.createDocumentFragment();
-      tiles = [];
-      for (let i = 0; i < cols * rows; i++) {
-        const tile = document.createElement("span");
-        tile.className = "tile";
-        tile.style.cssText = `left:${(i % cols) * size}px;top:${Math.floor(i / cols) * size}px;width:${size}px;height:${size}px`;
-        const face = document.createElement("span");
-        face.className = "tile-face";
-        const color = colors[(i * 7 + Math.floor(i / cols)) % colors.length];
-        face.style.setProperty("--tile-back", color);
-        face.append(document.createElement("i"));
-        tile.append(face);
-        fragment.append(tile);
-        tiles.push({
-          face,
-          x: ((i % cols) + 0.5) * size,
-          y: (Math.floor(i / cols) + 0.5) * size,
-        });
-      }
-      element.replaceChildren(fragment);
-      element.dataset.tileCount = String(tiles.length);
-    }
-    function flip(tile: (typeof tiles)[number], delay: number) {
-      const animation = tile.face.animate(
-        [
-          { transform: "rotateY(0deg)" },
-          { transform: "rotateY(180deg)", offset: 0.5 },
-          { transform: "rotateY(360deg)" },
-        ],
-        { duration: 220, delay, easing: "cubic-bezier(.25,.55,.4,1)" },
-      );
-      animations.add(animation);
-      animation.onfinish = () => {
-        animations.delete(animation);
-        animation.cancel();
-        if (!animations.size) {
-          element.dataset.wave = "idle";
-          window.dispatchEvent(new Event("port:wave-complete"));
-        }
-      };
-    }
+
     function wave(event: Event) {
-      if (media.matches || document.hidden) {
+      stop();
+      const context = canvas.getContext("2d");
+      if (media.matches || document.hidden || !context) {
         window.dispatchEvent(new Event("port:wave-complete"));
         return;
       }
-      cancel();
-      const { x, y } = (event as CustomEvent<{ x: number; y: number }>).detail;
-      element.dataset.wave = "active";
-      tiles.forEach((tile) =>
-        flip(tile, Math.hypot(tile.x - x, tile.y - y) / 1.2),
+
+      const bounds = canvas.getBoundingClientRect();
+      width = Math.round(bounds.width);
+      height = Math.round(bounds.height);
+      if (!width || !height) {
+        window.dispatchEvent(new Event("port:wave-complete"));
+        return;
+      }
+
+      const origin = (event as CustomEvent<{ x: number; y: number }>).detail;
+      const style = getComputedStyle(canvas);
+      const colors = ["--sky", "--deep", "--on-canvas"].map((name) =>
+        style.getPropertyValue(name).trim(),
       );
+      const size = Math.max(18, Math.ceil(Math.sqrt((width * height) / 3000)));
+      const tiles: { x: number; y: number; start: number; color: string }[] =
+        [];
+      let duration = 0;
+      for (let row = 0; row * size < height; row++) {
+        for (let col = 0; col * size < width; col++) {
+          const x = (col + 0.5) * size;
+          const y = (row + 0.5) * size;
+          const start =
+            Math.hypot(x - origin.x + bounds.left, y - origin.y + bounds.top) /
+            waveSpeed;
+          duration = Math.max(duration, start + flipDuration);
+          tiles.push({
+            x,
+            y,
+            start,
+            color: colors[(tiles.length * 7 + row) % colors.length],
+          });
+        }
+      }
+      // Cap the temporary bitmap on ultrawide displays.
+      const scale = Math.min(1, 1920 / width, 1200 / height);
+      canvas.width = Math.ceil(width * scale);
+      canvas.height = Math.ceil(height * scale);
+      context.scale(scale, scale);
+      canvas.dataset.wave = "active";
+      resize.observe(canvas);
+      tiles.sort((a, b) => a.start - b.start);
+      let firstVisible = 0;
+      let pastVisible = 0;
+      const began = performance.now();
+      const draw = (now: number) => {
+        const elapsed = now - began;
+        if (elapsed >= duration) {
+          stop();
+          return;
+        }
+        context.clearRect(0, 0, width, height);
+        // Only the tiles in the moving ring show their colored reverse face.
+        while (
+          pastVisible < tiles.length &&
+          tiles[pastVisible].start < elapsed - flipDuration * 0.25
+        )
+          pastVisible++;
+        while (
+          firstVisible < pastVisible &&
+          tiles[firstVisible].start <= elapsed - flipDuration * 0.75
+        )
+          firstVisible++;
+        for (let index = firstVisible; index < pastVisible; index++) {
+          const tile = tiles[index];
+          const progress = (elapsed - tile.start) / flipDuration;
+          const face = -(size - 2) * Math.cos(progress * 2 * Math.PI);
+          context.fillStyle = tile.color;
+          context.fillRect(
+            tile.x - face / 2,
+            tile.y - size / 2 + 1,
+            face,
+            size - 2,
+          );
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
     }
+
     function stopIfHidden() {
-      if (document.hidden) cancel();
+      if (document.hidden || media.matches) stop();
     }
-    function preferenceChange() {
-      if (media.matches) cancel();
-    }
-    function onResize() {
-      cancelAnimationFrame(resize ?? 0);
-      resize = requestAnimationFrame(build);
-    }
-    build();
-    // Observe the stable field, not toolbar-driven window resize events.
-    const observer = new ResizeObserver(onResize);
-    observer.observe(element);
     window.addEventListener("port:intro-complete", wave);
-    window.addEventListener("port:cancel-intro", cancel);
+    window.addEventListener("port:cancel-intro", stop);
     document.addEventListener("visibilitychange", stopIfHidden);
-    media.addEventListener("change", preferenceChange);
+    media.addEventListener("change", stopIfHidden);
     return () => {
-      cancelAnimationFrame(resize ?? 0);
-      cancel();
-      observer.disconnect();
+      stop();
       window.removeEventListener("port:intro-complete", wave);
-      window.removeEventListener("port:cancel-intro", cancel);
+      window.removeEventListener("port:cancel-intro", stop);
       document.removeEventListener("visibilitychange", stopIfHidden);
-      media.removeEventListener("change", preferenceChange);
+      media.removeEventListener("change", stopIfHidden);
     };
   }, []);
+
   return (
-    <div
+    <canvas
       ref={root}
       className="tile-field"
       aria-hidden="true"
       data-wave="idle"
+      width={0}
+      height={0}
     />
   );
 }
