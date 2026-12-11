@@ -34,10 +34,10 @@ select is(typing_private.month_of('2026-12-01 04:59:59+00'), '2026-11-01'::date,
 select is(typing_private.month_of('2026-12-01 05:00:00+00'), '2026-12-01'::date,'new month starts at Eastern midnight');
 update typing_private.leaderboard_entries set month=typing_private.month_of(statement_timestamp()-interval '1 month');
 select is(jsonb_array_length(public.typing_live_state()->'entries'),0,'previous month entries do not appear');
-create temp table fraud as select public.typing_confirm_fraud((select attempt_id from second),'owner','reviewed fraud');
+do $$begin perform public.typing_confirm_fraud((select attempt_id from second),'owner','reviewed fraud'); end$$;
 select is(public.typing_live_state()->>'wins','0','fraud reclassifies win');
 select is(public.typing_live_state()->>'attempts','2','fraud preserves starts');
-create temp table fraud_retry as select public.typing_confirm_fraud((select attempt_id from second),'owner','reviewed fraud');
+do $$begin perform public.typing_confirm_fraud((select attempt_id from second),'owner','reviewed fraud'); end$$;
 select is(public.typing_live_state()->>'losses','2','fraud retry does not double count');
 create temp table another as select * from public.typing_ranked_start(repeat('b',64),'00000000-0000-0000-0000-000000000001',repeat('c',64));
 select is(public.typing_abandon(repeat('b',64),(select attempt_id from another)),'lost','explicit abandonment settles race');
