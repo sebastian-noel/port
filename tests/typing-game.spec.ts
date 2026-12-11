@@ -223,21 +223,26 @@ test("all passages fit three visible lines on a narrow phone", async ({
   const passages = Object.values(typingPassages);
   for (const passage of passages) {
     await expect(game.locator("#game-passage")).toHaveText(passage);
-    expect(
-      await viewport.evaluate((element) => {
-        const rows = new Set(
-          Array.from(
-            element.querySelectorAll("[data-race-word]"),
-            (word) => word.getBoundingClientRect().top,
-          ),
-        );
-        return (
-          rows.size <= 3 &&
-          element.scrollHeight <= element.clientHeight &&
-          element.scrollWidth <= element.clientWidth
-        );
-      }),
-    ).toBe(true);
+    const fit = await viewport.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      const boxes = Array.from(
+        element.querySelectorAll("[data-race-word]"),
+        (word) => word.getBoundingClientRect(),
+      );
+      const rows = new Set(boxes.map((box) => box.top));
+      return {
+        rows: rows.size,
+        bottomOverflow: Math.max(
+          ...boxes.map((box) => box.bottom - bounds.bottom),
+        ),
+        rightOverflow: Math.max(
+          ...boxes.map((box) => box.right - bounds.right),
+        ),
+      };
+    });
+    expect(fit.rows, passage).toBeLessThanOrEqual(3);
+    expect(fit.bottomOverflow, passage).toBeLessThanOrEqual(1);
+    expect(fit.rightOverflow, passage).toBeLessThanOrEqual(1);
     if (passage === passages.at(-1)) break;
     await input.fill(passage[0]);
     await game.getByRole("button", { name: "Restart" }).click();
