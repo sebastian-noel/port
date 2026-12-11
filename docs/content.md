@@ -36,7 +36,7 @@ Permanence, Recall, Greghouse, matching source and keyboard order. The typing-ga
 
 The homepage experience accordion opens BNY by default. On desktop it shares the
 project grid’s width and side gutters. Moving the mouse onto a panel widens it and reveals its summary and links. Scrolling past a resting pointer
-keeps the current panel open. Desktop selection applies the new widths once and
+keeps the current panel open. Hover waits briefly for scrolling to settle before switching. Desktop selection applies the new widths once and
 uses transforms for the short resize animation. The experience section is static during scrolling. At narrower widths the panels
 stack and open vertically. Each disclosure also opens by tap or keyboard
 with JavaScript disabled. BNY keeps separate links for both internships. The Knight

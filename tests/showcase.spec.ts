@@ -528,6 +528,25 @@ test("scrolling into the experiences leaves the panels and idle tile field still
   await expect(ucf).not.toHaveAttribute("open");
   await expect(section.locator("[data-panel-animated]")).toHaveCount(0);
 
+  // Incidental pointer motion during a scroll must not start a panel resize.
+  await page.evaluate(
+    ({ x, y }) => {
+      const panel = document.elementFromPoint(x, y)!.closest("details")!;
+      panel.dispatchEvent(
+        new PointerEvent("pointermove", {
+          bubbles: true,
+          pointerType: "mouse",
+          clientX: x,
+          clientY: y,
+        }),
+      );
+      window.scrollBy({ top: -16, behavior: "instant" });
+    },
+    { x, y },
+  );
+  await page.waitForTimeout(150);
+  await expect(bny).toHaveAttribute("open", "");
+  await expect(section.locator("[data-panel-animated]")).toHaveCount(0);
   await page.mouse.move(x + 6, y);
   await expect(ucf).toHaveAttribute("open", "");
   await expect(ucf).toHaveAttribute("data-panel-animated", "");

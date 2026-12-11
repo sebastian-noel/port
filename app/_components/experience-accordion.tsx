@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./showcase.module.css";
 
 const desktopLayout = "(min-width: 900px)";
 const desktopHover = `${desktopLayout} and (hover: hover) and (pointer: fine)`;
+const hoverDelay = 90;
 const resizeMotion = {
   duration: 260,
   easing: "cubic-bezier(0.22, 0.75, 0.27, 1)",
@@ -101,16 +102,27 @@ export function ExperiencePanel({
   label: ReactNode;
   children: ReactNode;
 }) {
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  function cancelHover() {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = undefined;
+  }
+  useEffect(() => cancelHover, []);
+
   return (
     <details
       className={styles.experience}
       name="featured-experiences"
       open={initiallyOpen}
       data-experience={id}
+      onPointerLeave={cancelHover}
       onPointerMove={(event) => {
         const panel = event.currentTarget;
         // Scrolling under a resting pointer can fire enter events.
         if (
+          hoverTimer.current !== undefined ||
           panel.open ||
           event.pointerType !== "mouse" ||
           event.buttons !== 0 ||
@@ -119,18 +131,24 @@ export function ExperiencePanel({
           return;
         }
 
-        const focusedPanel = document.activeElement
-          ?.closest(":focus-visible")
-          ?.closest("details[open][data-experience]");
-
-        // Keep the current links visible while a visitor is using the keyboard.
-        if (focusedPanel && focusedPanel !== panel) return;
-        setPanelOpen(panel, true);
+        // A trackpad can move the pointer while the page is still coasting.
+        const scrollAtEntry = window.scrollY;
+        hoverTimer.current = setTimeout(() => {
+          hoverTimer.current = undefined;
+          if (window.scrollY !== scrollAtEntry || !panel.matches(":hover"))
+            return;
+          const focusedPanel = document.activeElement
+            ?.closest(":focus-visible")
+            ?.closest("details[open][data-experience]");
+          if (focusedPanel && focusedPanel !== panel) return;
+          setPanelOpen(panel, true);
+        }, hoverDelay);
       }}
     >
       <summary
         className={styles.experienceTrigger}
         onClick={(event) => {
+          cancelHover();
           if (!matchMedia(desktopLayout).matches) return;
           const panel = event.currentTarget.parentElement;
           if (!(panel instanceof HTMLDetailsElement)) return;
