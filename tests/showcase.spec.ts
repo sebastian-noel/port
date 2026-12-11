@@ -211,8 +211,8 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   );
   expect(timings).toEqual([
     { project: "recall", duration: 500, delay: 0 },
-    { project: "greghouse", duration: 500, delay: 70 },
-    { project: "permanence", duration: 500, delay: 140 },
+    { project: "greghouse", duration: 500, delay: 400 },
+    { project: "permanence", duration: 500, delay: 800 },
   ]);
   await expect(page.locator("[data-project-skeleton]")).toHaveCount(0);
   await page.evaluate(() => {

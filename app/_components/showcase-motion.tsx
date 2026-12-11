@@ -111,7 +111,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
           const target = revealTargets.find(
             (card) => card.dataset.project === slug,
           );
-          if (target) reveal(target, index * 70, true, animate);
+          if (target) reveal(target, index * 400, true, animate);
         });
         reveals.disconnect();
       } else {

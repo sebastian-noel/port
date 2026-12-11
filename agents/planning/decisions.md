@@ -2,7 +2,7 @@
 
 ## 2026-12-11 featured project scroll performance
 
-Issue #144 retains the desktop reveal order and shortens the stagger to 70 ms.
+Issue #144 retains the desktop reveal order with a 400 ms interval between successive starts.
 Stacked project cards travel 32 px within their own row. Start a case-study
 prefetch on intentional hover or focus so scrolling past the showcase does not
 download three routes.

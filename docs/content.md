@@ -27,7 +27,7 @@ Only commit the deliberately selected public resume. Do not commit private sourc
 
 ## Motion and home layout
 
-The name types on each home visit, then triggers a radial tile flip. The complete accessible heading is present from server rendering. The background uses a single canvas for the radial tile wave and releases its bitmap when the wave stops. Reduced motion displays the complete name and suppresses decorative animation. The intro settles when the splash scrolls offscreen, and hidden tabs cancel the active wave.
+The name types on each home visit, then triggers a radial tile flip. The complete accessible heading is present from server rendering. The background uses a single canvas for the radial tile wave and releases its bitmap when the wave stops. Each frame visits only the tiles whose colored faces are visible. Reduced motion displays the complete name and suppresses decorative animation. The intro settles when the splash scrolls offscreen, and hidden tabs cancel the active wave.
 
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
@@ -91,7 +91,7 @@ simulated video progress line. Hover or keyboard focus lifts and enlarges the
 project, zooms the media slightly, and restores its color. Touch devices show color
 without requiring hover. Reduced motion disables the lift and zoom. Content remains readable
 and linked without JavaScript. Desktop project cards slide up from the bottom edge of
-Featured Projects as the row enters view. Each slide takes 500 ms and starts 70 ms after the
+Featured Projects as the row enters view. Each slide takes 500 ms and starts 400 ms after the
 previous card. Stacked cards slide 32 px over 450 ms as each enters view. A deliberate mouse
 hover or keyboard focus enables prefetch for that case study. Without JavaScript or with reduced
 motion, the real content appears immediately. The reveal is one-time per page mount, and keyboard

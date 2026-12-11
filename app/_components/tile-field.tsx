@@ -80,6 +80,9 @@ export function TileField() {
       context.scale(scale, scale);
       canvas.dataset.wave = "active";
       resize.observe(canvas);
+      tiles.sort((a, b) => a.start - b.start);
+      let firstVisible = 0;
+      let pastVisible = 0;
       const began = performance.now();
       const draw = (now: number) => {
         const elapsed = now - began;
@@ -88,10 +91,20 @@ export function TileField() {
           return;
         }
         context.clearRect(0, 0, width, height);
-        for (const tile of tiles) {
+        // Only the tiles in the moving ring show their colored reverse face.
+        while (
+          pastVisible < tiles.length &&
+          tiles[pastVisible].start < elapsed - flipDuration * 0.25
+        )
+          pastVisible++;
+        while (
+          firstVisible < pastVisible &&
+          tiles[firstVisible].start <= elapsed - flipDuration * 0.75
+        )
+          firstVisible++;
+        for (let index = firstVisible; index < pastVisible; index++) {
+          const tile = tiles[index];
           const progress = (elapsed - tile.start) / flipDuration;
-          // The colored reverse face is visible during the middle half of the turn.
-          if (progress <= 0.25 || progress >= 0.75) continue;
           const face = -(size - 2) * Math.cos(progress * 2 * Math.PI);
           context.fillStyle = tile.color;
           context.fillRect(
