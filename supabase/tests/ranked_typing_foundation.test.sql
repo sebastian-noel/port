@@ -12,7 +12,7 @@ select ok(not has_function_privilege('anon', 'public.typing_start(text,uuid,uuid
 select ok(not has_function_privilege('authenticated', 'public.typing_start(text,uuid,uuid)', 'EXECUTE'), 'signed-in clients cannot start attempts directly');
 select ok(not has_function_privilege('anon', 'public.typing_expire(integer)', 'EXECUTE'), 'anonymous clients cannot trigger expiration');
 select ok(not has_function_privilege('authenticated', 'public.typing_expire(integer)', 'EXECUTE'), 'signed-in clients cannot trigger expiration');
-select ok(has_function_privilege('service_role', 'public.typing_start(text,uuid,uuid)', 'EXECUTE'), 'the server can start attempts');
+select ok(not has_function_privilege('service_role', 'public.typing_start(text,uuid,uuid)', 'EXECUTE'), 'the server must use the limited ranked start wrapper');
 select ok(has_function_privilege('service_role', 'public.typing_expire(integer)', 'EXECUTE'), 'the server can expire attempts');
 
 select throws_ok(

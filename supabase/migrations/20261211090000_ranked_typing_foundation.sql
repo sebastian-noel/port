@@ -141,7 +141,9 @@ begin
     select p.* into prompt
     from typing_private.passages as p
     where p.rule_version = rules.version
-    order by pg_catalog.random()
+    order by (select max(a.created_at) from typing_private.attempts a
+      where a.session_digest = p_session_digest and a.rule_version = p.rule_version and a.passage_id = p.id)
+      nulls first, pg_catalog.random()
     limit 1;
     if not found then
       raise exception 'ranked_passages_unavailable';

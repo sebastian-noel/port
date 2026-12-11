@@ -1,22 +1,49 @@
 # Ranked typing database
 
-From the repository root, start Docker and run the same local database checks
-as CI.
+The only game mode is ranked. Each distinct accepted start counts globally.
+Transport retries reuse the same start key. Restart or Try again creates a new
+attempt; a replaced unfinished attempt is a loss. The server owns all scores
+and the lifetime win rate includes pending and abandoned attempts.
+
+## Local verification
+
+Start Docker and run the same commands as CI:
 
 ```sh
 npm exec --yes --package=supabase@3.6.0 -- supabase db start
 npm exec --yes --package=supabase@3.6.0 -- supabase test db
 ```
 
-The first command starts the local database and applies the versioned migrations.
-The test fixtures insert sample passages and timing rules inside a transaction
-that rolls back. The checks cover private role grants, the start pause,
-idempotent network retries, fresh attempts after Restart or Try again,
-per-session isolation, batch ordering, immutable receipts, stale-replay rejection, score settlement, and expiration totals. The global
-win rate divides verified wins by all starts across sessions, including
-unfinished and abandoned races.
+Database regression fixtures roll back. Browser fixtures intercept the API only
+inside Playwright tests. The actual app never falls back to practice or fake stats.
 
-The migration leaves ranked starts paused without an active rule version. The
-public typing test still uses local practice mode. Ranked endpoints,
-leaderboard claims, Realtime, scheduled expiration, and production setup follow
-the [backend plan](../agents/engineering/game-backend.md).
+## Hosting
+
+Use separate rehearsal and production Supabase Free projects when available.
+Apply the versioned migrations first; starts are paused and no rule is seeded.
+Run `supabase/operations/seed-rules.sql` to install the reviewed passage bank
+and select the initial rule while paused. The proposed first rule uses a
+three-second countdown, a 120-second abandonment limit, and 15-second transport
+grace. The leaderboard uses America/New_York calendar months; only the
+current month's active rule is displayed.
+
+Set these server-only variables in the corresponding Vercel project:
+
+- `TYPING_SUPABASE_URL`: the project's HTTPS API URL.
+- `TYPING_SUPABASE_SERVICE_KEY`: the project's server-only secret/service key.
+- `TYPING_SESSION_SECRET`: independent cryptographically random secret of at least
+  32 characters. Keep it stable across deployments; rotation invalidates sessions.
+
+Never use a NEXT_PUBLIC prefix for these credentials or commit them to Git.
+Verify the paused state endpoint, run the hosted maintenance scheduling script,
+and smoke-test a dedicated rehearsal project before enabling ranked starts.
+Use `supabase/operations/enable-ranked.sql` only after approval and verification;
+`pause-ranked.sql` stops new starts while existing races can settle.
+
+The UI refreshes stats immediately after accepted starts, verified finishes,
+and successful claims, and polls every five seconds when visible. A stale or
+unavailable feed is labeled rather than showing fabricated numbers. Maintenance
+expires abandoned attempts and removes input batches after seven days; the
+compact results and lifetime accounting remain. The server checks session
+ownership, same-origin requests, sequence bounds, receipt times, and start
+rate limits. These checks deter abuse but cannot prove human input.

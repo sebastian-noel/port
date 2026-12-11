@@ -25,7 +25,7 @@ are rejected. `typing_read_replay` returns the owned attempt's timing and
 ordered edits together with a revision. `typing_settle_replay` locks the row
 and checks that revision before accepting trusted replay-derived counts;
 the earlier settlement function is no longer callable by the service role.
-Endpoint wiring, Cron scheduling, and public snapshot delivery are follow-up work. The migrations ship without a live rule or
+Issue #154 adds the ranked-only HTTP lifecycle, public snapshot, monthly claims, moderation, rate limits and maintenance. The browser polls the sanitized snapshot every five seconds while the game is visible and refreshes immediately after starts and results; no raw attempt records are public. Hosted migration and Cron scheduling are operational steps. The migrations ship without a live rule or
 passage seed. Exercise them using the [local database guide](../../docs/ranked-typing.md).
 
 ## Selected backend

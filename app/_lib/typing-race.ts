@@ -9,7 +9,10 @@ export const initialPassage: PassageId = "permanence-demo";
 const passageIds = Object.keys(typingPassages) as PassageId[];
 
 export function makePassage(id: PassageId) {
-  const text = typingPassages[id];
+  return makePassageFromText(typingPassages[id]);
+}
+
+export function makePassageFromText(text: string) {
   const words = text.split(" ");
   let breaks = [1, 2];
   let widest = text.length;
