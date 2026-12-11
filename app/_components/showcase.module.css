@@ -1,6 +1,6 @@
 .showcase {
   --scarlet-text: #ff797b;
-  --gutter: clamp(24px, 4.5vw, 96px);
+  --section-gutter: clamp(20px, 1.8vw, 44px);
   --badge-width: clamp(132px, 11vw, 172px);
   --badge-height: 86px;
   --badge-logo: 48px;
@@ -11,54 +11,59 @@
   position: absolute;
   pointer-events: none;
 }
-.work {
+.showcaseContent {
   max-width: 2200px;
   margin-inline: auto;
-  padding: 64px clamp(20px, 1.8vw, 44px) 76px;
+  padding-inline: var(--section-gutter);
+}
+.work {
+  padding-block: 64px 76px;
   scroll-margin-top: 70px;
 }
-.sectionHeading {
+.sectionIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.projectIntro {
   margin-bottom: 48px;
 }
-.sectionHeading h2 {
+.projectIntro h2 {
   margin: 0;
   font-size: clamp(60px, 5.6vw, 96px);
   font-weight: 400;
   line-height: 0.94;
   letter-spacing: -0.065em;
 }
-.sectionHeading h2 > span {
+.projectIntro h2 > span {
   color: var(--sky);
 }
 .allLink {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
-  min-height: 46px;
-  padding: 9px 18px;
-  border: 1px solid #639cc58c;
-  border-radius: 999px;
-  background: #10263b;
-  color: white;
+  gap: 8px;
+  min-height: 44px;
+  margin-inline-start: auto;
   font-size: 15px;
   white-space: nowrap;
-  transition:
-    background-color 180ms,
-    border-color 180ms;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 4px;
 }
 .allLink:hover,
 .allLink:focus-visible {
-  border-color: var(--scarlet-text);
-  background: #223348;
+  text-decoration-color: currentColor;
+}
+.allLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  box-shadow: none;
 }
 .allLink svg {
-  width: 18px;
-  height: 18px;
-}
-.projectAction {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(32px, 4vw, 56px);
+  width: 16px;
+  height: 16px;
 }
 .projectStage {
   /* Shared preview and summary rows keep every card bottom aligned. */
@@ -431,14 +436,9 @@
 .experiences {
   background: linear-gradient(155deg, #80b4d5 0%, var(--sky) 58%);
   color: var(--canvas);
-  padding: clamp(52px, 6vw, 96px) max(var(--gutter), calc((100% - 1728px) / 2));
+  padding-block: clamp(52px, 6vw, 96px);
 }
 .experienceIntro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px 32px;
   margin-bottom: clamp(26px, 3vw, 44px);
 }
 .experienceIntro h2 {
@@ -624,12 +624,14 @@
   width: 16px;
 }
 @media (min-width: 1200px) {
-  .sectionHeading {
+  .projectIntro {
     position: relative;
     z-index: 3;
-    max-width: 30%;
     margin-bottom: -64px;
     pointer-events: none;
+  }
+  .projectIntro .allLink {
+    pointer-events: auto;
   }
   .project[data-project="recall"] .projectHeader {
     justify-content: flex-start;
@@ -640,6 +642,9 @@
   }
 }
 @media (max-width: 1199px) {
+  .work {
+    max-width: calc(820px + 2 * var(--section-gutter));
+  }
   .skeleton {
     display: none;
   }
@@ -647,8 +652,6 @@
     grid-template-columns: 1fr;
     grid-template-rows: none;
     gap: 56px;
-    max-width: 820px;
-    margin-inline: auto;
   }
   .project[data-project] {
     grid-column: auto;
@@ -669,7 +672,7 @@
   .work {
     padding-block: 60px;
   }
-  .sectionHeading h2 {
+  .projectIntro h2 {
     font-size: clamp(56px, 10vw, 88px);
   }
   .experienceList {
@@ -741,10 +744,10 @@
   }
 }
 @media (max-width: 479px) {
-  .sectionHeading {
+  .projectIntro {
     margin-bottom: 32px;
   }
-  .sectionHeading h2 {
+  .projectIntro h2 {
     font-size: 58px;
   }
 }
@@ -760,7 +763,6 @@
     transition: none;
     transform: none !important;
   }
-  .allLink,
   .experience,
   .experienceTrigger,
   .experienceToggle,

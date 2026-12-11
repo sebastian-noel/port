@@ -423,6 +423,7 @@ Issue #131 replaces the homepage experience cards with an image accordion. Keep
 the current organizations and anchor links. Start with BNY open and switch panels
 on desktop hover or with the native disclosure controls. Use a stacked layout for
 narrow screens and blank photo treatments until approved photography is available.
-Restore the All Projects button below the featured cards. Review on an experiment
+Align the experience accordion with the project grid on desktop. Put matching
+text links with right arrows in both section headers. Review on an experiment
 branch before promotion. Show Outreach Director as the Knight Hacks role,
 and keep links to the Mentor and Outreach Member entries.

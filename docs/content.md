@@ -32,11 +32,13 @@ The name types on each home visit, then triggers a radial tile flip. The complet
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
 in the order Recall, Greghouse, Permanence. Below 1200px, the projects stack as
-Permanence, Recall, Greghouse, matching source and keyboard order. The All Projects
-button below the cards opens the catalog. The typing-game space is still reserved.
+Permanence, Recall, Greghouse, matching source and keyboard order. The All projects
+and All experiences links sit on the right side of their section headings and
+use the same inline arrow. The typing-game space is still reserved.
 
-The homepage experience accordion opens BNY by default. On wide screens, hovering
-a panel widens its image area and reveals its summary and links. At narrower widths
+The homepage experience accordion opens BNY by default. On desktop it shares the
+project grid’s width and side gutters. Hovering a panel widens its image area and
+reveals its summary and links. At narrower widths
 the panels stack and open vertically. Each disclosure also opens by tap or keyboard
 with JavaScript disabled. BNY keeps separate links for both internships. The Knight
 Hacks panel shows Outreach Director and links to all three Knight Hacks roles.

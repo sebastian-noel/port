@@ -173,87 +173,91 @@ export function HomeShowcase() {
         </defs>
       </svg>
       <section
-        className={styles.work}
+        className={`${styles.showcaseContent} ${styles.work}`}
         id="workspace"
         aria-labelledby="featured-projects-heading"
       >
-        <div className={styles.sectionHeading}>
+        <header className={`${styles.sectionIntro} ${styles.projectIntro}`}>
           <h2 id="featured-projects-heading" aria-label="Featured Projects">
             Featured
             <br />
             <span>Projects</span>
           </h2>
-        </div>
+          <Link className={styles.allLink} href="/projects">
+            All projects <Icon name="arrow" />
+          </Link>
+        </header>
         <div className={styles.projectStage} data-project-stage>
           {featured.map((entry) => (
             <FeaturedProject key={entry.slug} entry={entry} />
           ))}
-        </div>
-        <div className={styles.projectAction}>
-          <Link className={styles.allLink} href="/projects">
-            All Projects <Icon name="arrow" />
-          </Link>
         </div>
       </section>
       <section
         className={styles.experiences}
         aria-labelledby="featured-experiences-heading"
       >
-        <div className={styles.experienceIntro}>
-          <h2 id="featured-experiences-heading">
-            What has <span>shaped me</span>
-          </h2>
-          <Link className={styles.allLink} href="/experiences">
-            All experiences <Icon name="external" />
-          </Link>
-        </div>
-        <div className={styles.experienceList}>
-          {experienceHighlights.map((highlight, index) => {
-            const links = highlight.slugs.flatMap((slug, index) =>
-              experiences
-                .filter((entry) => entry.slug === slug)
-                .map((entry) => ({ entry, label: highlight.labels[index] })),
-            );
-            if (!links.length) return null;
-            return (
-              <ExperiencePanel
-                key={highlight.name}
-                id={highlight.slugs[0]}
-                initiallyOpen={index === 0}
-                label={
-                  <>
-                    <span
-                      className={styles.experiencePhoto}
-                      aria-hidden="true"
-                    />
-                    <span className={styles.experienceRole}>
-                      {highlight.role}
-                    </span>
-                    <h3>{highlight.name}</h3>
-                    <span
-                      className={styles.experienceToggle}
-                      aria-hidden="true"
-                    />
-                  </>
-                }
-              >
-                <div className={styles.experienceBody}>
-                  <p className={styles.experienceDetail}>{highlight.detail}</p>
-                  <div className={styles.experienceLinks}>
-                    {links.map(({ entry, label }) => (
-                      <Link
-                        href={`/experiences#${entry.slug}`}
-                        key={entry.slug}
-                      >
-                        {label}
-                        <Icon name="external" />
-                      </Link>
-                    ))}
+        <div className={styles.showcaseContent}>
+          <header
+            className={`${styles.sectionIntro} ${styles.experienceIntro}`}
+          >
+            <h2 id="featured-experiences-heading">
+              What has <span>shaped me</span>
+            </h2>
+            <Link className={styles.allLink} href="/experiences">
+              All experiences <Icon name="arrow" />
+            </Link>
+          </header>
+          <div className={styles.experienceList}>
+            {experienceHighlights.map((highlight, index) => {
+              const links = highlight.slugs.flatMap((slug, index) =>
+                experiences
+                  .filter((entry) => entry.slug === slug)
+                  .map((entry) => ({ entry, label: highlight.labels[index] })),
+              );
+              if (!links.length) return null;
+              return (
+                <ExperiencePanel
+                  key={highlight.name}
+                  id={highlight.slugs[0]}
+                  initiallyOpen={index === 0}
+                  label={
+                    <>
+                      <span
+                        className={styles.experiencePhoto}
+                        aria-hidden="true"
+                      />
+                      <span className={styles.experienceRole}>
+                        {highlight.role}
+                      </span>
+                      <h3>{highlight.name}</h3>
+                      <span
+                        className={styles.experienceToggle}
+                        aria-hidden="true"
+                      />
+                    </>
+                  }
+                >
+                  <div className={styles.experienceBody}>
+                    <p className={styles.experienceDetail}>
+                      {highlight.detail}
+                    </p>
+                    <div className={styles.experienceLinks}>
+                      {links.map(({ entry, label }) => (
+                        <Link
+                          href={`/experiences#${entry.slug}`}
+                          key={entry.slug}
+                        >
+                          {label}
+                          <Icon name="external" />
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </ExperiencePanel>
-            );
-          })}
+                </ExperiencePanel>
+              );
+            })}
+          </div>
         </div>
       </section>
     </ShowcaseMotion>

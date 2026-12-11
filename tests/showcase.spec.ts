@@ -10,6 +10,15 @@ test("showcase has a centered lead project and balanced outer margins", async ({
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const showcase = page.getByRole("region", { name: "Featured Projects" });
+  const experiences = page.getByRole("region", { name: "What has shaped me" });
+  const allProjects = showcase.getByRole("link", {
+    name: "All projects",
+    exact: true,
+  });
+  const allExperiences = experiences.getByRole("link", {
+    name: "All experiences",
+    exact: true,
+  });
   await expect(showcase.getByRole("link")).toHaveCount(4);
   await expect(showcase.getByRole("listitem")).toHaveCount(5);
   await expect(showcase.locator("li img")).toHaveCount(5);
@@ -24,9 +33,14 @@ test("showcase has a centered lead project and balanced outer margins", async ({
       showcase.getByRole("listitem", { name: label, exact: true }),
     ).toBeVisible();
   }
-  await expect(
-    showcase.getByRole("link", { name: "All Projects", exact: true }),
-  ).toHaveAttribute("href", "/projects");
+  await expect(allProjects).toHaveAttribute("href", "/projects");
+  await expect(allExperiences).toHaveAttribute("href", "/experiences");
+  await expect(allProjects).toHaveCSS("text-decoration-line", "underline");
+  await expect(allExperiences).toHaveCSS("text-decoration-line", "underline");
+  await expect(allExperiences.locator("svg path")).toHaveAttribute(
+    "d",
+    (await allProjects.locator("svg path").getAttribute("d"))!,
+  );
   await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
   await expect(showcase.locator("[data-project] svg")).toHaveCount(3);
   await expect(showcase).not.toContainText(
@@ -68,8 +82,35 @@ test("showcase has a centered lead project and balanced outer margins", async ({
   expect(
     Math.abs(boxes.recall.left - (1440 - boxes.greghouse.right)),
   ).toBeLessThan(1);
-  for (const width of [1200, 1280, 1440, 1920]) {
+  for (const width of [1200, 1280, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 1100 });
+    const projects = (await showcase
+      .locator("[data-project-stage]")
+      .boundingBox())!;
+    const panels = experiences.locator("[data-experience]");
+    const firstPanel = (await panels.first().boundingBox())!;
+    const lastPanel = (await panels.last().boundingBox())!;
+    expect(firstPanel.x).toBeCloseTo(projects.x, 0);
+    expect(lastPanel.x + lastPanel.width).toBeCloseTo(
+      projects.x + projects.width,
+      0,
+    );
+
+    for (const link of [allProjects, allExperiences]) {
+      const bounds = (await link.boundingBox())!;
+      const heading = (await link
+        .locator("..")
+        .getByRole("heading")
+        .boundingBox())!;
+      expect(bounds.x + bounds.width).toBeCloseTo(
+        projects.x + projects.width,
+        0,
+      );
+      expect(bounds.y + bounds.height).toBeCloseTo(
+        heading.y + heading.height,
+        0,
+      );
+    }
     const frames = await page
       .locator("[data-showcase-media]")
       .evaluateAll((elements) =>
