@@ -17,8 +17,15 @@ updates lifetime totals in the same transaction. `typing_settle_verified`
 locks the attempt, checks the score and timing bounds, and persists the result
 with its counter changes. `typing_stats` returns aggregate counts and the win
 rate to the server. The replay module derives score inputs from ordered edits
-and server-recorded receipt times. Batch persistence, endpoint wiring, Cron
-scheduling, and public snapshot delivery are follow-up work. The migrations ship without a live rule or
+and server-recorded receipt times. The batch migration ([Issue #153](https://github.com/sebastian-noel/port/issues/153))
+stores at most 32 ordered batches of up to 64 normalized edits with database
+receipt times. Identical retries preserve the receipt; conflicting retries,
+sequence gaps, foreign-session access and writes outside the attempt window
+are rejected. `typing_read_replay` returns the owned attempt's timing and
+ordered edits together with a revision. `typing_settle_replay` locks the row
+and checks that revision before accepting trusted replay-derived counts;
+the earlier settlement function is no longer callable by the service role.
+Endpoint wiring, Cron scheduling, and public snapshot delivery are follow-up work. The migrations ship without a live rule or
 passage seed. Exercise them using the [local database guide](../../docs/ranked-typing.md).
 
 ## Selected backend

@@ -51,6 +51,7 @@
 }
 
 .playfield {
+  container-type: inline-size;
   position: relative;
   padding: 8px;
   outline: 1px solid #a0c9e96b;
@@ -62,11 +63,8 @@
 }
 
 .passageWindow {
-  container-type: inline-size;
-}
-
-.passage {
-  position: relative;
+  max-height: 3lh;
+  overflow: hidden;
   font:
     min(1.75rem, calc(100cqi / (var(--line-width) * 0.64))) / 1.62 ui-monospace,
     "Cascadia Code",
@@ -74,9 +72,12 @@
     monospace;
 }
 
-.line {
+.passage {
+  position: relative;
   display: flex;
   min-height: 1lh;
+  flex-wrap: wrap;
+  align-items: flex-start;
   column-gap: 1ch;
   white-space: nowrap;
 }
@@ -84,6 +85,9 @@
 .word {
   position: relative;
   flex: none;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 
@@ -96,8 +100,7 @@
   color: var(--on-canvas);
 }
 
-.letter[data-state="incorrect"],
-.word[data-extra] .letter:last-of-type {
+.letter[data-state="incorrect"] {
   color: var(--player);
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -109,8 +112,8 @@
   text-underline-offset: 0.18em;
 }
 
-.letter[data-caret]::before,
-.endCaret,
+.letter[data-caret="before"]::before,
+.letter[data-caret="after"]::after,
 .ghost {
   position: absolute;
   z-index: 1;
@@ -122,13 +125,14 @@
   pointer-events: none;
 }
 
-.letter[data-caret]::before {
+.letter[data-caret="before"]::before {
   inset-inline-start: -1px;
   content: "";
 }
 
-.endCaret {
+.letter[data-caret="after"]::after {
   inset-inline-end: -2px;
+  content: "";
 }
 
 .ghost {

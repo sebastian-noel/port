@@ -109,3 +109,35 @@ export function replayRankedTyping(
     totalKeys,
   };
 }
+
+// The replay snapshot is loaded by the trusted server, never supplied by the browser.
+export type RankedReplaySnapshot = {
+  passage: string;
+  starts_at: string;
+  deadline_at: string;
+  expires_at: string;
+  status: string;
+  last_sequence: number;
+  batches: ReceivedBatch[];
+};
+
+export function verifyReplaySnapshot(snapshot: RankedReplaySnapshot) {
+  const startsAtMs = Date.parse(snapshot.starts_at);
+  const deadlineAtMs = Date.parse(snapshot.deadline_at);
+  const expiresAtMs = Date.parse(snapshot.expires_at);
+  if (
+    snapshot.status !== "pending" ||
+    snapshot.last_sequence !== snapshot.batches.length ||
+    ![startsAtMs, deadlineAtMs, expiresAtMs].every(Number.isFinite) ||
+    startsAtMs >= deadlineAtMs ||
+    deadlineAtMs > expiresAtMs
+  ) {
+    return null;
+  }
+
+  const score = replayRankedTyping(
+    { passage: snapshot.passage, startsAtMs, deadlineAtMs, expiresAtMs },
+    snapshot.batches,
+  );
+  return score ? { lastSequence: snapshot.last_sequence, ...score } : null;
+}

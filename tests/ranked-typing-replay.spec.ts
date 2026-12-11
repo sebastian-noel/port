@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { replayRankedTyping } from "../app/_lib/ranked-typing-replay";
+import {
+  replayRankedTyping,
+  verifyReplaySnapshot,
+} from "../app/_lib/ranked-typing-replay";
 
 const attempt = {
   passage: "some mornings",
@@ -60,5 +63,29 @@ test("ranked scoring rejects future edits and completion outside delivery grace"
   ).toBeNull();
   expect(
     replayRankedTyping(attempt, [first, { ...second, receivedAtMs: 20001 }]),
+  ).toBeNull();
+});
+
+test("database replay snapshots supply the revision and authoritative timing for settlement", () => {
+  const snapshot = {
+    passage: attempt.passage,
+    starts_at: new Date(attempt.startsAtMs).toISOString(),
+    deadline_at: new Date(attempt.deadlineAtMs).toISOString(),
+    expires_at: new Date(attempt.expiresAtMs).toISOString(),
+    status: "pending",
+    last_sequence: 2,
+    batches: [first, second],
+  };
+  expect(verifyReplaySnapshot(snapshot)).toEqual({
+    lastSequence: 2,
+    elapsedMs: 2000,
+    creditedCharacters: 13,
+    correctKeys: 13,
+    totalKeys: 14,
+  });
+  expect(verifyReplaySnapshot({ ...snapshot, last_sequence: 3 })).toBeNull();
+  expect(verifyReplaySnapshot({ ...snapshot, status: "lost" })).toBeNull();
+  expect(
+    verifyReplaySnapshot({ ...snapshot, starts_at: "invalid" }),
   ).toBeNull();
 });

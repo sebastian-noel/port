@@ -5,7 +5,7 @@ select plan(25);
 
 select ok(not has_function_privilege('anon', 'public.typing_settle_verified(text,uuid,integer,integer,integer,integer)', 'EXECUTE'), 'anonymous visitors cannot submit scores directly');
 select ok(not has_function_privilege('authenticated', 'public.typing_settle_verified(text,uuid,integer,integer,integer,integer)', 'EXECUTE'), 'signed-in visitors cannot submit scores directly');
-select ok(has_function_privilege('service_role', 'public.typing_settle_verified(text,uuid,integer,integer,integer,integer)', 'EXECUTE'), 'the trusted server can settle verified results');
+select ok(not has_function_privilege('service_role', 'public.typing_settle_verified(text,uuid,integer,integer,integer,integer)', 'EXECUTE'), 'the trusted server must use the revision-checked settlement function');
 select is((select win_rate from public.typing_stats()), null::numeric, 'no attempts yields no rate');
 
 insert into typing_private.rules values (1, 3, 120, 15);
