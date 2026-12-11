@@ -38,8 +38,9 @@ use the same inline arrow. The typing-game space is still reserved.
 
 The homepage experience accordion opens BNY by default. On desktop it shares the
 project grid’s width and side gutters. Hovering a panel widens its image area and
-reveals its summary and links. At narrower widths
-the panels stack and open vertically. Each disclosure also opens by tap or keyboard
+reveals its summary and links. Panel resizing and detail fades run together so the
+headings move smoothly as the details open or close. At narrower widths the panels
+stack and open vertically. Each disclosure also opens by tap or keyboard
 with JavaScript disabled. BNY keeps separate links for both internships. The Knight
 Hacks panel shows Outreach Director and links to all three Knight Hacks roles.
 The image surfaces are CSS placeholders in `showcase.module.css`. Place an approved

@@ -33,6 +33,10 @@ test("showcase has a centered lead project and balanced outer margins", async ({
       showcase.getByRole("listitem", { name: label, exact: true }),
     ).toBeVisible();
   }
+  await expect(experiences.getByText("shaped me", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(235, 47, 51)",
+  );
   await expect(allProjects).toHaveAttribute("href", "/projects");
   await expect(allExperiences).toHaveAttribute("href", "/experiences");
   await expect(allProjects).toHaveCSS("text-decoration-line", "underline");
@@ -545,6 +549,7 @@ test("experience accordion expands on hover and preserves keyboard access", asyn
   ).toHaveAttribute("href", "/experiences#ucf-ai");
   await section.screenshot({
     path: testInfo.outputPath("experience-accordion-hover.png"),
+    animations: "disabled",
   });
 
   await ucf.locator("summary").click();

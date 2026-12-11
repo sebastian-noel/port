@@ -450,14 +450,18 @@
 }
 .experienceIntro h2 span {
   display: block;
-  color: #234761;
+  color: var(--accent);
+  -webkit-text-stroke: 2px var(--canvas);
+  paint-order: stroke fill;
 }
 .experienceList {
+  --accordion-ease: cubic-bezier(0.35, 0, 0.24, 1);
   display: flex;
   gap: clamp(10px, 1.25vw, 20px);
 }
 .experience {
   --photo-color: #477eac;
+  --accordion-duration: 660ms;
   --panel-padding: clamp(16px, 2vw, 36px);
   position: relative;
   isolation: isolate;
@@ -473,7 +477,7 @@
   background: #09192b;
   color: white;
   transition:
-    flex-grow 500ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    flex-grow var(--accordion-duration) var(--accordion-ease),
     border-color 200ms;
 }
 .experience[data-experience="ucf-ai"] {
@@ -587,13 +591,25 @@
 .experienceBody {
   padding: 0 var(--panel-padding) var(--panel-padding);
 }
-.experience[open] .experienceBody {
-  animation: experience-copy-in 260ms ease-out both;
+/* Keep the details content painted while its height and opacity transition. */
+.experience::details-content {
+  block-size: 0;
+  interpolate-size: allow-keywords;
+  opacity: 0;
+  overflow: clip;
+  pointer-events: none;
+  transition:
+    block-size var(--accordion-duration) var(--accordion-ease),
+    opacity 160ms ease-out,
+    content-visibility var(--accordion-duration) allow-discrete;
 }
-@keyframes experience-copy-in {
-  from {
-    opacity: 0;
-  }
+.experience[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration:
+    var(--accordion-duration), 300ms, var(--accordion-duration);
+  transition-delay: 0ms, 120ms, 0ms;
 }
 .experienceDetail {
   margin: 0;
@@ -679,6 +695,7 @@
     flex-direction: column;
   }
   .experience {
+    --accordion-duration: 520ms;
     flex: auto;
     min-height: 0;
     border-radius: 16px;
@@ -689,7 +706,7 @@
     justify-content: end;
     min-height: 98px;
     padding-right: 66px;
-    transition: min-height 320ms cubic-bezier(0.22, 0.8, 0.24, 1);
+    transition: min-height var(--accordion-duration) var(--accordion-ease);
   }
   .experience[open] .experienceTrigger {
     min-height: clamp(174px, 28vw, 240px);
@@ -769,8 +786,9 @@
   .awardFlag {
     transition: none;
   }
-  .experience[open] .experienceBody {
-    animation: none;
+  .experience::details-content,
+  .experience[open]::details-content {
+    transition: none;
   }
   .projectLink .awardFlag {
     transform: rotate(var(--badge-angle)) !important;
