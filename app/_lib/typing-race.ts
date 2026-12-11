@@ -9,7 +9,10 @@ export const initialPassage: PassageId = "permanence-demo";
 const passageIds = Object.keys(typingPassages) as PassageId[];
 
 export function makePassage(id: PassageId) {
-  const text = typingPassages[id];
+  return makePassageFromText(typingPassages[id]);
+}
+
+export function makePassageFromText(text: string) {
   const words = text.split(" ");
   let breaks = [1, 2];
   let widest = text.length;
@@ -99,13 +102,33 @@ export function countNewKeystrokes(
   return { total: end - start, correct };
 }
 
-export function scoreWpm(target: string[], typed: string[], elapsedMs: number) {
-  const correctCharacters = target.reduce((total, word, index) => {
+export function normalizeTypingInput(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z ]/g, "")
+    .replace(/ {2,}/g, " ")
+    .trimStart();
+}
+
+export function isPassageComplete(target: string[], typed: string[]) {
+  const last = target.length - 1;
+  return (
+    typed.length > target.length ||
+    (typed.length === target.length && typed[last] === target[last])
+  );
+}
+
+export function countCreditedCharacters(target: string[], typed: string[]) {
+  return target.reduce((total, word, index) => {
     if (typed[index] !== word) return total;
     return total + word.length + Number(index < target.length - 1);
   }, 0);
+}
 
+export function scoreWpm(target: string[], typed: string[], elapsedMs: number) {
   return (
-    (correctCharacters * 60_000) / charactersPerWord / Math.max(1, elapsedMs)
+    (countCreditedCharacters(target, typed) * 60_000) /
+    charactersPerWord /
+    Math.max(1, elapsedMs)
   );
 }

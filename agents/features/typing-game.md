@@ -2,7 +2,7 @@
 
 Confirmed: a no-login game near the bottom of home, passages of up to 25 words with lowercase letters and no punctuation, a smooth 100 WPM ghost cursor, a 101 WPM win threshold, shared live attempts/wins/losses, a monthly top-10 winners-only arcade leaderboard with two-letter initials, abuse prevention, Sebastian's keyboard sounds, and comfortable mobile play. Hosting and services must stay at $0.
 
-Everything labeled proposed below needs review before the ranked rules are finalized. The local version begins on the first letter, accepts Space after at least one letter of a word, uses Tab then Enter to activate Restart, and shows local WPM and accuracy.
+Sebastian confirmed on December 11 that every accepted race is ranked. No practice mode, separate ranked button, or uncounted fallback. When the backend is unavailable, starts are disabled and the last known statistics are labeled stale. Space and Tab then Enter retain their existing behavior.
 
 ## Experience
 
@@ -61,7 +61,7 @@ Compare the player’s correctly entered prefix with the pace position and show 
 - A started but unfinished test becomes a loss on explicit abandonment or server expiration. Closing the page cannot erase it.
 - Rejected start requests, pre-start loading, and failed pre-start checks are not started attempts.
 - During play, the attempt is pending rather than prematurely called a win or loss.
-- Proposed display: lifetime total attempts; wins; losses; small “in progress” count; win and loss rates among settled attempts. These totals persist across leaderboard resets. The backend plan defines the formulas and timing.
+- Display lifetime total attempts, wins, and win rate. Wins divided by every accepted start, including pending attempts, is the global win rate. Losses and pending are maintained server-side. These totals persist across leaderboard resets. The backend plan defines the formulas and timing.
 - Sound settings, local photo interactions, and other reversible preferences can update optimistically. Global results and ranks wait for server confirmation.
 
 The final user-facing rules must explain what “started” means and that a ranked timer continues if the tab loses focus. Brief focus loss alone is not proof of cheating; returning before the deadline should resume the same timed attempt.
@@ -107,6 +107,6 @@ Paste, drag/drop insertion, and identifiable auto-fill of the ranked response ar
 
 ## Game states to design
 
-Ready, preparing, counted countdown, running, verifying/retrying result, won, lost, initials entry, rank changed, rate limited, stale live data, and unavailable service. Before a counted start, an unavailable backend leaves an honest unavailable state; a separately labeled local practice mode can be considered later and would not affect global stats.
+Ready, preparing, counted countdown, running, verifying/retrying result, won, lost, initials entry, rank changed, rate limited, stale live data, and unavailable service. Before a counted start, an unavailable backend leaves an honest unavailable state; there is no separate practice mode.
 
 See [backend](../engineering/game-backend.md) for persistence and validation and [roadmap](../planning/roadmap.md) for acceptance tests.

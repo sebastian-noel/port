@@ -1,5 +1,12 @@
 # Decisions and open questions
 
+## 2026-12-11 ranked attempt and win rate
+
+Each new ranked race, including Restart and Try again, adds one global start.
+Restarting an unfinished race closes it as a loss. A retried network request
+returns the attempt already created for that request. The public win rate
+divides global wins by all global attempts across players and sessions.
+
 ## 2026-12-11 Speed Type Test
 
 Use “Speed Type Test” and invite visitors to beat Sebastian’s typing speed.
@@ -203,7 +210,7 @@ Class projects are out of scope. Sebastian’s [Devpost profile](https://devpost
 | Start moment | Proposed | Count explicit server-accepted Start; use 3-second countdown, with departure afterward still counted |
 | Completion/scoring | Local implementation | Advance on Space, credit only matching words and their eligible separators, and calculate five-character WPM from elapsed time. |
 | Minimum accuracy | Proposed | Display accuracy but do not add an extra win condition beyond valid completion and at least 101 WPM |
-| Percent denominator | Proposed | Wins/losses among settled attempts; show pending separately. Alternative: all-start percentages including pending |
+| Win rate | Confirmed | Divide verified wins by all global starts, including pending and abandoned races |
 | Initials format | Proposed | Exactly two A–Z letters, uppercase after normalization |
 | Leaderboard eligibility | Confirmed | Only verified wins at least 101 WPM can qualify, even on an empty board |
 | Reset cadence | Confirmed | New leaderboard every calendar month |

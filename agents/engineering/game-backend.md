@@ -1,6 +1,32 @@
 # Typing game backend and realtime data
 
-Status: Supabase Free is the selected backend. Detailed implementation remains proposed. No database, endpoint, or account has been created.
+Status: Supabase Free is the selected backend. The first migration adds private
+rules, passages, attempts, and totals. Starts default to paused with no rule
+version selected. The hosted project setup and the remaining design below are
+pending.
+
+## Database foundation
+
+[Issue #147](https://github.com/sebastian-noel/port/issues/147) adds server-only database functions. `typing_start` assigns a passage and counts one
+start for an idempotency key bound to a server-derived session digest. It allows
+one pending attempt per session and returns existing attempts even during a
+pause. A new request may replace a named attempt owned by that session. An
+unfinished replacement target is settled as a loss in the same transaction
+that counts the new start. A completed target keeps its result. `typing_expire` settles due pending attempts in bounded batches and
+updates lifetime totals in the same transaction. `typing_settle_verified`
+locks the attempt, checks the score and timing bounds, and persists the result
+with its counter changes. `typing_stats` returns aggregate counts and the win
+rate to the server. The replay module derives score inputs from ordered edits
+and server-recorded receipt times. The batch migration ([Issue #153](https://github.com/sebastian-noel/port/issues/153))
+stores at most 32 ordered batches of up to 64 normalized edits with database
+receipt times. Identical retries preserve the receipt; conflicting retries,
+sequence gaps, foreign-session access and writes outside the attempt window
+are rejected. `typing_read_replay` returns the owned attempt's timing and
+ordered edits together with a revision. `typing_settle_replay` locks the row
+and checks that revision before accepting trusted replay-derived counts;
+the earlier settlement function is no longer callable by the service role.
+Issue #154 adds the ranked-only HTTP lifecycle, public snapshot, monthly claims, moderation, rate limits and maintenance. The browser polls the sanitized snapshot every five seconds while the game is visible and refreshes immediately after starts and results; no raw attempt records are public. Hosted migration and Cron scheduling are operational steps. The migrations ship without a live rule or
+passage seed. Exercise them using the [local database guide](../../docs/ranked-typing.md).
 
 ## Selected backend
 
@@ -85,14 +111,10 @@ Maintain the invariant:
 
 These are lifetime totals across monthly leaderboard periods. Resetting a board changes neither the invariant nor historical outcomes. Use a separate query/filter for monthly analytics if desired.
 
-Proposed public percentage labels:
-
-- Win rate = `100 × wins / (wins + losses)`.
-- Loss rate = `100 × losses / (wins + losses)`.
-- With no settled attempts, show an em dash or “No results yet,” not a division-by-zero value.
-- Show pending separately and label rates “of completed or expired attempts.”
-
-Example: 100 starts, 20 wins, 70 losses, and 10 pending gives 22.2% wins and 77.8% losses among 90 settled attempts. If Sebastian prefers percentages of every start, show 20% wins, 70% losses, and 10% in progress instead. Do not mix denominator conventions. This choice is open in the decision log.
+Show global attempts, verified wins, and win rate. Win rate is
+`100 × wins / total_starts`. Include pending and abandoned races in the
+denominator. With zero starts, show “No results yet.” For example, 100 starts
+with 20 wins, 70 losses, and 10 pending yields a 20% win rate.
 
 Counters and leaderboard snapshots update transactionally with a monotonically increasing revision. Do not optimistically add local global wins, and do not count an accepted API retry twice. A reconciliation job should be able to compare counters against durable attempts and alert on discrepancies.
 
