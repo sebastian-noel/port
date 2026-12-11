@@ -327,9 +327,17 @@ test("overflow advances the visible window immediately when the active line chan
   await expect
     .poll(() => viewport.evaluate((el) => el.scrollTop))
     .toBeGreaterThan(0);
-  const box = await words.nth(next).boundingBox();
-  const windowBox = await viewport.boundingBox();
-  expect(Math.abs(box!.y - windowBox!.y)).toBeLessThan(2);
+  await expect
+    .poll(() =>
+      viewport.evaluate((element) => {
+        const active = element.querySelector("[data-active]")!;
+        return Math.abs(
+          active.getBoundingClientRect().top -
+            element.getBoundingClientRect().top,
+        );
+      }),
+    )
+    .toBeLessThan(2);
 });
 
 test("extra letters reflow the entire passage without artificial line breaks", async ({
