@@ -14,8 +14,9 @@
 .title {
   margin-block: 0 clamp(24px, 4vw, 46px);
   color: var(--on-canvas);
-  font-size: clamp(2.25rem, 4.2vw, 3.65rem);
+  font-size: clamp(1.5rem, 1.05rem + 2.6vw, 3.65rem);
   font-weight: 400;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 
