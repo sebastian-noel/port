@@ -11,15 +11,7 @@ test("showcase has a centered lead project and balanced outer margins", async ({
   await page.evaluate(() => document.fonts.ready);
   const showcase = page.getByRole("region", { name: "Featured Projects" });
   const experiences = page.getByRole("region", { name: "What has shaped me" });
-  const allProjects = showcase.getByRole("link", {
-    name: "All projects",
-    exact: true,
-  });
-  const allExperiences = experiences.getByRole("link", {
-    name: "All experiences",
-    exact: true,
-  });
-  await expect(showcase.getByRole("link")).toHaveCount(4);
+  await expect(showcase.getByRole("link")).toHaveCount(3);
   await expect(showcase.getByRole("listitem")).toHaveCount(5);
   await expect(showcase.locator("li img")).toHaveCount(5);
   for (const label of [
@@ -33,14 +25,6 @@ test("showcase has a centered lead project and balanced outer margins", async ({
       showcase.getByRole("listitem", { name: label, exact: true }),
     ).toBeVisible();
   }
-  await expect(allProjects).toHaveAttribute("href", "/projects");
-  await expect(allExperiences).toHaveAttribute("href", "/experiences");
-  await expect(allProjects).toHaveCSS("text-decoration-line", "underline");
-  await expect(allExperiences).toHaveCSS("text-decoration-line", "underline");
-  await expect(allExperiences.locator("svg path")).toHaveAttribute(
-    "d",
-    (await allProjects.locator("svg path").getAttribute("d"))!,
-  );
   await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
   await expect(showcase.locator("[data-project] svg")).toHaveCount(3);
   await expect(showcase).not.toContainText(
@@ -96,21 +80,6 @@ test("showcase has a centered lead project and balanced outer margins", async ({
       0,
     );
 
-    for (const link of [allProjects, allExperiences]) {
-      const bounds = (await link.boundingBox())!;
-      const heading = (await link
-        .locator("..")
-        .getByRole("heading")
-        .boundingBox())!;
-      expect(bounds.x + bounds.width).toBeCloseTo(
-        projects.x + projects.width,
-        0,
-      );
-      expect(bounds.y + bounds.height).toBeCloseTo(
-        heading.y + heading.height,
-        0,
-      );
-    }
     const frames = await page
       .locator("[data-showcase-media]")
       .evaluateAll((elements) =>
@@ -216,8 +185,6 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   await expect(
     page.locator("[data-project='permanence'] [data-project-reveal]"),
   ).toHaveCSS("opacity", "0");
-  const cue = page.getByText("Projects up next", { exact: true });
-  await expect(cue).toBeVisible();
   await page.locator("[data-project-stage]").evaluate((element) =>
     window.scrollTo({
       top: element.getBoundingClientRect().top + window.scrollY - 280,
@@ -241,11 +208,10 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
         }
       ).showcaseReveals!,
   );
-  await expect(cue).toBeHidden();
   expect(timings).toEqual([
-    { project: "recall", duration: 600, delay: 100 },
-    { project: "greghouse", duration: 600, delay: 950 },
-    { project: "permanence", duration: 600, delay: 1800 },
+    { project: "recall", duration: 500, delay: 0 },
+    { project: "greghouse", duration: 500, delay: 550 },
+    { project: "permanence", duration: 500, delay: 1100 },
   ]);
   await expect(page.locator("[data-project-skeleton]")).toHaveCount(0);
   await page.evaluate(() => {

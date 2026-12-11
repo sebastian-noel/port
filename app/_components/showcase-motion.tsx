@@ -85,14 +85,19 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
         delete target.dataset.pending;
         return;
       }
+      const project = content.closest("#workspace");
+      const distance = project
+        ? project.getBoundingClientRect().bottom -
+          target.getBoundingClientRect().top
+        : 56;
       const animation = content.animate(
         [
-          { opacity: 0, transform: "translateY(56px)" },
+          { opacity: project ? 1 : 0, transform: `translateY(${distance}px)` },
           { opacity: 1, transform: "translateY(0)" },
         ],
         {
           duration:
-            duration ?? (target.hasAttribute("data-project") ? 550 : 850),
+            duration ?? (target.hasAttribute("data-project") ? 450 : 850),
           delay,
           easing: "cubic-bezier(.16,1,.3,1)",
           fill: "both",
@@ -134,7 +139,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
           const project = element.querySelector<HTMLElement>(
             `[data-project="${slug}"]`,
           );
-          if (project) reveal(project, 100 + index * 850, 600);
+          if (project) reveal(project, index * 550, 500);
         });
         desktopReveal.disconnect();
       },
