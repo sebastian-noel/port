@@ -14,7 +14,9 @@ import {
   countNewKeystrokes,
   ghostWpm,
   initialPassage,
+  isPassageComplete,
   makePassage,
+  normalizeTypingInput,
   scoreWpm,
   winWpm,
 } from "../_lib/typing-race";
@@ -137,20 +139,12 @@ export function TypingGame() {
     const previous = currentRound.current;
     if (previous.finishedAt !== null) return;
     // Spaces separate started words. Apply the same rule to desktop and mobile input.
-    const text = value
-      .toLowerCase()
-      .replace(/[^a-z ]/g, "")
-      .replace(/ {2,}/g, " ")
-      .trimStart();
+    const text = normalizeTypingInput(value);
     if (text === previous.text) return;
 
     const now = performance.now();
     const words = text.split(" ");
-    const last = passage.words.length - 1;
-    const complete =
-      words.length > passage.words.length ||
-      (words.length === passage.words.length &&
-        words[last] === passage.words[last]);
+    const complete = isPassageComplete(passage.words, words);
     const keys = countNewKeystrokes(previous.text, text, passage.words);
     updateRound({
       passage: previous.passage,

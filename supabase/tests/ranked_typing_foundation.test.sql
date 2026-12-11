@@ -8,11 +8,11 @@ select is((select count(*) from typing_private.rules), 0::bigint, 'no live rule 
 select ok(not has_schema_privilege('anon', 'typing_private', 'USAGE'), 'anonymous clients cannot reach private records');
 select ok(not has_schema_privilege('authenticated', 'typing_private', 'USAGE'), 'signed-in clients cannot reach private records');
 select ok(not has_table_privilege('service_role', 'typing_private.attempts', 'UPDATE'), 'the server must use the transaction functions');
-select ok(not has_function_privilege('anon', 'public.typing_start(text,uuid)', 'EXECUTE'), 'anonymous clients cannot start attempts directly');
-select ok(not has_function_privilege('authenticated', 'public.typing_start(text,uuid)', 'EXECUTE'), 'signed-in clients cannot start attempts directly');
+select ok(not has_function_privilege('anon', 'public.typing_start(text,uuid,uuid)', 'EXECUTE'), 'anonymous clients cannot start attempts directly');
+select ok(not has_function_privilege('authenticated', 'public.typing_start(text,uuid,uuid)', 'EXECUTE'), 'signed-in clients cannot start attempts directly');
 select ok(not has_function_privilege('anon', 'public.typing_expire(integer)', 'EXECUTE'), 'anonymous clients cannot trigger expiration');
 select ok(not has_function_privilege('authenticated', 'public.typing_expire(integer)', 'EXECUTE'), 'signed-in clients cannot trigger expiration');
-select ok(has_function_privilege('service_role', 'public.typing_start(text,uuid)', 'EXECUTE'), 'the server can start attempts');
+select ok(has_function_privilege('service_role', 'public.typing_start(text,uuid,uuid)', 'EXECUTE'), 'the server can start attempts');
 select ok(has_function_privilege('service_role', 'public.typing_expire(integer)', 'EXECUTE'), 'the server can expire attempts');
 
 select throws_ok(

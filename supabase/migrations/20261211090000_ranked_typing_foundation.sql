@@ -27,6 +27,7 @@ create table typing_private.attempts (
   id uuid primary key default gen_random_uuid(),
   session_digest text not null check (session_digest ~ '^[a-f0-9]{64}$'),
   request_id uuid not null,
+  replaces_attempt_id uuid,
   rule_version integer not null,
   passage_id text not null,
   passage text not null,
@@ -69,7 +70,11 @@ alter table typing_private.totals enable row level security;
 revoke all on schema typing_private from public, anon, authenticated, service_role;
 revoke all on all tables in schema typing_private from public, anon, authenticated, service_role;
 
-create function public.typing_start(p_session_digest text, p_request_id uuid)
+create function public.typing_start(
+  p_session_digest text,
+  p_request_id uuid,
+  p_replaces_attempt_id uuid default null
+)
 returns table (
   attempt_id uuid,
   rule_version integer,
@@ -90,6 +95,8 @@ declare
   rules typing_private.rules%rowtype;
   prompt typing_private.passages%rowtype;
   accepted_at timestamptz;
+  previous_status text;
+  replaced integer := 0;
 begin
   if p_session_digest is null or p_session_digest !~ '^[a-f0-9]{64}$' or p_request_id is null then
     raise exception 'invalid_start_request' using errcode = '22023';
@@ -102,15 +109,30 @@ begin
   from typing_private.attempts as a
   where a.session_digest = p_session_digest and a.request_id = p_request_id;
 
-  if not found then
+  if found then
+    if attempt.replaces_attempt_id is distinct from p_replaces_attempt_id then
+      raise exception 'start_request_conflict';
+    end if;
+  else
     select s.* into settings from typing_private.settings as s where s.singleton for share;
     if not found or settings.starts_paused then
       raise exception 'ranked_starts_paused';
     end if;
 
+    if p_replaces_attempt_id is not null then
+      select a.status into previous_status
+      from typing_private.attempts as a
+      where a.id = p_replaces_attempt_id and a.session_digest = p_session_digest
+      for update;
+      if not found then
+        raise exception 'attempt_not_found';
+      end if;
+    end if;
+
     if exists (
       select 1 from typing_private.attempts as a
       where a.session_digest = p_session_digest and a.status = 'pending'
+        and a.id is distinct from p_replaces_attempt_id
     ) then
       raise exception 'attempt_already_pending';
     end if;
@@ -126,11 +148,20 @@ begin
     end if;
 
     accepted_at := pg_catalog.clock_timestamp();
+    -- A new Restart replaces one specific race. Retrying this request never
+    -- abandons a newer race that has since started in the same browser.
+    if previous_status = 'pending' then
+      update typing_private.attempts
+      set status = 'lost', settled_at = accepted_at, reason = 'restarted'
+      where id = p_replaces_attempt_id;
+      replaced := 1;
+    end if;
+
     insert into typing_private.attempts (
-      session_digest, request_id, rule_version, passage_id, passage,
+      session_digest, request_id, replaces_attempt_id, rule_version, passage_id, passage,
       created_at, starts_at, deadline_at, expires_at
     ) values (
-      p_session_digest, p_request_id, rules.version, prompt.id, prompt.body,
+      p_session_digest, p_request_id, p_replaces_attempt_id, rules.version, prompt.id, prompt.body,
       accepted_at,
       accepted_at + pg_catalog.make_interval(secs => rules.countdown_seconds),
       accepted_at + pg_catalog.make_interval(secs => rules.countdown_seconds + rules.attempt_seconds),
@@ -138,7 +169,7 @@ begin
     ) returning * into attempt;
 
     update typing_private.totals as t
-    set starts = t.starts + 1, pending = t.pending + 1
+    set starts = t.starts + 1, pending = t.pending + 1 - replaced, losses = t.losses + replaced
     where t.singleton;
     if not found then
       raise exception 'typing_totals_unavailable';
@@ -192,7 +223,7 @@ begin
 end;
 $$;
 
-revoke all on function public.typing_start(text, uuid), public.typing_expire(integer)
+revoke all on function public.typing_start(text, uuid, uuid), public.typing_expire(integer)
   from public, anon, authenticated, service_role;
-grant execute on function public.typing_start(text, uuid), public.typing_expire(integer)
+grant execute on function public.typing_start(text, uuid, uuid), public.typing_expire(integer)
   to service_role;

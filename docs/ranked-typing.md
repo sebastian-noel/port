@@ -11,9 +11,12 @@ npm exec --yes --package=supabase@3.6.0 -- supabase test db
 The first command starts the local database and applies the versioned migrations.
 The test fixtures insert sample passages and timing rules inside a transaction
 that rolls back. The checks cover private role grants, the start pause,
-idempotent retries, per-session isolation, and expiration totals.
+idempotent network retries, fresh attempts after Restart or Try again,
+per-session isolation, score settlement, and expiration totals. The global
+win rate divides verified wins by all starts across sessions, including
+unfinished and abandoned races.
 
 The migration leaves ranked starts paused without an active rule version. The
-public typing test still uses local practice mode. Ranked endpoints, scoring,
+public typing test still uses local practice mode. Ranked endpoints, batch persistence,
 leaderboard claims, Realtime, scheduled expiration, and production setup follow
 the [backend plan](../agents/engineering/game-backend.md).
