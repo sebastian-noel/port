@@ -243,7 +243,7 @@ test("all passages fit three visible lines on a narrow phone", async ({
   }
 });
 
-test("mistyped and extra letters show the actual input and disappear on correction", async ({
+test("mistyped letters preserve the target and extra letters disappear on correction", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -256,7 +256,7 @@ test("mistyped and extra letters show the actual input and disappear on correcti
   await input.fill("z" + target.slice(1));
   await expect(
     first.locator('[data-race-letter][data-state="incorrect"]'),
-  ).toHaveText("z");
+  ).toHaveText(target[0]);
   await input.fill(target);
   await input.pressSequentially("xx");
   const extra = first.locator("[data-race-extra]");
@@ -287,4 +287,40 @@ test("mistyped and extra letters show the actual input and disappear on correcti
     "data-active",
     "true",
   );
+});
+
+test("overflow advances the visible window immediately when the active line changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const words = game.locator("[data-race-word]");
+  const targets = await words.allTextContents();
+  await game.getByRole("button", { name: "Start race" }).click();
+  await input.fill(targets[0] + "x".repeat(32));
+  const viewport = game.locator("[data-race-line]").first().locator("../..");
+  expect(
+    await viewport.evaluate((el) => el.scrollHeight > el.clientHeight),
+  ).toBe(true);
+  const firstTop = await words
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top);
+  const next = await words.evaluateAll(
+    (elements, top) =>
+      elements.findIndex((el) => el.getBoundingClientRect().top > top + 1),
+    firstTop,
+  );
+  expect(next).toBeGreaterThan(0);
+  await input.fill(
+    [targets[0] + "x".repeat(32), ...targets.slice(1, next)].join(" ") + " ",
+  );
+  await expect(words.nth(next)).toHaveAttribute("data-active", "true");
+  await expect
+    .poll(() => viewport.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+  const box = await words.nth(next).boundingBox();
+  const windowBox = await viewport.boundingBox();
+  expect(Math.abs(box!.y - windowBox!.y)).toBeLessThan(2);
 });

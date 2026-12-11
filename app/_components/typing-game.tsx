@@ -76,10 +76,16 @@ const RaceWord = memo(function RaceWord({
             data-race-letter=""
             data-state={state}
             data-caret={
-              showCaret && index === typed.length ? "before" : undefined
+              showCaret && index === typed.length
+                ? "before"
+                : showCaret &&
+                    index === target.length - 1 &&
+                    typed.length === target.length
+                  ? "after"
+                  : undefined
             }
           >
-            {state === "incorrect" ? typed[index] : letter}
+            {letter}
           </span>
         );
       })}
@@ -89,13 +95,15 @@ const RaceWord = memo(function RaceWord({
           className={styles.letter}
           data-race-extra=""
           data-state="incorrect"
+          data-caret={
+            showCaret && index === typed.length - target.length - 1
+              ? "after"
+              : undefined
+          }
         >
           {letter}
         </span>
       ))}
-      {showCaret && typed.length >= target.length && (
-        <i className={styles.endCaret} />
-      )}
     </span>
   );
 });
@@ -110,18 +118,13 @@ export function TypingGame() {
   const inputRef = useRef<HTMLInputElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const passage = useMemo(() => makePassage(round.passage), [round.passage]);
   const typed = round.text.split(" ");
   const extras = passage.words.map((word, index) =>
     Math.max(0, (typed[index]?.length ?? 0) - word.length),
   );
-  const lineWidth = Math.max(
-    ...passage.lines.map(
-      ({ start, words }) =>
-        words.join(" ").length +
-        words.reduce((total, _word, index) => total + extras[start + index], 0),
-    ),
-  );
+  const layoutKey = extras.join(",");
   const finished = round.finishedAt !== null;
   const running = round.startedAt !== null && !finished;
   const activeWordIndex = Math.min(typed.length, passage.words.length) - 1;
@@ -135,6 +138,36 @@ export function TypingGame() {
   const accuracy = round.totalKeys
     ? Math.round((round.correctKeys / round.totalKeys) * 100)
     : 0;
+
+  const activeLength = typed[activeWordIndex]?.length ?? 0;
+
+  useLayoutEffect(() => {
+    const viewport = windowRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    function followActiveLine() {
+      const active = track!.querySelector("[data-active]");
+      if (!active) return;
+      const letters = active.querySelectorAll(
+        "[data-race-letter], [data-race-extra]",
+      );
+      const position = Math.min(activeLength, letters.length - 1);
+      const letter = letters[position];
+      if (!letter) return;
+      const lineTop =
+        letter.getBoundingClientRect().top - track!.getBoundingClientRect().top;
+      viewport!.scrollTop = Math.min(
+        lineTop,
+        viewport!.scrollHeight - viewport!.clientHeight,
+      );
+    }
+
+    followActiveLine();
+    const resize = new ResizeObserver(followActiveLine);
+    resize.observe(track);
+    return () => resize.disconnect();
+  }, [activeWordIndex, activeLength, layoutKey, round.passage, finished]);
 
   useLayoutEffect(() => {
     if (finished) actionRef.current?.focus();
@@ -212,12 +245,18 @@ export function TypingGame() {
                 </button>
               )}
             </div>
-            <div className={styles.playfield}>
-              <div className={styles.passageWindow} aria-hidden="true">
+            <div
+              className={styles.playfield}
+              style={{ "--line-width": passage.widest } as CSSProperties}
+            >
+              <div
+                ref={windowRef}
+                className={styles.passageWindow}
+                aria-hidden="true"
+              >
                 <div
                   ref={trackRef}
                   className={styles.passage}
-                  style={{ "--line-width": lineWidth } as CSSProperties}
                   key={round.passage}
                 >
                   {passage.lines.map(({ start, words }) => (
@@ -242,7 +281,7 @@ export function TypingGame() {
                   <TypingGhost
                     trackRef={trackRef}
                     passage={passage.text}
-                    layoutKey={extras.join(",")}
+                    layoutKey={layoutKey}
                     startedAt={round.startedAt}
                     finishedAt={round.finishedAt}
                   />
