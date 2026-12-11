@@ -19,13 +19,7 @@
 .work {
   padding-block: 64px 76px;
   scroll-margin-top: 70px;
-}
-.sectionIntro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 8px 24px;
+  overflow: clip;
 }
 .projectIntro {
   margin-bottom: 48px;
@@ -39,31 +33,6 @@
 }
 .projectIntro h2 > span {
   color: var(--sky);
-}
-.allLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-inline-start: auto;
-  font-size: 15px;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  text-underline-offset: 4px;
-}
-.allLink:hover,
-.allLink:focus-visible {
-  text-decoration-color: currentColor;
-}
-.allLink:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  box-shadow: none;
-}
-.allLink svg {
-  width: 16px;
-  height: 16px;
 }
 .projectStage {
   /* Shared preview and summary rows keep every card bottom aligned. */
@@ -90,69 +59,6 @@
 .showcase [data-experience][data-pending="true"],
 .project[data-pending="true"] .projectLink {
   opacity: 0;
-}
-.skeleton {
-  display: grid;
-  grid-row: 1 / span 2;
-  grid-column: 1;
-  grid-template-rows: subgrid;
-  min-width: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.project[data-pending="true"] .skeleton {
-  opacity: 1;
-}
-.skeletonMedia {
-  align-self: end;
-  aspect-ratio: 16 / 9;
-  background: #142c40;
-  border: 1px solid #36536a;
-}
-.skeletonLines {
-  padding-top: 18px;
-}
-.skeletonLines span {
-  display: block;
-  height: 9px;
-  margin-bottom: 12px;
-  background: #29465b;
-  width: 94%;
-}
-.skeletonLines span:nth-child(2) {
-  width: 81%;
-}
-.skeletonLines span:nth-child(3) {
-  width: 58%;
-}
-.skeletonMedia,
-.skeletonLines span {
-  position: relative;
-  overflow: hidden;
-}
-.skeletonMedia::after,
-.skeletonLines span::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, #b8d8f52e, transparent);
-  transform: translateX(-100%);
-}
-.project[data-pending="true"][data-skeleton-visible="true"]
-  .skeletonMedia::after,
-.project[data-pending="true"][data-skeleton-visible="true"]
-  .skeletonLines
-  span::after {
-  animation: skeleton-sweep 1.25s ease-in-out infinite;
-}
-.showcase[data-motion="paused"] .skeletonMedia::after,
-.showcase[data-motion="paused"] .skeletonLines span::after {
-  animation-play-state: paused;
-}
-@keyframes skeleton-sweep {
-  to {
-    transform: translateX(100%);
-  }
 }
 .projectLink {
   display: grid;
@@ -545,47 +451,6 @@
   letter-spacing: -0.05em;
   text-wrap: wrap;
 }
-.experienceToggle {
-  transform-origin: right center;
-  position: absolute;
-  top: var(--panel-padding);
-  right: var(--panel-padding);
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid #ffffff80;
-  border-radius: 50%;
-  background: #09192b99;
-  transition:
-    background-color 180ms,
-    border-color 180ms;
-}
-.experienceToggle::before,
-.experienceToggle::after {
-  grid-area: 1 / 1;
-  width: 13px;
-  height: 1px;
-  background: currentColor;
-  content: "";
-}
-.experienceToggle::after {
-  rotate: 90deg;
-}
-.experience[open] .experienceToggle {
-  border-color: #ff8388;
-  background: #a62330;
-}
-.experience[open] .experienceToggle::after {
-  display: none;
-}
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  .experience[open] .experienceToggle::before {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-  }
-}
 .experienceBody {
   transform-origin: left center;
   padding: 0 var(--panel-padding) var(--panel-padding);
@@ -633,9 +498,6 @@
     margin-bottom: -64px;
     pointer-events: none;
   }
-  .projectIntro .allLink {
-    pointer-events: auto;
-  }
   .project[data-project="recall"] .projectHeader {
     justify-content: flex-start;
   }
@@ -647,9 +509,6 @@
 @media (max-width: 1199px) {
   .work {
     max-width: calc(820px + 2 * var(--section-gutter));
-  }
-  .skeleton {
-    display: none;
   }
   .projectStage {
     grid-template-columns: 1fr;
@@ -691,7 +550,6 @@
     flex-direction: column;
     justify-content: end;
     min-height: 98px;
-    padding-right: 66px;
     transition: min-height 180ms ease-out;
   }
   .experience[open] .experienceTrigger {
@@ -699,10 +557,6 @@
   }
   .experienceTrigger h3 {
     font-size: clamp(28px, 5vw, 42px);
-  }
-  .experienceToggle {
-    top: 16px;
-    right: 16px;
   }
 }
 @media (max-width: 599px) {
@@ -742,9 +596,6 @@
   .centerpiece .awards {
     gap: 4px;
   }
-  .skeletonLines {
-    padding-top: 14px;
-  }
 }
 @media (max-width: 479px) {
   .projectIntro {
@@ -755,10 +606,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeletonMedia::after,
-  .skeletonLines span::after {
-    animation: none !important;
-  }
   .projectLink,
   .media,
   .mediaVisual,
@@ -768,7 +615,6 @@
   }
   .experience,
   .experienceTrigger,
-  .experienceToggle,
   .awardFlag {
     transition: none;
   }

@@ -14,14 +14,6 @@ function FeaturedProject({ entry }: { entry: Entry }) {
       className={`${styles.project} ${centerpiece ? styles.centerpiece : ""}`}
       data-project={entry.slug}
     >
-      <div className={styles.skeleton} data-project-skeleton aria-hidden="true">
-        <div className={styles.skeletonMedia} />
-        <div className={styles.skeletonLines}>
-          <span />
-          <span />
-          <span />
-        </div>
-      </div>
       <Link
         href={`/projects/${entry.slug}`}
         className={styles.projectLink}
@@ -177,15 +169,12 @@ export function HomeShowcase() {
         id="workspace"
         aria-labelledby="featured-projects-heading"
       >
-        <header className={`${styles.sectionIntro} ${styles.projectIntro}`}>
+        <header className={styles.projectIntro}>
           <h2 id="featured-projects-heading" aria-label="Featured Projects">
             Featured
             <br />
             <span>Projects</span>
           </h2>
-          <Link className={styles.allLink} href="/projects">
-            All projects <Icon name="arrow" />
-          </Link>
         </header>
         <div className={styles.projectStage} data-project-stage>
           {featured.map((entry) => (
@@ -198,15 +187,10 @@ export function HomeShowcase() {
         aria-labelledby="featured-experiences-heading"
       >
         <div className={styles.showcaseContent}>
-          <header
-            className={`${styles.sectionIntro} ${styles.experienceIntro}`}
-          >
+          <header className={styles.experienceIntro}>
             <h2 id="featured-experiences-heading">
               What has <span>shaped me</span>
             </h2>
-            <Link className={styles.allLink} href="/experiences">
-              All experiences <Icon name="arrow" />
-            </Link>
           </header>
           <div className={styles.experienceList}>
             {experienceHighlights.map((highlight, index) => {
@@ -231,10 +215,6 @@ export function HomeShowcase() {
                         {highlight.role}
                       </span>
                       <h3>{highlight.name}</h3>
-                      <span
-                        className={styles.experienceToggle}
-                        aria-hidden="true"
-                      />
                     </>
                   }
                 >

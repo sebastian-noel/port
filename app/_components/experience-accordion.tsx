@@ -67,7 +67,7 @@ function setPanelOpen(panel: HTMLDetailsElement, open: boolean) {
 
     // Counter-scale the text and controls so they keep their size as the card moves.
     const controls = item.querySelectorAll<HTMLElement>(
-      `summary > h3, .${styles.experienceRole}, .${styles.experienceToggle}, .${styles.experienceBody}`,
+      `summary > h3, .${styles.experienceRole}, .${styles.experienceBody}`,
     );
     controls.forEach((control) => {
       const summaryText = control.matches(`h3, .${styles.experienceRole}`);
