@@ -184,11 +184,9 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   await page.addInitScript(() => {
     const original = Element.prototype.animate;
     const reveals: { project: string; duration: number; delay: number }[] = [];
-    const fades: { project: string; duration: number; delay: number }[] = [];
     const projectAnimations: Animation[] = [];
     Object.assign(window, {
       showcaseReveals: reveals,
-      showcaseSkeletonFades: fades,
       showcaseAnimations: projectAnimations,
     });
     Element.prototype.animate = function (keyframes, options) {
@@ -201,19 +199,8 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
           duration: Number(options.duration),
           delay: Number(options.delay ?? 0),
         });
-      if (
-        this.hasAttribute("data-project-skeleton") &&
-        typeof options === "object"
-      ) {
-        fades.push({
-          project:
-            this.closest("[data-project]")!.getAttribute("data-project")!,
-          duration: Number(options.duration),
-          delay: Number(options.delay ?? 0),
-        });
-      }
       const animation = original.call(this, keyframes, options);
-      if (project || this.hasAttribute("data-project-skeleton")) {
+      if (project) {
         // Hold the initial state while assertions and screenshots run on slow CI.
         animation.playbackRate = 0;
         projectAnimations.push(animation);
@@ -252,46 +239,12 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
         }
       ).showcaseReveals!,
   );
-  const fades = await page.evaluate(
-    () =>
-      (
-        window as Window & {
-          showcaseSkeletonFades?: {
-            project: string;
-            duration: number;
-            delay: number;
-          }[];
-        }
-      ).showcaseSkeletonFades!,
-  );
-  fades.forEach((fade, index) => {
-    expect(fade.duration).toBeLessThan(200);
-    expect(timings[index].delay).toBeGreaterThanOrEqual(
-      fade.delay + fade.duration,
-    );
-  });
-  timings.forEach((timing, index) => {
-    expect(timing.duration).toBeGreaterThanOrEqual(700);
-    expect(timing.duration).toBeLessThan(1200);
-    if (index)
-      expect(timing.delay - timings[index - 1].delay).toBeGreaterThanOrEqual(
-        900,
-      );
-  });
-  await expect(
-    page.locator("[data-project='permanence'] [data-project-skeleton]"),
-  ).toHaveCSS("opacity", "1");
-  const shimmer = page
-    .locator("[data-project='permanence'] [data-project-skeleton] > div")
-    .first();
-  expect(
-    await shimmer.evaluate(
-      (element) => getComputedStyle(element, "::after").animationName,
-    ),
-  ).not.toBe("none");
-  await page
-    .locator("#workspace")
-    .screenshot({ path: testInfo.outputPath("showcase-skeleton.png") });
+  expect(timings).toEqual([
+    { project: "recall", duration: 750, delay: 100 },
+    { project: "greghouse", duration: 750, delay: 950 },
+    { project: "permanence", duration: 750, delay: 1800 },
+  ]);
+  await expect(page.locator("[data-project-skeleton]")).toHaveCount(0);
   await page.evaluate(() => {
     const animations = (window as Window & { showcaseAnimations?: Animation[] })
       .showcaseAnimations!;
@@ -303,14 +256,6 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   await expect(
     page.locator("[data-project='permanence'] [data-project-reveal]"),
   ).toHaveCSS("opacity", "1");
-  await expect(
-    page.locator("[data-project='permanence'] [data-project-skeleton]"),
-  ).toHaveCSS("opacity", "0");
-  expect(
-    await shimmer.evaluate(
-      (element) => getComputedStyle(element, "::after").animationName,
-    ),
-  ).toBe("none");
   const project = page.getByRole("link", { name: "Permanence", exact: true });
   const visual = project.locator("[data-showcase-visual]");
   await expect(visual).toHaveCSS("filter", "grayscale(1)");
@@ -410,10 +355,6 @@ test("mobile leads with Permanence and keeps visible keyboard links", async ({
   expect(topPositions[1]).toBeLessThan(topPositions[2]);
   for (const width of [320, 375, 390, 768, 900, 1024, 1199, 1200, 1920]) {
     await page.setViewportSize({ width, height: 844 });
-    await expect(page.locator("[data-project-skeleton]").first()).toHaveCSS(
-      "display",
-      width < 1200 ? "none" : "grid",
-    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,

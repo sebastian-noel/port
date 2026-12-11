@@ -95,10 +95,7 @@ simulated video progress line. Hover or keyboard focus lifts and enlarges the
 project, zooms the media slightly, and restores its color. Touch devices show color
 without requiring hover. Reduced motion disables the lift and zoom. Content remains readable
 and linked without JavaScript. Desktop reveals begin after the stage enters farther into the viewport, with
-0.95-second entrances spaced 1 second apart. Decorative skeleton frames and text
-lines occupy the same grid rows while cards wait, with a left-to-right shimmer while visible. Skeletons fade out in 110 ms before
-the card starts appearing, avoiding double exposure. They do not indicate a network request or add screen-reader announcements.
-Mobile project entrances last 0.75 seconds. Without JavaScript or with reduced
+750 ms entrances spaced 850 ms apart. Mobile project entrances last 700 ms. Without JavaScript or with reduced
 motion, the real content appears immediately. The reveal is one-time per page mount, and keyboard
 focus immediately reveals the focused project or experience.
 
