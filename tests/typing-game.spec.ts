@@ -66,8 +66,15 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   const firstWord = (await words.first().textContent())!;
   const opening = (await prompt.textContent())!;
   await expect(words).toHaveCount(opening.split(" ").length);
-  await game.getByRole("button", { name: "Start race" }).click();
+  const start = game.getByRole("button", { name: "Start race" });
+  expect((await start.boundingBox())!.y).toBeLessThan(
+    (await input.boundingBox())!.y,
+  );
+  const field = input.locator("..");
+  await expect(field).toHaveCSS("outline-style", "solid");
+  await start.click();
   await expect(input).toBeFocused();
+  await expect(field).toHaveCSS("outline-style", "solid");
   await input.press("Space");
   await expect(input).toHaveValue("");
   await page.keyboard.down(firstWord[0]);
@@ -190,4 +197,48 @@ test("a phone viewport can finish and retry a race with the native input", async
       (element) => element.scrollWidth <= element.clientWidth,
     ),
   ).toBe(true);
+});
+
+test("all passages fit three visible lines on a narrow phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    let next = 0;
+    document.addEventListener(
+      "click",
+      (event) => {
+        if ((event.target as Element).textContent === "Restart") {
+          const selection = (next++ + 0.25) / 19;
+          Math.random = () => selection;
+        }
+      },
+      true,
+    );
+  });
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const lines = game.locator("[data-race-line]");
+  const passages = Object.values(typingPassages);
+  for (const passage of passages) {
+    await expect(game.locator("#game-passage")).toHaveText(passage);
+    await expect(lines).toHaveCount(3);
+    expect(
+      await lines.evaluateAll((rows) =>
+        rows.every(
+          (row) =>
+            row.scrollWidth <= row.clientWidth &&
+            [...row.children].every(
+              (word) =>
+                word.getBoundingClientRect().height ===
+                row.getBoundingClientRect().height,
+            ),
+        ),
+      ),
+    ).toBe(true);
+    if (passage === passages.at(-1)) break;
+    await input.fill(passage[0]);
+    await game.getByRole("button", { name: "Restart" }).click();
+  }
 });

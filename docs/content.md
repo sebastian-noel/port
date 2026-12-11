@@ -48,7 +48,9 @@ Speed Type Test sits below Featured Experiences. Edit
 `app/_content/typing-passages.ts` to add a typing passage. Use a stable key and
 up to 25 lowercase words separated by single spaces. Base each passage on
 public portfolio facts, spell out short numbers, and distinguish individual
-contributions from team results. The typing tests check the passage format.
+contributions from team results. The test balances each passage across three
+lines and scales the text to fit the available width. Start race sits above the
+outlined passage.
 
 The project section uses a darker navy (`#020f20`) than the landing screen and
 wider 16:9 media frames. Only the project name overlays the bottom fade; the longer

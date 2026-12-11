@@ -10,7 +10,36 @@ const passageIds = Object.keys(typingPassages) as PassageId[];
 
 export function makePassage(id: PassageId) {
   const text = typingPassages[id];
-  return { text, words: text.split(" ") };
+  const words = text.split(" ");
+  let breaks = [1, 2];
+  let widest = text.length;
+
+  // Choose the two word boundaries that minimize the width of the longest line.
+  for (let first = 1; first < words.length - 1; first++) {
+    for (let second = first + 1; second < words.length; second++) {
+      const width = Math.max(
+        words.slice(0, first).join(" ").length,
+        words.slice(first, second).join(" ").length,
+        words.slice(second).join(" ").length,
+      );
+      if (width < widest) {
+        widest = width;
+        breaks = [first, second];
+      }
+    }
+  }
+
+  const [first, second] = breaks;
+  return {
+    text,
+    words,
+    widest,
+    lines: [
+      { start: 0, words: words.slice(0, first) },
+      { start: first, words: words.slice(first, second) },
+      { start: second, words: words.slice(second) },
+    ],
+  };
 }
 
 export function choosePassage(previous: PassageId) {

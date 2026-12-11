@@ -1,6 +1,13 @@
 "use client";
 
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  memo,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   type PassageId,
   choosePassage,
@@ -94,7 +101,6 @@ export function TypingGame() {
   const inputRef = useRef<HTMLInputElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const windowRef = useRef<HTMLDivElement>(null);
   const passage = useMemo(() => makePassage(round.passage), [round.passage]);
   const typed = round.text.split(" ");
   const finished = round.finishedAt !== null;
@@ -112,23 +118,6 @@ export function TypingGame() {
     : 0;
 
   useLayoutEffect(() => {
-    const track = trackRef.current;
-    const viewport = windowRef.current;
-    const active = track?.querySelector<HTMLElement>("[data-active]");
-    if (!active || !track || !viewport) return;
-
-    if (active.offsetTop < viewport.scrollTop) {
-      viewport.scrollTop = active.offsetTop;
-    } else if (
-      active.offsetTop + active.offsetHeight >
-      viewport.scrollTop + viewport.clientHeight
-    ) {
-      viewport.scrollTop =
-        active.offsetTop + active.offsetHeight - viewport.clientHeight;
-    }
-  }, [activeWordIndex, round.passage, finished]);
-
-  useLayoutEffect(() => {
     if (finished) actionRef.current?.focus();
   }, [finished]);
 
@@ -140,7 +129,6 @@ export function TypingGame() {
   function restart() {
     composing.current = false;
     setDraft(null);
-    if (windowRef.current) windowRef.current.scrollTop = 0;
     updateRound(newRound(choosePassage(currentRound.current.passage)));
     inputRef.current?.focus();
   }
@@ -194,28 +182,43 @@ export function TypingGame() {
             <p className="sr-only" id="game-passage">
               {passage.text}
             </p>
+            <div className={styles.startSlot}>
+              {!running && !finished && (
+                <button
+                  className={styles.startButton}
+                  type="button"
+                  onClick={() => inputRef.current?.focus()}
+                >
+                  Start race
+                </button>
+              )}
+            </div>
             <div className={styles.playfield}>
-              <div
-                ref={windowRef}
-                className={styles.passageWindow}
-                aria-hidden="true"
-              >
+              <div className={styles.passageWindow} aria-hidden="true">
                 <div
                   ref={trackRef}
                   className={styles.passage}
+                  style={{ "--line-width": passage.widest } as CSSProperties}
                   key={round.passage}
                 >
-                  {passage.words.map((word, index) => (
-                    <RaceWord
-                      key={index}
-                      target={word}
-                      typed={typed[index] ?? ""}
-                      active={!finished && index === activeWordIndex}
-                      submitted={index < activeWordIndex || finished}
-                      showCaret={
-                        focused && !finished && index === activeWordIndex
-                      }
-                    />
+                  {passage.lines.map(({ start, words }) => (
+                    <div className={styles.line} data-race-line="" key={start}>
+                      {words.map((word, offset) => {
+                        const index = start + offset;
+                        return (
+                          <RaceWord
+                            key={index}
+                            target={word}
+                            typed={typed[index] ?? ""}
+                            active={!finished && index === activeWordIndex}
+                            submitted={index < activeWordIndex || finished}
+                            showCaret={
+                              focused && !finished && index === activeWordIndex
+                            }
+                          />
+                        );
+                      })}
+                    </div>
                   ))}
                   <TypingGhost
                     trackRef={trackRef}
@@ -285,16 +288,11 @@ export function TypingGame() {
                   {ghostWpm} WPM ghost · My average typing speed
                 </span>
               )}
-              <button
-                ref={actionRef}
-                type="button"
-                onClick={() => {
-                  if (running || finished) restart();
-                  else inputRef.current?.focus();
-                }}
-              >
-                {finished ? "Try again" : running ? "Restart" : "Start race"}
-              </button>
+              {(running || finished) && (
+                <button ref={actionRef} type="button" onClick={restart}>
+                  {finished ? "Try again" : "Restart"}
+                </button>
+              )}
               {!finished && (
                 <small className={styles.restartHint}>
                   Press <kbd>Tab</kbd> then <kbd>Enter</kbd> to restart while
