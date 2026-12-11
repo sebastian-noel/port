@@ -450,18 +450,14 @@
 }
 .experienceIntro h2 span {
   display: block;
-  color: var(--accent);
-  -webkit-text-stroke: 2px var(--canvas);
-  paint-order: stroke fill;
+  color: #234761;
 }
 .experienceList {
-  --accordion-ease: cubic-bezier(0.35, 0, 0.24, 1);
   display: flex;
   gap: clamp(10px, 1.25vw, 20px);
 }
 .experience {
   --photo-color: #477eac;
-  --accordion-duration: 660ms;
   --panel-padding: clamp(16px, 2vw, 36px);
   position: relative;
   isolation: isolate;
@@ -476,9 +472,8 @@
   border-radius: 20px;
   background: #09192b;
   color: white;
-  transition:
-    flex-grow var(--accordion-duration) var(--accordion-ease),
-    border-color 200ms;
+  transform-origin: left center;
+  transition: border-color 140ms;
 }
 .experience[data-experience="ucf-ai"] {
   --photo-color: #777499;
@@ -534,6 +529,7 @@
   content: "";
 }
 .experienceRole {
+  transform-origin: left center;
   display: block;
   margin-bottom: 8px;
   color: #c2daee;
@@ -541,6 +537,7 @@
   line-height: 1.35;
 }
 .experienceTrigger h3 {
+  transform-origin: left center;
   margin: 0;
   font-size: clamp(24px, 3.1vw, 54px);
   font-weight: 400;
@@ -549,6 +546,7 @@
   text-wrap: wrap;
 }
 .experienceToggle {
+  transform-origin: right center;
   position: absolute;
   top: var(--panel-padding);
   right: var(--panel-padding);
@@ -589,27 +587,16 @@
   }
 }
 .experienceBody {
+  transform-origin: left center;
   padding: 0 var(--panel-padding) var(--panel-padding);
 }
-/* Keep the details content painted while its height and opacity transition. */
-.experience::details-content {
-  block-size: 0;
-  interpolate-size: allow-keywords;
-  opacity: 0;
-  overflow: clip;
-  pointer-events: none;
-  transition:
-    block-size var(--accordion-duration) var(--accordion-ease),
-    opacity 160ms ease-out,
-    content-visibility var(--accordion-duration) allow-discrete;
+.experience[open] .experienceBody {
+  animation: experience-copy-in 180ms ease-out both;
 }
-.experience[open]::details-content {
-  block-size: auto;
-  opacity: 1;
-  pointer-events: auto;
-  transition-duration:
-    var(--accordion-duration), 300ms, var(--accordion-duration);
-  transition-delay: 0ms, 120ms, 0ms;
+@keyframes experience-copy-in {
+  from {
+    opacity: 0;
+  }
 }
 .experienceDetail {
   margin: 0;
@@ -695,7 +682,6 @@
     flex-direction: column;
   }
   .experience {
-    --accordion-duration: 520ms;
     flex: auto;
     min-height: 0;
     border-radius: 16px;
@@ -706,7 +692,7 @@
     justify-content: end;
     min-height: 98px;
     padding-right: 66px;
-    transition: min-height var(--accordion-duration) var(--accordion-ease);
+    transition: min-height 180ms ease-out;
   }
   .experience[open] .experienceTrigger {
     min-height: clamp(174px, 28vw, 240px);
@@ -786,9 +772,8 @@
   .awardFlag {
     transition: none;
   }
-  .experience::details-content,
-  .experience[open]::details-content {
-    transition: none;
+  .experience[open] .experienceBody {
+    animation: none;
   }
   .projectLink .awardFlag {
     transform: rotate(var(--badge-angle)) !important;

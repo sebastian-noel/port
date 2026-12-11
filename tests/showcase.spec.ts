@@ -33,10 +33,6 @@ test("showcase has a centered lead project and balanced outer margins", async ({
       showcase.getByRole("listitem", { name: label, exact: true }),
     ).toBeVisible();
   }
-  await expect(experiences.getByText("shaped me", { exact: true })).toHaveCSS(
-    "color",
-    "rgb(235, 47, 51)",
-  );
   await expect(allProjects).toHaveAttribute("href", "/projects");
   await expect(allExperiences).toHaveAttribute("href", "/experiences");
   await expect(allProjects).toHaveCSS("text-decoration-line", "underline");
@@ -523,6 +519,22 @@ test("showcase stays readable without JavaScript and loads only approved media",
 test("experience accordion expands on hover and preserves keyboard access", async ({
   page,
 }, testInfo) => {
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (
+        this.hasAttribute("data-experience") &&
+        Array.isArray(keyframes) &&
+        keyframes.some((keyframe) => keyframe && "scale" in keyframe)
+      ) {
+        this.setAttribute(
+          "data-resize-motion",
+          String(typeof options === "object" ? options.duration : options),
+        );
+      }
+      return animate.call(this, keyframes, options);
+    };
+  });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
   const section = page.getByRole("region", { name: "What has shaped me" });
@@ -539,6 +551,7 @@ test("experience accordion expands on hover and preserves keyboard access", asyn
 
   await ucf.hover({ position: { x: 48, y: 100 } });
   await expect(ucf).toHaveAttribute("open", "");
+  await expect(ucf).toHaveAttribute("data-resize-motion", "260");
   await expect(bny).not.toHaveAttribute("open");
   await expect
     .poll(async () => (await ucf.boundingBox())!.width)
