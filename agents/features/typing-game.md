@@ -6,9 +6,9 @@ Everything labeled proposed below needs review before the ranked rules are final
 
 ## Experience
 
-Title the challenge “Ghostwriter.” Keep the passage and progress line as the focus. The heading and live play omit the timer, passage length, win threshold, and input hints. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
+Title the challenge “Ghostwriter.” Keep the passage centered on a solid background. The heading and live play omit the timer, passage length, win threshold, and input hints. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
 
-Place the challenge directly below Featured Experiences, above the footer. Use an open layout with the passage on the left and a compact leaderboard on the right. Show an honest coming-soon state until ranked data exists. Place a 60% keyboard visualizer below the desktop race and light up keys as they are pressed. On phones, use the native keyboard and place the leaderboard below the passage.
+Place the challenge directly below Featured Experiences, above the footer. Use a centered passage with a compact leaderboard on the right when there is enough room and below on narrower screens. Show an honest coming-soon state until ranked data exists. Put three lowercase key rows and a spacebar below the desktop passage. Use flat keycaps that light up as they are pressed. Phones use the native keyboard.
 
 After a test, show WPM, accuracy, win/loss, and Retry. Server verification may briefly show “Checking result.” Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
 

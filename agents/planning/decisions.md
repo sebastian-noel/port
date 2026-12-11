@@ -2,6 +2,8 @@
 
 ## 2026-12-10 homepage typing race
 
+The latest visual pass centers the test on the site's solid navy background. Keep the leaderboard outside the center column and stack it below when space is tight. Use three flat key rows and a spacebar in the desktop visualizer, following the layout in Sebastian's reference.
+
 Sebastian requested a more open visual treatment that fits Featured Projects and Featured Experiences. The preview calls the section “Ghostwriter,” uses a line for the ghost cursor, and omits the timer, rules summary, and Space hint. The leaderboard sits beside the race on desktop and below it on phones. A desktop-only 60% keyboard visualizer lights each key as it is pressed. Space advances from a word only after the player has typed at least one letter.
 
 Sebastian asked to place the race directly below Featured Experiences. The ghost moves smoothly at 100 WPM, and a win requires at least 101 WPM before rounding. Space advances through an incomplete or incorrect word and Shift+Enter restarts. Use in-place input feedback and credit only correctly completed words for WPM. The local game starts the clock on the first letter. Defer sound until Sebastian supplies the recordings, then default it on. Track the first implementation in [issue #140](https://github.com/sebastian-noel/port/issues/140).

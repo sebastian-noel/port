@@ -42,7 +42,7 @@ Introduce Sebastian Noel, present his experience and projects with evidence, and
 | G13 | Show a smoothly moving ghost cursor at 100 WPM during the test | [Typing game](../features/typing-game.md) |
 | G14 | Count confirmed fraudulent attempts as losses | [Game backend](../engineering/game-backend.md) |
 | G15 | Space advances through started words, including incomplete ones, and Shift+Enter restarts the test | [Typing game](../features/typing-game.md) |
-| G16 | Use a line-shaped ghost, a compact leaderboard, and a 60% desktop keyboard visualizer. Keep the timer and rule summary out of live play. | [Typing game](../features/typing-game.md) |
+| G16 | Use a line-shaped ghost, a compact leaderboard, and a desktop-only visualizer with three key rows and a spacebar. Keep the timer and rule summary out of live play. | [Typing game](../features/typing-game.md) |
 | A1 | Track site/page views and resume, GitHub, and LinkedIn button clicks | [Analytics](../features/analytics-and-admin.md) |
 | A2 | Provide an owner-only analytics page, absent from public navigation and inaccessible to regular users | [Analytics](../features/analytics-and-admin.md) |
 | T1 | Use Next.js and likely animation libraries | [Architecture](../engineering/architecture.md) |

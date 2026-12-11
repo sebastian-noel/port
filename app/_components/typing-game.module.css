@@ -1,99 +1,44 @@
 .game {
-  --ghost: #88c4ef;
+  --ghost: #a0c9e9;
   --player: #ff818b;
-  --rule: #82b1d143;
-  --muted: #a2bdd1;
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background:
-    radial-gradient(ellipse at 15% 2%, #1c51735c, transparent 58%),
-    radial-gradient(ellipse at 93% 110%, #8a263633, transparent 48%), #05182d;
-  padding-block: clamp(54px, 7.5vw, 108px) clamp(52px, 7vw, 100px);
-}
-
-.game::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-image:
-    linear-gradient(#acd5f518 1px, transparent 1px),
-    linear-gradient(90deg, #acd5f518 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: radial-gradient(ellipse at 18% 0%, black, transparent 67%);
-  pointer-events: none;
-  content: "";
+  --muted: #abc3d8;
+  background: var(--canvas);
+  padding-block: clamp(52px, 7vw, 94px);
 }
 
 .content {
-  width: min(1280px, calc(100% - 2 * clamp(20px, 5vw, 76px)));
+  width: min(1440px, calc(100% - 2 * clamp(20px, 4vw, 60px)));
   margin-inline: auto;
 }
 
 .title {
-  margin-block: 0 clamp(26px, 4.2vw, 62px);
-  font-size: clamp(3rem, 7.5vw, 7rem);
+  margin-block: 0 clamp(24px, 4vw, 46px);
+  color: var(--on-canvas);
+  font-size: clamp(2.25rem, 4.2vw, 3.65rem);
   font-weight: 400;
-  letter-spacing: -0.065em;
-  line-height: 0.94;
-}
-
-.title span {
-  color: var(--ghost);
+  text-align: center;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(168px, 0.27fr);
-  gap: clamp(28px, 5vw, 76px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr);
+  column-gap: clamp(22px, 3vw, 46px);
 }
 
-.race,
-.leaderboard {
+.race {
+  grid-column: 2;
   min-width: 0;
-}
-
-.hud,
-.pace,
-.controls,
-.result,
-.actions {
-  display: flex;
-  align-items: center;
-}
-
-.hud {
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule);
-  color: #c4dced;
-  font-size: 0.86rem;
-}
-
-.pace {
-  gap: 8px;
-}
-
-.playerMark,
-.ghostMark {
-  width: 2px;
-  height: 0.95em;
-  border-radius: 1px;
-  background: var(--player);
-}
-
-.ghostMark {
-  background: var(--ghost);
 }
 
 .playfield {
   position: relative;
-  padding-block: clamp(12px, 2vw, 26px);
+  padding-block: 4px;
 }
 
-.playfield:has(.input:focus-visible) + .progress {
-  background: var(--ghost);
+.playfield:has(.input:focus-visible) {
+  outline: 1px solid #a0c9e96b;
+  outline-offset: 5px;
+  border-radius: 3px;
 }
 
 .passageWindow {
@@ -101,9 +46,11 @@
   max-height: 4lh;
   overflow: hidden;
   padding-inline: 2px;
-  font-family: ui-monospace, "Cascadia Code", "Liberation Mono", monospace;
-  font-size: clamp(1.02rem, 2.1vw, 1.65rem);
-  line-height: 1.85;
+  font:
+    clamp(1rem, 1.6vw, 1.2rem) / 1.68 ui-monospace,
+    "Cascadia Code",
+    "Liberation Mono",
+    monospace;
 }
 
 .passage {
@@ -113,22 +60,11 @@
   column-gap: 0.6em;
 }
 
-.passage[data-fresh] {
-  animation: new-passage 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes new-passage {
-  from {
-    opacity: 0.45;
-    transform: translateY(5px);
-  }
-}
-
 .word {
   position: relative;
   max-width: 100%;
   overflow-wrap: anywhere;
-  color: #9bb8ce;
+  color: var(--muted);
 }
 
 .letter {
@@ -137,7 +73,7 @@
 }
 
 .letter[data-state="correct"] {
-  color: #fff;
+  color: var(--on-canvas);
 }
 
 .letter[data-state="incorrect"],
@@ -158,7 +94,7 @@
 .ghost {
   position: absolute;
   z-index: 1;
-  inset-block-start: 0.39em;
+  inset-block-start: 0.29em;
   width: 2px;
   height: 1.08em;
   border-radius: 1px;
@@ -199,95 +135,79 @@
   pointer-events: none;
 }
 
-.progress {
-  height: 1px;
-  background: var(--rule);
-}
-
-.progress span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--ghost), var(--player));
-  transform-origin: left center;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+.controls,
+.result,
+.pace {
+  display: flex;
+  align-items: center;
 }
 
 .controls {
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 8px 16px;
   min-height: 44px;
   margin-top: 16px;
 }
 
 .result {
   flex-wrap: wrap;
-  gap: 3px 14px;
-  color: #c4dced;
+  gap: 3px 12px;
+  color: var(--muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
-.result:not(:empty) {
-  animation: new-passage 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .result strong {
-  color: #fff;
+  color: var(--on-canvas);
   font-size: 1rem;
 }
 
-.actions {
-  flex-shrink: 0;
-  gap: 16px;
-}
-
-.actions kbd {
+.pace {
+  gap: 7px;
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-.actions button {
-  min-width: 110px;
+.ghostMark {
+  width: 2px;
+  height: 0.9em;
+  border-radius: 1px;
+  background: var(--ghost);
+}
+
+.controls button {
+  flex-shrink: 0;
   min-height: 44px;
-  padding: 8px 15px;
-  border: 1px solid #5883a5;
-  border-radius: 8px;
-  background: #132e48;
-  color: #fff;
-  transition:
-    border-color 200ms ease,
-    background-color 200ms ease,
-    transform 200ms ease;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: #132d49;
+  color: var(--on-canvas);
+  font-size: 0.86rem;
+  transition: background-color 140ms ease;
 }
 
-.actions button:hover {
-  border-color: var(--player);
-  background: #1e405e;
-  transform: translateY(-2px);
-}
-
-.actions button:active {
-  transform: translateY(1px);
+.controls button:hover {
+  background-color: #234663;
 }
 
 .leaderboard {
+  grid-column: 3;
   align-self: start;
-  padding-inline-start: clamp(20px, 2.8vw, 40px);
-  padding-block: 12px 34px;
-  border-inline-start: 1px solid var(--rule);
+  min-width: 0;
+  padding-top: 6px;
 }
 
 .leaderboard h3 {
-  margin-block: 0 13px;
-  color: #fff;
-  font-size: clamp(1.15rem, 2.15vw, 1.8rem);
+  margin-block: 0 6px;
+  color: var(--on-canvas);
+  font-size: 1rem;
   font-weight: 400;
 }
 
 .leaderboard p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
 }
 
 .keyboard {
@@ -297,74 +217,60 @@
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .keyboard {
     display: grid;
-    row-gap: 7px;
-    width: min(850px, 100%);
-    margin: clamp(46px, 6vw, 82px) auto 0;
+    justify-items: center;
+    gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px auto 0;
     user-select: none;
   }
 
   .keyRow {
-    display: grid;
-    grid-template-columns: repeat(60, minmax(0, 1fr));
+    display: flex;
+    justify-content: center;
+    gap: 4px;
   }
 
   .keycap {
     display: grid;
-    grid-column: span var(--units);
     place-items: center;
-    min-width: 0;
-    min-height: clamp(40px, 4.25vw, 55px);
-    margin-inline: 3px;
-    border: 1px solid #476987;
-    border-radius: 8px;
-    background: linear-gradient(#ffffff08, #00000022) #153652;
-    box-shadow: 0 3px 0 #020c18;
-    color: #d2e6f8;
+    width: 25px;
+    height: 25px;
+    border-radius: 5px;
+    background: #102943;
+    color: var(--muted);
     font:
-      0.93rem ui-monospace,
+      0.72rem ui-monospace,
       "Cascadia Code",
       "Liberation Mono",
       monospace;
     transition:
-      transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 240ms ease,
-      background-color 240ms ease,
-      box-shadow 240ms ease,
-      color 240ms ease;
+      background-color 130ms ease-out,
+      color 130ms ease-out;
   }
 
-  .keycap[data-wide] {
-    font-size: 0.69rem;
-    color: #a8c7de;
+  .keycap[data-code="Space"] {
+    width: 144px;
   }
 
   .keycap[data-pressed],
   .keycap:active {
-    border-color: var(--player);
-    background-color: #842e43;
-    box-shadow:
-      0 1px 0 #3f1523,
-      0 0 13px #f04e6866;
-    color: #fff;
-    transform: translateY(2px);
-    transition-duration: 55ms;
+    background-color: var(--ghost);
+    color: var(--canvas);
+    transition: none;
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1159px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 46rem);
+    justify-content: center;
+    row-gap: 21px;
   }
 
+  .race,
   .leaderboard {
-    padding: 16px 0 0;
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--rule);
-  }
-
-  .leaderboard h3 {
-    margin-bottom: 6px;
+    grid-column: 1;
   }
 }
 
@@ -372,38 +278,11 @@
   .passageWindow {
     max-height: 3lh;
   }
-
-  .controls {
-    align-items: flex-start;
-  }
-
-  .result {
-    column-gap: 8px;
-  }
-}
-
-@media (hover: none), (max-width: 650px) {
-  .actions kbd {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .passage[data-fresh],
-  .result:not(:empty) {
-    animation: none;
-  }
-
-  .progress span,
-  .actions button,
+  .controls button,
   .keycap {
     transition: none;
-  }
-
-  .actions button:hover,
-  .actions button:active,
-  .keycap[data-pressed],
-  .keycap:active {
-    transform: none;
   }
 }

@@ -33,7 +33,7 @@ Exit: no mandatory animation wait, no layout shifts from imagery/intro, no hover
 ## Phase 5: local typing experience
 
 - Implement the chosen fixed rules and shared scoring specification with representative fixtures.
-- Build native mobile input, visual progress, a smooth 100 WPM ghost line, and results for 30-word passages. Space advances only after a word starts, and Shift+Enter restarts. Add a desktop-only 60% keyboard visualizer and a compact honest leaderboard placeholder.
+- Build native mobile input, a centered passage, a smooth 100 WPM ghost line, and results for 30-word passages. Space advances only after a word starts, and Shift+Enter restarts. Add a compact desktop-only keyboard visualizer and a compact honest leaderboard placeholder.
 - Add sound settings and sample playback once Sebastian provides the recordings. Default keyboard sounds on.
 - Build the local visual leaderboard/stats states using explicitly labeled development fixtures, never fake public records.
 - Exercise input fallbacks and viewport changes before backend integration. Exercise audio fallbacks when adding audio.

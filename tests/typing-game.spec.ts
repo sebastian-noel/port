@@ -17,15 +17,24 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Ghostwriter" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   await expect(leaderboard).toContainText("Ranked races coming soon.");
   const keyboard = game.locator("[data-race-keyboard]");
   await expect(keyboard).toBeVisible();
-  await expect(keyboard.locator("[data-code]")).toHaveCount(61);
+  await expect(keyboard.locator("[data-code]")).toHaveCount(34);
+  const fieldBox = (await input.boundingBox())!;
+  const sidebarBox = (await leaderboard.boundingBox())!;
+  const keyboardBox = (await keyboard.boundingBox())!;
+  const gameBox = (await game.boundingBox())!;
+  const center = gameBox.x + gameBox.width / 2;
+  expect(fieldBox.x + fieldBox.width / 2).toBeCloseTo(center, 0);
+  expect(keyboardBox.x + keyboardBox.width / 2).toBeCloseTo(center, 0);
+  expect(sidebarBox.x).toBeGreaterThan(fieldBox.x + fieldBox.width);
+  expect(keyboardBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
   await game.screenshot({ path: testInfo.outputPath("typing-desktop.png") });
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
-  const input = game.getByRole("textbox", { name: "Type the passage" });
   const words = game.locator("[data-race-word]");
   await expect(words).toHaveCount(30);
   await game.getByRole("button", { name: "Start race" }).click();
@@ -81,7 +90,11 @@ test("a phone viewport can finish and retry a race with the native input", async
 
   const game = page.getByRole("region", { name: "Ghostwriter" });
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
+  const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  const fieldBox = (await input.boundingBox())!;
+  const sidebarBox = (await leaderboard.boundingBox())!;
+  expect(sidebarBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
   const words = game.locator("[data-race-word]");
   const passage = (await words.allTextContents()).join(" ");
   await game.getByRole("button", { name: "Start race" }).click();
