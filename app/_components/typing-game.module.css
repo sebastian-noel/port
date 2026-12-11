@@ -96,8 +96,7 @@
   color: var(--on-canvas);
 }
 
-.letter[data-state="incorrect"],
-.word[data-extra] .letter:last-of-type {
+.letter[data-state="incorrect"] {
   color: var(--player);
   text-decoration: underline;
   text-underline-offset: 0.18em;

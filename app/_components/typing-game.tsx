@@ -59,7 +59,6 @@ const RaceWord = memo(function RaceWord({
     <span
       data-race-word=""
       data-active={active || undefined}
-      data-extra={typed.length > target.length || undefined}
       className={styles.word}
     >
       {Array.from(target, (letter, index) => {
@@ -80,10 +79,20 @@ const RaceWord = memo(function RaceWord({
               showCaret && index === typed.length ? "before" : undefined
             }
           >
-            {letter}
+            {state === "incorrect" ? typed[index] : letter}
           </span>
         );
       })}
+      {Array.from(typed.slice(target.length), (letter, index) => (
+        <span
+          key={target.length + index}
+          className={styles.letter}
+          data-race-extra=""
+          data-state="incorrect"
+        >
+          {letter}
+        </span>
+      ))}
       {showCaret && typed.length >= target.length && (
         <i className={styles.endCaret} />
       )}
@@ -103,6 +112,16 @@ export function TypingGame() {
   const trackRef = useRef<HTMLDivElement>(null);
   const passage = useMemo(() => makePassage(round.passage), [round.passage]);
   const typed = round.text.split(" ");
+  const extras = passage.words.map((word, index) =>
+    Math.max(0, (typed[index]?.length ?? 0) - word.length),
+  );
+  const lineWidth = Math.max(
+    ...passage.lines.map(
+      ({ start, words }) =>
+        words.join(" ").length +
+        words.reduce((total, _word, index) => total + extras[start + index], 0),
+    ),
+  );
   const finished = round.finishedAt !== null;
   const running = round.startedAt !== null && !finished;
   const activeWordIndex = Math.min(typed.length, passage.words.length) - 1;
@@ -198,7 +217,7 @@ export function TypingGame() {
                 <div
                   ref={trackRef}
                   className={styles.passage}
-                  style={{ "--line-width": passage.widest } as CSSProperties}
+                  style={{ "--line-width": lineWidth } as CSSProperties}
                   key={round.passage}
                 >
                   {passage.lines.map(({ start, words }) => (
@@ -223,6 +242,7 @@ export function TypingGame() {
                   <TypingGhost
                     trackRef={trackRef}
                     passage={passage.text}
+                    layoutKey={extras.join(",")}
                     startedAt={round.startedAt}
                     finishedAt={round.finishedAt}
                   />

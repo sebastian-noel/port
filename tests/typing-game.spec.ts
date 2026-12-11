@@ -242,3 +242,49 @@ test("all passages fit three visible lines on a narrow phone", async ({
     await game.getByRole("button", { name: "Restart" }).click();
   }
 });
+
+test("mistyped and extra letters show the actual input and disappear on correction", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const first = game.locator("[data-race-word]").first();
+  const target = (await first.textContent())!;
+  await game.getByRole("button", { name: "Start race" }).click();
+  await input.fill("z" + target.slice(1));
+  await expect(
+    first.locator('[data-race-letter][data-state="incorrect"]'),
+  ).toHaveText("z");
+  await input.fill(target);
+  await input.pressSequentially("xx");
+  const extra = first.locator("[data-race-extra]");
+  await expect(extra).toHaveCount(2);
+  await expect(
+    first.locator('[data-race-letter][data-state="correct"]'),
+  ).toHaveCount(target.length);
+  await expect(extra.first()).toHaveText("x");
+  await expect(first).toHaveText(target + "xx");
+  await expect(first.locator("[data-race-extra]").last()).toHaveCSS(
+    "color",
+    "rgb(255, 129, 139)",
+  );
+  expect(
+    await game
+      .locator("[data-race-line]")
+      .evaluateAll((rows) =>
+        rows.every((row) => row.scrollWidth <= row.clientWidth),
+      ),
+  ).toBe(true);
+  await input.press("Backspace");
+  await expect(extra).toHaveCount(1);
+  await input.press("Backspace");
+  await expect(extra).toHaveCount(0);
+  await expect(first).toHaveText(target);
+  await input.press("Space");
+  await expect(game.locator("[data-race-word]").nth(1)).toHaveAttribute(
+    "data-active",
+    "true",
+  );
+});
