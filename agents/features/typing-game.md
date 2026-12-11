@@ -2,13 +2,13 @@
 
 Confirmed: a no-login game near the bottom of home, 30-word passages with lowercase letters and no punctuation, a smooth 100 WPM ghost cursor, a 101 WPM win threshold, shared live attempts/wins/losses, a monthly top-10 winners-only arcade leaderboard with two-letter initials, abuse prevention, Sebastian's keyboard sounds, and comfortable mobile play. Hosting and services must stay at $0.
 
-Everything labeled proposed below needs review before the ranked rules are finalized. The local version begins on the first letter, supports Space through incomplete words and Shift+Enter to restart, and shows local WPM and accuracy.
+Everything labeled proposed below needs review before the ranked rules are finalized. The local version begins on the first letter, accepts Space after at least one letter of a word, supports Shift+Enter to restart, and shows local WPM and accuracy.
 
 ## Experience
 
-Introduce the challenge with concise copy such as “Beat my typing speed.” Show the 30-word passage length, winning threshold, and a short notice that leaving a started test counts as a loss. During play, show actual passage word count, progress, and elapsed time. Provide Start and readable rules. Add sound controls once the recordings are available. Do not require a login, name, or initials to begin.
+Title the challenge “Ghostwriter.” Keep the passage and progress line as the focus. The heading and live play omit the timer, passage length, win threshold, and input hints. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
 
-Place the challenge directly below Featured Experiences, above the footer. The local game uses a single typing panel. For ranked play, put the prompt/input on the left and the live stats/leaderboard on the right. On phones, put a compact stats row above or immediately below the test and the full leaderboard afterward. The typing input is the visual focus while playing; pause nearby idle animations.
+Place the challenge directly below Featured Experiences, above the footer. Use an open layout with the passage on the left and a compact leaderboard on the right. Show an honest coming-soon state until ranked data exists. Place a 60% keyboard visualizer below the desktop race and light up keys as they are pressed. On phones, use the native keyboard and place the leaderboard below the passage.
 
 After a test, show WPM, accuracy, win/loss, and Retry. Server verification may briefly show “Checking result.” Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
 
@@ -21,9 +21,9 @@ After a test, show WPM, accuracy, win/loss, and Retry. Server verification may b
 | Text, confirmed | Lowercase letters and spaces; no punctuation or numeric digits | Normalize passages before display; case and punctuation are not challenges |
 | Start | Explicit Start action, server acceptance, then a short 3-second countdown | Clear counted attempt and fixed timing |
 | Threshold | Unrounded verified WPM greater than or equal to 101 | Require visitors to beat the 100 WPM pace |
-| Completion | Advance on Space even after an incorrect or incomplete word. End after the last word is correct or submitted with Space. | All 30 word positions are traversed. Correct words earn speed credit. |
+| Completion | Advance on Space after at least one letter, including an incorrect or incomplete word. Ignore Space on an empty word. End after the last word is correct or submitted with Space. | All 30 word positions are traversed. Correct words earn speed credit. |
 | Accuracy | Show it; no additional win threshold initially | Sebastian requested a WPM condition, not an extra accuracy rule |
-| Errors | Backspace/correction supported. Incorrect, skipped, and incomplete words earn zero WPM credit. | Previous errors still affect accuracy and corrections cost time. |
+| Errors | Backspace/correction supported. Incorrect and incomplete words earn zero WPM credit. | Previous errors still affect accuracy and corrections cost time. |
 | Pause | No pause in ranked mode | Elapsed time includes hesitation and correction |
 | Abandonment limit, proposed | 120 seconds from the scheduled start, plus bounded submission grace | A timeout for cleanup, not a target test duration |
 | Leaderboard, confirmed | Best 10 verified submitted wins in the calendar month | Scores below 101 never qualify, even when fewer than ten entries exist |
@@ -36,7 +36,7 @@ Use five characters as one standardized word. Only exact-match words earn credit
 
 `WPM = (credited characters / 5) × (60 / elapsed seconds)`
 
-Normalize case and ignore punctuation. Keep embedded spaces as word boundaries so skipping a word cannot shift every subsequent word against the prompt. A trailing Space can submit the last word but does not earn speed credit. Error correction consumes time. The server-side version should replay the same input rules before it credits a result.
+Normalize case and ignore punctuation. Use one space per submitted word. Ignore leading and consecutive spaces so empty words cannot advance the race. A trailing Space can submit the last word but does not earn speed credit. Error correction consumes time. The server-side version should replay the same input rules before it credits a result.
 
 Ranked timing proposal: measure from the scheduled end of the countdown to the final accepted input that completes the passage, excluding the countdown and bounded network transport delay. The server validates elapsed-time claims against its own timestamps and checkpoint arrivals; it never trusts a submitted WPM. Client timing remains forgeable, so plausibility checks are deterrence rather than proof of human typing.
 
@@ -48,7 +48,7 @@ This is inspired by a typing-test convention, not a promise of identical Monkeyt
 
 ## Live 100 WPM ghost cursor
 
-Show a distinct cursor advancing through the same passage at the 100 WPM benchmark. Use the same elapsed clock as scoring, the same five-character word unit as scoring, and the normalized passage including spaces. The proposed cursor position is the elapsed seconds multiplied by `100 × 5 / 60` characters per second, capped at the end of the passage. Derive the position locally and interpolate between characters on the same line. Move to the next line at a wrap. Under reduced motion, update the cursor one character at a time.
+Show a distinct vertical line advancing through the same passage at the 100 WPM benchmark. Use the same elapsed clock as scoring, the same five-character word unit as scoring, and the normalized passage including spaces. The proposed cursor position is the elapsed seconds multiplied by `100 × 5 / 60` characters per second, capped at the end of the passage. Derive the position locally and interpolate between characters on the same line. Move to the next line at a wrap. Under reduced motion, update the cursor one character at a time.
 
 Compare the player’s correctly entered prefix with the pace position and show “Ahead of pace,” “On pace,” or “Behind pace.” Keep the ghost and player cursors distinguishable without relying on color, including on wrapped lines and with reduced motion. The ghost never moves focus or scrolls the passage away from the active input. The server verifies the final outcome.
 
@@ -89,7 +89,7 @@ Use a real, labeled input/textarea with a normal focus path. Open/focus it direc
 
 Request autocorrect, autocapitalization, spellcheck, and autocomplete off, while acknowledging these settings are not fully enforceable on every keyboard. Distinguish a known paste/drop operation from legitimate composition or replacement input. Do not reject every multi-character input event as cheating. A successful composition should score once and should not play a burst of one sound per inserted character.
 
-Keep prompt lines, input, countdown, and timer visible as the viewport changes. Use readable input text, safe-area spacing, dynamic viewport sizing, and explicit re-focus controls. Avoid layout jumps when the keyboard opens. Test iOS Safari and Android Chrome with native keyboards, backspace, autocorrection behavior, composition, rotation, and a background/foreground cycle.
+Keep prompt lines and input visible as the viewport changes. Use readable input text, safe-area spacing, dynamic viewport sizing, and explicit re-focus controls. Avoid layout jumps when the keyboard opens. Test iOS Safari and Android Chrome with native keyboards, backspace, autocorrection behavior, composition, rotation, and a background/foreground cycle.
 
 Paste, drag/drop insertion, and identifiable auto-fill of the ranked response are disallowed. Offer clear feedback rather than breaking focus. No browser-only method can prove which physical device produced text; the backend documents the limits of abuse detection.
 

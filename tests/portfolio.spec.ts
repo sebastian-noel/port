@@ -305,7 +305,7 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
   await expect(
     experiences.getByRole("link", { name: "Infrastructure engineering" }),
   ).toHaveAttribute("href", "/experiences#bny");
-  const typingGame = page.getByRole("region", { name: "Beat my typing speed" });
+  const typingGame = page.getByRole("region", { name: "Ghostwriter" });
   await expect(
     typingGame.getByRole("button", { name: "Start race" }),
   ).toBeVisible();

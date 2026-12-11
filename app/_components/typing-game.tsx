@@ -18,6 +18,7 @@ import {
   winWpm,
 } from "../_lib/typing-race";
 import { TypingGhost } from "./typing-ghost";
+import { TypingKeyboard } from "./typing-keyboard";
 import styles from "./typing-game.module.css";
 
 type Round = {
@@ -94,8 +95,8 @@ export function TypingGame() {
   const currentRound = useRef(round);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
-  const [seconds, setSeconds] = useState(0);
   const composing = useRef(false);
+  const gameRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -115,17 +116,49 @@ export function TypingGame() {
   const accuracy = round.totalKeys
     ? Math.round((round.correctKeys / round.totalKeys) * 100)
     : 0;
-  const shownTime = elapsedMs === null ? seconds : Math.floor(elapsedMs / 1000);
+  const progress = finished ? 1 : activeWordIndex / passage.words.length;
 
   useEffect(() => {
-    const start = round.startedAt;
-    if (start === null || !running) return;
+    const game = gameRef.current;
+    if (!game || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const timer = window.setInterval(() => {
-      setSeconds(Math.floor((performance.now() - start) / 1000));
-    }, 250);
-    return () => window.clearInterval(timer);
-  }, [round.startedAt, running]);
+    let animations: Animation[] = [];
+    function settle() {
+      animations.forEach((animation) => animation.cancel());
+      animations = [];
+    }
+    const reveal = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        reveal.disconnect();
+        if (game.contains(document.activeElement)) return;
+        animations = Array.from(
+          game.querySelectorAll("[data-race-reveal]"),
+          (item, index) =>
+            item.animate(
+              [
+                { opacity: 0.42, transform: "translateY(18px)" },
+                { opacity: 1, transform: "translateY(0)" },
+              ],
+              {
+                delay: index * 70,
+                duration: 560,
+                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                fill: "backwards",
+              },
+            ),
+        );
+      },
+      { threshold: 0.08 },
+    );
+    reveal.observe(game);
+    game.addEventListener("focusin", settle);
+    return () => {
+      reveal.disconnect();
+      game.removeEventListener("focusin", settle);
+      settle();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -152,7 +185,6 @@ export function TypingGame() {
   function restart() {
     composing.current = false;
     setDraft(null);
-    setSeconds(0);
     if (windowRef.current) windowRef.current.scrollTop = 0;
     updateRound(newRound(choosePassage(currentRound.current.passage)));
     inputRef.current?.focus();
@@ -161,9 +193,12 @@ export function TypingGame() {
   function edit(value: string) {
     const previous = currentRound.current;
     if (previous.finishedAt !== null) return;
-    const normalized = value.toLowerCase().replace(/[^a-z ]/g, "");
-    const text =
-      previous.startedAt === null ? normalized.trimStart() : normalized;
+    // Spaces separate started words. Apply the same rule to desktop and mobile input.
+    const text = value
+      .toLowerCase()
+      .replace(/[^a-z ]/g, "")
+      .replace(/ {2,}/g, " ")
+      .trimStart();
     if (text === previous.text) return;
 
     const now = performance.now();
@@ -199,130 +234,145 @@ export function TypingGame() {
 
   return (
     <section
+      ref={gameRef}
       aria-labelledby="game-heading"
-      className={`wrap ${styles.game}`}
+      className={styles.game}
       id="typing-game"
       onKeyDown={handleShortcut}
     >
-      <header className={styles.header}>
-        <h2 id="game-heading">Beat my typing speed</h2>
-        <p>
-          {passage.words.length} words · {winWpm} WPM to win
-        </p>
-      </header>
+      <div className={styles.content}>
+        <h2
+          id="game-heading"
+          aria-label="Ghostwriter"
+          className={styles.title}
+          data-race-reveal=""
+        >
+          Ghost<span>writer</span>
+        </h2>
 
-      <div className={styles.panel} data-finished={finished || undefined}>
-        <div className={styles.hud}>
-          <div className={styles.pace}>
-            <span className={styles.ghostMark} aria-hidden="true" />
-            {ghostWpm} WPM ghost
-          </div>
-          <div className={styles.progress} aria-hidden="true">
-            <span>
-              {finished ? passage.words.length : activeWordIndex + 1}/
-              {passage.words.length}
-            </span>
-            <span>
-              {Math.floor(shownTime / 60)}:
-              {String(shownTime % 60).padStart(2, "0")}
-            </span>
-          </div>
-        </div>
-
-        <p className="sr-only" id="game-passage">
-          {passage.text}
-        </p>
-        <div className={styles.playfield}>
+        <div className={styles.layout}>
           <div
-            ref={windowRef}
-            className={styles.passageWindow}
-            aria-hidden="true"
+            className={styles.race}
+            data-finished={finished || undefined}
+            data-race-reveal=""
           >
-            <div ref={trackRef} className={styles.passage}>
-              {passage.words.map((word, index) => (
-                <RaceWord
-                  key={index}
-                  target={word}
-                  typed={typed[index] ?? ""}
-                  active={!finished && index === activeWordIndex}
-                  submitted={index < activeWordIndex || finished}
-                  showCaret={focused && !finished && index === activeWordIndex}
-                />
-              ))}
-              <TypingGhost
-                trackRef={trackRef}
-                passage={passage.text}
-                startedAt={round.startedAt}
-                finishedAt={round.finishedAt}
+            <div className={styles.hud}>
+              <span className={styles.pace}>
+                <i className={styles.playerMark} aria-hidden="true" />
+                You
+              </span>
+              <span className={styles.pace}>
+                <i className={styles.ghostMark} aria-hidden="true" />
+                {ghostWpm} WPM ghost
+              </span>
+            </div>
+            <p className="sr-only" id="game-passage">
+              {passage.text}
+            </p>
+            <div className={styles.playfield}>
+              <div
+                ref={windowRef}
+                className={styles.passageWindow}
+                aria-hidden="true"
+              >
+                <div
+                  ref={trackRef}
+                  className={styles.passage}
+                  key={round.passage}
+                  data-fresh={round.passage !== 0 || undefined}
+                >
+                  {passage.words.map((word, index) => (
+                    <RaceWord
+                      key={index}
+                      target={word}
+                      typed={typed[index] ?? ""}
+                      active={!finished && index === activeWordIndex}
+                      submitted={index < activeWordIndex || finished}
+                      showCaret={
+                        focused && !finished && index === activeWordIndex
+                      }
+                    />
+                  ))}
+                  <TypingGhost
+                    trackRef={trackRef}
+                    passage={passage.text}
+                    startedAt={round.startedAt}
+                    finishedAt={round.finishedAt}
+                  />
+                </div>
+              </div>
+              <input
+                ref={inputRef}
+                className={styles.input}
+                aria-label="Type the passage"
+                aria-describedby="game-passage"
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                inputMode="text"
+                maxLength={400}
+                readOnly={finished}
+                tabIndex={finished ? -1 : undefined}
+                value={draft ?? round.text}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  if (composing.current) setDraft(value);
+                  else edit(value);
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onPaste={(event) => event.preventDefault()}
+                onDrop={(event) => event.preventDefault()}
+                onCompositionStart={() => {
+                  composing.current = true;
+                }}
+                onCompositionEnd={(event) => {
+                  composing.current = false;
+                  setDraft(null);
+                  edit(event.currentTarget.value);
+                }}
               />
             </div>
-          </div>
-          <input
-            ref={inputRef}
-            className={styles.input}
-            aria-label="Type the passage"
-            aria-describedby="game-passage game-instructions"
-            autoCapitalize="none"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            inputMode="text"
-            maxLength={400}
-            readOnly={finished}
-            tabIndex={finished ? -1 : undefined}
-            value={draft ?? round.text}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (composing.current) setDraft(value);
-              else edit(value);
-            }}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onPaste={(event) => event.preventDefault()}
-            onDrop={(event) => event.preventDefault()}
-            onCompositionStart={() => {
-              composing.current = true;
-            }}
-            onCompositionEnd={(event) => {
-              composing.current = false;
-              setDraft(null);
-              edit(event.currentTarget.value);
-            }}
-          />
-        </div>
-
-        <div className={styles.controls}>
-          <div className={styles.feedback}>
-            <p id="game-instructions" hidden={finished}>
-              {running
-                ? "Space moves to the next word."
-                : "The race starts when you type."}
-            </p>
-            <div role="status" className={styles.result}>
-              {finished && (
-                <>
-                  <strong>{won ? "You won" : "Try again"}</strong>
-                  <span>{(Math.floor(wpm * 10) / 10).toFixed(1)} WPM</span>
-                  <span>{accuracy}% accuracy</span>
-                </>
-              )}
+            <div className={styles.progress} aria-hidden="true">
+              <span style={{ transform: `scaleX(${progress})` }} />
+            </div>
+            <div className={styles.controls}>
+              <div role="status" className={styles.result}>
+                {finished && (
+                  <>
+                    <strong>{won ? "You won" : "Try again"}</strong>
+                    <span>{(Math.floor(wpm * 10) / 10).toFixed(1)} WPM</span>
+                    <span>{accuracy}% accuracy</span>
+                  </>
+                )}
+              </div>
+              <div className={styles.actions}>
+                <kbd>Shift + Enter</kbd>
+                <button
+                  ref={actionRef}
+                  type="button"
+                  aria-keyshortcuts="Shift+Enter"
+                  onClick={() => {
+                    if (running || finished) restart();
+                    else inputRef.current?.focus();
+                  }}
+                >
+                  {finished ? "Race again" : running ? "Restart" : "Start race"}
+                </button>
+              </div>
             </div>
           </div>
-          <div className={styles.actions}>
-            <kbd>Shift + Enter</kbd>
-            <button
-              ref={actionRef}
-              type="button"
-              aria-keyshortcuts="Shift+Enter"
-              onClick={() => {
-                if (running || finished) restart();
-                else inputRef.current?.focus();
-              }}
-            >
-              {finished ? "Race again" : running ? "Restart" : "Start race"}
-            </button>
-          </div>
+          <aside
+            className={styles.leaderboard}
+            aria-labelledby="game-leaderboard"
+            data-race-reveal=""
+          >
+            <h3 id="game-leaderboard">Leaderboard</h3>
+            <p>Ranked races coming soon.</p>
+          </aside>
         </div>
+        <TypingKeyboard gameRef={gameRef} />
       </div>
     </section>
   );

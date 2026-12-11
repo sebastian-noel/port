@@ -16,7 +16,12 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
-  const game = page.getByRole("region", { name: "Beat my typing speed" });
+  const game = page.getByRole("region", { name: "Ghostwriter" });
+  const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
+  await expect(leaderboard).toContainText("Ranked races coming soon.");
+  const keyboard = game.locator("[data-race-keyboard]");
+  await expect(keyboard).toBeVisible();
+  await expect(keyboard.locator("[data-code]")).toHaveCount(61);
   await game.screenshot({ path: testInfo.outputPath("typing-desktop.png") });
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
@@ -25,11 +30,21 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
   await expect(words).toHaveCount(30);
   await game.getByRole("button", { name: "Start race" }).click();
   await expect(input).toBeFocused();
-  await input.pressSequentially("so ");
+  await input.press("Space");
+  await expect(input).toHaveValue("");
+  await page.keyboard.down("s");
+  const sKey = keyboard.locator('[data-code="KeyS"]');
+  await expect(sKey).toHaveAttribute("data-pressed", "");
+  await page.keyboard.up("s");
+  await expect(sKey).not.toHaveAttribute("data-pressed", "");
+  await input.pressSequentially("o  ");
+  await expect(input).toHaveValue("so ");
   await expect(words.nth(1)).toHaveAttribute("data-active", "true");
   await expect(words.first().locator('[data-state="missed"]')).toHaveCount(2);
 
   const ghost = game.locator("[data-race-ghost]");
+  await expect(ghost).toHaveCSS("width", "2px");
+  expect((await ghost.boundingBox())!.height).toBeGreaterThan(12);
   await page.clock.runFor(32);
   const first = await ghost.evaluate(
     (element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41,
@@ -64,7 +79,8 @@ test("a phone viewport can finish and retry a race with the native input", async
   await page.goto("/#typing-game");
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
-  const game = page.getByRole("region", { name: "Beat my typing speed" });
+  const game = page.getByRole("region", { name: "Ghostwriter" });
+  await expect(game.locator("[data-race-keyboard]")).toBeHidden();
   const input = game.getByRole("textbox", { name: "Type the passage" });
   const words = game.locator("[data-race-word]");
   const passage = (await words.allTextContents()).join(" ");
