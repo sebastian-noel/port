@@ -27,7 +27,7 @@ Only commit the deliberately selected public resume. Do not commit private sourc
 
 ## Motion and home layout
 
-The name types on each home visit, then triggers a radial tile flip. The complete accessible heading is present from server rendering. The background uses a viewport-sized, bounded tile field and Web Animations. Reduced motion displays the complete name and suppresses decorative animation. Hidden tabs cancel the active wave.
+The name types on each home visit, then triggers a radial tile flip. The complete accessible heading is present from server rendering. The background uses a viewport-sized, bounded tile field and Web Animations. Reduced motion displays the complete name and suppresses decorative animation. The intro settles when the splash scrolls offscreen, and hidden tabs cancel the active wave.
 
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
@@ -35,9 +35,11 @@ in the order Recall, Greghouse, Permanence. Below 1200px, the projects stack as
 Permanence, Recall, Greghouse, matching source and keyboard order. The typing-game space is still reserved.
 
 The homepage experience accordion opens BNY by default. On desktop it shares the
-project grid’s width and side gutters. Hovering a panel widens its image area and
-reveals its summary and links. Desktop selection applies the new widths once and
-uses transforms for the short resize animation. At narrower widths the panels
+project grid’s width and side gutters. Moving the mouse onto a panel widens its
+image area and reveals its summary and links. Scrolling past a resting pointer
+keeps the current panel open. Desktop selection applies the new widths once and
+uses transforms for the short resize animation. The section's entrance animates
+only the heading. At narrower widths the panels
 stack and open vertically. Each disclosure also opens by tap or keyboard
 with JavaScript disabled. BNY keeps separate links for both internships. The Knight
 Hacks panel shows Outreach Director and links to all three Knight Hacks roles.

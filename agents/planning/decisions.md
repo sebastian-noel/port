@@ -1,5 +1,13 @@
 # Decisions and open questions
 
+## 2026-12-11 homepage experience scroll performance
+
+Issue #142 keeps the experience panels still as they enter view, animates the
+heading alone, and uses a flat stack of gradients for the panel art. Mouse
+movement can select a panel, while scrolling under a resting cursor preserves the
+current selection. Settle the name intro and cancel the fixed tile wave after
+the splash scrolls away. Hide the idle tile field from painting.
+
 ## 2026-11-13 showcase integration and navigation polish
 
 Sebastian approved moving the showcase to `dev` after the requested refinements.

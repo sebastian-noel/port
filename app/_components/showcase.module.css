@@ -56,7 +56,7 @@
 .project[data-project="greghouse"] {
   grid-column: 3;
 }
-.showcase [data-experience][data-pending="true"],
+.showcase [data-experience-entry][data-pending="true"],
 .project[data-pending="true"] .projectLink {
   opacity: 0;
 }
@@ -414,24 +414,16 @@
   overflow: hidden;
   background:
     linear-gradient(180deg, #09192b15 4%, #09192b55 43%, #09192b 88%),
+    linear-gradient(#ffffff13 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, #ffffff13 1px, transparent 1px) 0 0 / 30px 30px,
     radial-gradient(ellipse at 72% 8%, var(--photo-color), transparent 73%);
-}
-.experiencePhoto::before {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(#ffffff13 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff13 1px, transparent 1px);
-  background-size: 30px 30px;
-  mask-image: linear-gradient(155deg, #000, transparent 72%);
-  content: "";
 }
 .experiencePhoto::after {
   position: absolute;
   inset: 18px;
-  border: 1px solid #ffffff38;
+  border: 1px solid;
+  border-color: #ffffff38 #ffffff16 #ffffff09 #ffffff2b;
   border-radius: 10px;
-  mask-image: linear-gradient(155deg, #000, transparent 58%);
   content: "";
 }
 .experienceRole {

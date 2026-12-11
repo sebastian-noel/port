@@ -65,11 +65,12 @@ function setPanelOpen(panel: HTMLDetailsElement, open: boolean) {
       ),
     ];
 
-    // Counter-scale the text and controls so they keep their size as the card moves.
-    const controls = item.querySelectorAll<HTMLElement>(
-      `summary > h3, .${styles.experienceRole}, .${styles.experienceBody}`,
+    // Counter-scale only the text and links that are visible.
+    const captions = `summary > h3, .${styles.experienceRole}`;
+    const controls = item.querySelectorAll(
+      item.open ? `${captions}, .${styles.experienceBody}` : captions,
     );
-    controls.forEach((control) => {
+    for (const control of controls) {
       const summaryText = control.matches(`h3, .${styles.experienceRole}`);
       animations.push(
         control.animate(
@@ -84,7 +85,7 @@ function setPanelOpen(panel: HTMLDetailsElement, open: boolean) {
           resizeMotion,
         ),
       );
-    });
+    }
     resizeAnimations.set(item, animations);
   });
 }
@@ -106,15 +107,18 @@ export function ExperiencePanel({
       name="featured-experiences"
       open={initiallyOpen}
       data-experience={id}
-      onPointerEnter={(event) => {
+      onPointerMove={(event) => {
+        const panel = event.currentTarget;
+        // Scrolling under a resting pointer can fire enter events.
         if (
+          panel.open ||
           event.pointerType !== "mouse" ||
+          event.buttons !== 0 ||
           !matchMedia(desktopHover).matches
         ) {
           return;
         }
 
-        const panel = event.currentTarget;
         const focusedPanel = document.activeElement
           ?.closest(":focus-visible")
           ?.closest("details[open][data-experience]");

@@ -426,6 +426,76 @@ test("showcase stays readable without JavaScript and loads only approved media",
   await context.close();
 });
 
+test("scrolling into the experiences leaves the panels and idle tile field still", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.addEventListener("port:cancel-intro", () => {
+      document.documentElement.setAttribute("data-intro-cancelled", "");
+    });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (this.hasAttribute("data-experience")) {
+        this.setAttribute("data-panel-animated", "");
+      }
+      return animate.call(this, keyframes, options);
+    };
+  });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "What has shaped me" });
+  const bny = section.locator('[data-experience="bny"]');
+  const ucf = section.locator('[data-experience="ucf-ai"]');
+  const tileField = page.locator(".tile-field");
+  const { x, y, top } = await ucf.evaluate((panel) => {
+    const box = panel.getBoundingClientRect();
+    return { x: box.left + 48, y: 420, top: window.scrollY + box.top - 300 };
+  });
+  await page.mouse.move(x, y);
+  await expect(tileField).toHaveAttribute("data-wave", "active");
+  await page.evaluate(
+    (target) => window.scrollTo({ top: target, behavior: "instant" }),
+    top,
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-intro-cancelled",
+    "",
+  );
+  await expect(page.locator(".intro-name")).toHaveAttribute(
+    "data-intro-state",
+    "complete",
+  );
+  await expect(tileField).toHaveAttribute("data-wave", "idle");
+  await expect(tileField).toHaveCSS("visibility", "hidden");
+  await expect(section.locator("header")).toHaveAttribute(
+    "data-revealed",
+    "true",
+  );
+  expect(
+    await page.evaluate(
+      ({ x, y }) =>
+        document
+          .elementFromPoint(x, y)
+          ?.closest("[data-experience]")
+          ?.getAttribute("data-experience"),
+      { x, y },
+    ),
+  ).toBe("ucf-ai");
+
+  // A browser can report a new hit target when only the page moved.
+  await ucf.dispatchEvent("pointerover", {
+    pointerType: "mouse",
+    clientX: x,
+    clientY: y,
+  });
+  await expect(bny).toHaveAttribute("open", "");
+  await expect(ucf).not.toHaveAttribute("open");
+  await expect(section.locator("[data-panel-animated]")).toHaveCount(0);
+
+  await page.mouse.move(x + 6, y);
+  await expect(ucf).toHaveAttribute("open", "");
+  await expect(ucf).toHaveAttribute("data-panel-animated", "");
+});
+
 test("experience accordion expands on hover and preserves keyboard access", async ({
   page,
 }, testInfo) => {

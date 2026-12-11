@@ -22,7 +22,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
     const visibleVideos = new Set<HTMLVideoElement>();
     const revealTargets = [
       ...element.querySelectorAll<HTMLElement>(
-        "[data-project], [data-experience]",
+        "[data-project], [data-experience-entry]",
       ),
     ];
 
@@ -89,15 +89,14 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       const distance = project
         ? project.getBoundingClientRect().bottom -
           target.getBoundingClientRect().top
-        : 56;
+        : 18;
       const animation = content.animate(
         [
           { opacity: project ? 1 : 0, transform: `translateY(${distance}px)` },
           { opacity: 1, transform: "translateY(0)" },
         ],
         {
-          duration:
-            duration ?? (target.hasAttribute("data-project") ? 450 : 850),
+          duration: duration ?? 450,
           delay,
           easing: "cubic-bezier(.16,1,.3,1)",
           fill: "both",
@@ -126,9 +125,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       },
       { threshold: 0.12 },
     );
-    element
-      .querySelectorAll<HTMLElement>("[data-project], [data-experience]")
-      .forEach((target) => reveals.observe(target));
+    revealTargets.forEach((target) => reveals.observe(target));
 
     const desktopReveal = new IntersectionObserver(
       (entries) => {
@@ -167,7 +164,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
 
     function revealFocus(event: FocusEvent) {
       const target = (event.target as HTMLElement).closest<HTMLElement>(
-        "[data-project], [data-experience]",
+        "[data-project]",
       );
       if (!target) return;
       target.dataset.revealed = "true";

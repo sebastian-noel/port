@@ -9,6 +9,7 @@ const typingDelays = [
 ];
 
 export function NameIntro() {
+  const splash = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const typed = useRef<HTMLSpanElement>(null);
   const [hint, setHint] = useState(false);
@@ -39,13 +40,15 @@ export function NameIntro() {
     function onScroll() {
       if (window.scrollY > 0) {
         scrolled = true;
+        window.removeEventListener("scroll", onScroll);
         clearTimeout(hintTimer);
         setHint(false);
       }
     }
     window.addEventListener("port:wave-complete", finishWave);
     window.addEventListener("port:caret-complete", finishIntro);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    if (!scrolled)
+      window.addEventListener("scroll", onScroll, { passive: true });
     function settle() {
       clearTimeout(timer);
       text.textContent = name;
@@ -53,7 +56,8 @@ export function NameIntro() {
       waveDone = true;
       finishIntro();
     }
-    if (media.matches) settle();
+    const hero = splash.current!;
+    if (media.matches || hero.getBoundingClientRect().bottom <= 0) settle();
     else {
       let index = 0;
       text.textContent = "";
@@ -77,6 +81,18 @@ export function NameIntro() {
       }
       timer = setTimeout(typeNext, typingDelays[0]);
     }
+    const heroVisibility =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting || entry.boundingClientRect.bottom > 0)
+              return;
+            heroVisibility?.disconnect();
+            scrolled = true;
+            settle();
+            window.dispatchEvent(new Event("port:cancel-intro"));
+          })
+        : undefined;
+    heroVisibility?.observe(hero);
     function motionChange() {
       if (media.matches) settle();
     }
@@ -84,6 +100,7 @@ export function NameIntro() {
     return () => {
       clearTimeout(timer);
       clearTimeout(hintTimer);
+      heroVisibility?.disconnect();
       window.removeEventListener("port:wave-complete", finishWave);
       window.removeEventListener("port:caret-complete", finishIntro);
       window.removeEventListener("scroll", onScroll);
@@ -93,7 +110,7 @@ export function NameIntro() {
   }, []);
 
   return (
-    <section className="splash">
+    <section ref={splash} className="splash">
       <h1 ref={heading} className="intro-name" data-intro-state="complete">
         <span className="sr-only">{name}</span>
         <span className="name-reserve" aria-hidden="true">
