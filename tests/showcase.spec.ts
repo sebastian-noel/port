@@ -10,7 +10,16 @@ test("showcase has a centered lead project and balanced outer margins", async ({
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const showcase = page.getByRole("region", { name: "Featured Projects" });
-  await expect(showcase.getByRole("link")).toHaveCount(3);
+  const experiences = page.getByRole("region", { name: "What has shaped me" });
+  const allProjects = showcase.getByRole("link", {
+    name: "All projects",
+    exact: true,
+  });
+  const allExperiences = experiences.getByRole("link", {
+    name: "All experiences",
+    exact: true,
+  });
+  await expect(showcase.getByRole("link")).toHaveCount(4);
   await expect(showcase.getByRole("listitem")).toHaveCount(5);
   await expect(showcase.locator("li img")).toHaveCount(5);
   for (const label of [
@@ -24,11 +33,16 @@ test("showcase has a centered lead project and balanced outer margins", async ({
       showcase.getByRole("listitem", { name: label, exact: true }),
     ).toBeVisible();
   }
-  await expect(
-    showcase.getByRole("link", { name: "All projects" }),
-  ).toHaveCount(0);
+  await expect(allProjects).toHaveAttribute("href", "/projects");
+  await expect(allExperiences).toHaveAttribute("href", "/experiences");
+  await expect(allProjects).toHaveCSS("text-decoration-line", "underline");
+  await expect(allExperiences).toHaveCSS("text-decoration-line", "underline");
+  await expect(allExperiences.locator("svg path")).toHaveAttribute(
+    "d",
+    (await allProjects.locator("svg path").getAttribute("d"))!,
+  );
   await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
-  expect(await showcase.locator("svg").count()).toBe(3);
+  await expect(showcase.locator("[data-project] svg")).toHaveCount(3);
   await expect(showcase).not.toContainText(
     /HackUSF|Knight Hacks IX|BloomKnights/,
   );
@@ -68,8 +82,35 @@ test("showcase has a centered lead project and balanced outer margins", async ({
   expect(
     Math.abs(boxes.recall.left - (1440 - boxes.greghouse.right)),
   ).toBeLessThan(1);
-  for (const width of [1200, 1280, 1440, 1920]) {
+  for (const width of [1200, 1280, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 1100 });
+    const projects = (await showcase
+      .locator("[data-project-stage]")
+      .boundingBox())!;
+    const panels = experiences.locator("[data-experience]");
+    const firstPanel = (await panels.first().boundingBox())!;
+    const lastPanel = (await panels.last().boundingBox())!;
+    expect(firstPanel.x).toBeCloseTo(projects.x, 0);
+    expect(lastPanel.x + lastPanel.width).toBeCloseTo(
+      projects.x + projects.width,
+      0,
+    );
+
+    for (const link of [allProjects, allExperiences]) {
+      const bounds = (await link.boundingBox())!;
+      const heading = (await link
+        .locator("..")
+        .getByRole("heading")
+        .boundingBox())!;
+      expect(bounds.x + bounds.width).toBeCloseTo(
+        projects.x + projects.width,
+        0,
+      );
+      expect(bounds.y + bounds.height).toBeCloseTo(
+        heading.y + heading.height,
+        0,
+      );
+    }
     const frames = await page
       .locator("[data-showcase-media]")
       .evaluateAll((elements) =>
@@ -473,4 +514,128 @@ test("showcase stays readable without JavaScript and loads only approved media",
   await page.getByRole("link", { name: "Greghouse", exact: true }).click();
   await expect(page).toHaveURL(/\/projects\/greghouse$/);
   await context.close();
+});
+
+test("experience accordion expands on hover and preserves keyboard access", async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (
+        this.hasAttribute("data-experience") &&
+        Array.isArray(keyframes) &&
+        keyframes.some((keyframe) => keyframe && "scale" in keyframe)
+      ) {
+        this.setAttribute(
+          "data-resize-motion",
+          String(typeof options === "object" ? options.duration : options),
+        );
+      }
+      return animate.call(this, keyframes, options);
+    };
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "What has shaped me" });
+  const bny = section.locator('[data-experience="bny"]');
+  const ucf = section.locator('[data-experience="ucf-ai"]');
+  const knightHacks = section.locator(
+    '[data-experience="knight-hacks-outreach-director"]',
+  );
+
+  await section.scrollIntoViewIfNeeded();
+  await expect(bny).toHaveAttribute("open", "");
+  const collapsedWidth = (await ucf.boundingBox())!.width;
+  const sectionHeight = (await section.boundingBox())!.height;
+
+  await ucf.hover({ position: { x: 48, y: 100 } });
+  await expect(ucf).toHaveAttribute("open", "");
+  await expect(ucf).toHaveAttribute("data-resize-motion", "260");
+  await expect(bny).not.toHaveAttribute("open");
+  await expect
+    .poll(async () => (await ucf.boundingBox())!.width)
+    .toBeGreaterThan(collapsedWidth * 1.75);
+  expect((await section.boundingBox())!.height).toBe(sectionHeight);
+  await expect(
+    ucf.getByRole("link", { name: "Explore the research" }),
+  ).toHaveAttribute("href", "/experiences#ucf-ai");
+  await section.screenshot({
+    path: testInfo.outputPath("experience-accordion-hover.png"),
+    animations: "disabled",
+  });
+
+  await ucf.locator("summary").click();
+  await expect(ucf).toHaveAttribute("open", "");
+
+  const ucfLink = ucf.getByRole("link", { name: "Explore the research" });
+  await page.keyboard.press("Tab");
+  await ucfLink.focus();
+  await knightHacks.hover({ position: { x: 48, y: 100 } });
+  await expect(ucfLink).toBeFocused();
+  await expect(ucf).toHaveAttribute("open", "");
+
+  await knightHacks.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(knightHacks).toHaveAttribute("open", "");
+  await expect(ucf).not.toHaveAttribute("open");
+  await expect(knightHacks.locator("summary")).toContainText(
+    "Outreach Director",
+  );
+  for (const [role, slug] of [
+    ["Outreach Director", "knight-hacks-outreach-director"],
+    ["Mentor", "knight-hacks-mentor"],
+    ["Outreach Member", "knight-hacks"],
+  ]) {
+    await expect(
+      knightHacks.getByRole("link", { name: role, exact: true }),
+    ).toHaveAttribute("href", `/experiences#${slug}`);
+  }
+  await page.keyboard.press("Tab");
+  await expect(
+    knightHacks.getByRole("link", { name: "Outreach Director" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/experiences#knight-hacks-outreach-director$/);
+});
+
+test("the experience accordion opens on touch without JavaScript", async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const section = page.getByRole("region", { name: "What has shaped me" });
+    const bny = section.locator('[data-experience="bny"]');
+    const knightHacks = section.locator(
+      '[data-experience="knight-hacks-outreach-director"]',
+    );
+    const trigger = knightHacks.locator("summary");
+    const collapsedHeight = (await trigger.boundingBox())!.height;
+
+    await trigger.tap();
+    await expect(knightHacks).toHaveAttribute("open", "");
+    await expect(bny).not.toHaveAttribute("open");
+    await expect(trigger).toHaveCSS("transition-duration", "0s");
+    expect((await trigger.boundingBox())!.height).toBeGreaterThan(
+      collapsedHeight,
+    );
+    await section.screenshot({
+      path: testInfo.outputPath("experience-accordion-touch.png"),
+    });
+
+    await knightHacks.getByRole("link", { name: "Outreach Director" }).tap();
+    await expect(page).toHaveURL(
+      /\/experiences#knight-hacks-outreach-director$/,
+    );
+  } finally {
+    await context.close();
+  }
 });

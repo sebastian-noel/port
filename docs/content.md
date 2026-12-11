@@ -32,8 +32,21 @@ The name types on each home visit, then triggers a radial tile flip. The complet
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
 in the order Recall, Greghouse, Permanence. Below 1200px, the projects stack as
-Permanence, Recall, Greghouse, matching source and keyboard order. “What has shaped me” follows with three organization cards. Role labels sit above
-the panels. BNY and Knight Hacks link to each of their separate experience cards. The typing-game space is still reserved.
+Permanence, Recall, Greghouse, matching source and keyboard order. The All projects
+and All experiences links sit on the right side of their section headings and
+use the same inline arrow. The typing-game space is still reserved.
+
+The homepage experience accordion opens BNY by default. On desktop it shares the
+project grid’s width and side gutters. Hovering a panel widens its image area and
+reveals its summary and links. Desktop selection applies the new widths once and
+uses transforms for the short resize animation. At narrower widths the panels
+stack and open vertically. Each disclosure also opens by tap or keyboard
+with JavaScript disabled. BNY keeps separate links for both internships. The Knight
+Hacks panel shows Outreach Director and links to all three Knight Hacks roles.
+The image surfaces are CSS placeholders in `showcase.module.css`. Place an approved
+image in the `experiencePhoto` layer and retain the dark fade beneath the title and
+links.
+Reduced motion switches panels instantly.
 
 The project section uses a darker navy (`#020f20`) than the landing screen and
 wider 16:9 media frames. Only the project name overlays the bottom fade; the longer
