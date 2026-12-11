@@ -33,9 +33,10 @@ Exit: no mandatory animation wait, no layout shifts from imagery/intro, no hover
 ## Phase 5: local typing experience
 
 - Implement the chosen fixed rules and shared scoring specification with representative fixtures.
-- Build native mobile input, countdown, elapsed-time/progress display, a 100 WPM ghost cursor, results, sound settings, and sample playback for 30-word passages.
+- Build native mobile input, elapsed-time/progress display, a smooth 100 WPM ghost cursor, and results for 30-word passages. Space advances past incomplete words and Shift+Enter restarts.
+- Add sound settings and sample playback once Sebastian provides the recordings. Default keyboard sounds on.
 - Build the local visual leaderboard/stats states using explicitly labeled development fixtures, never fake public records.
-- Exercise audio/input fallbacks and viewport changes before backend integration.
+- Exercise input fallbacks and viewport changes before backend integration. Exercise audio fallbacks when adding audio.
 
 Exit: the game is playable on native phone keyboards and desktop; scoring examples and threshold boundaries are correct; audio cannot block typing.
 
@@ -81,7 +82,7 @@ Exit: all requested features are present and validated, or any explicit user-app
 | Responsive design | Small phones through desktop, large text/zoom, safe areas, landscape, no horizontal page overflow, stable image geometry |
 | Motion | Interrupt intro/menu/page transition, rapid hover reversal, hidden-tab/offscreen pause, reduced-motion mode, no trapped interaction |
 | Photo reveals | Mouse, keyboard focus, touch toggle, missing winning photo, meaningful alt text/caption, no first-tap navigation trap |
-| Scoring | exactly 30 normalized words; lowercase/punctuation normalization; exactly 100, just below, above; incomplete passage rejection; correction/backspace; no double credit; variable elapsed time; timeout; rule-version isolation |
+| Scoring | Exactly 30 normalized words; lowercase/punctuation normalization; exactly 101, just below, and above; unfinished run versus unfinished word; correction/backspace; no double credit; variable elapsed time; timeout; rule-version isolation |
 | Ghost cursor | Countdown alignment, shared scoring units, ahead/on/behind pace, wrapping, reduced motion, and visible player input |
 | Fraud correction | Win becomes loss exactly once, total starts stay fixed, claims are invalidated, and current or archived board is recalculated |
 | Demo media | Thumbnail, description, and direct link remain usable when the YouTube embed fails or is blocked |
@@ -89,7 +90,7 @@ Exit: all requested features are present and validated, or any explicit user-app
 | Attempt consistency | Double Start; lost Start response/retry; duplicate batches; out-of-order/replayed batches; repeated finish; tampered prompt/score/time; shared-session tabs |
 | Abandonment | Close tab/browser; navigate away; lost network; background timer; expired attempt; sweep retry; finish racing expiration; no double finalization |
 | Realtime | Two independent clients; dropped connection; initial fetch/subscription race; duplicate/old revision; reconnect/refetch; fallback polling/stale label |
-| Leaderboard | Empty/partial/full monthly top ten; below-100 rejected even when empty; exact ties; concurrent last-slot claims; expired/forged claim; duplicate initials/claims; displacement |
+| Leaderboard | Empty/partial/full monthly top ten; below 101 rejected even when empty; exact ties; concurrent last-slot claims; expired/forged claim; duplicate initials/claims; displacement |
 | Month rollover | First-of-month/timezone/DST boundaries; clients left open over midnight; test spans midnight; late old-month initials; delayed maintenance; duplicate rollover; unchanged lifetime counters |
 | Abuse controls | Request/payload caps; session/network limits; shared-network tolerance; invalid/single-use Turnstile; direct database mutation rejection; no raw data subscription |
 | Analytics | Initial load/client navigation/Back; no prefetch/rerender duplicates; duplicate event delivery; normalized paths; all three link types and placements; blocked tracking leaves links functional |

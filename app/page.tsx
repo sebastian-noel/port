@@ -1,5 +1,6 @@
 import { HomeShowcase } from "./_components/home-showcase";
 import { NameIntro } from "./_components/name-intro";
+import { TypingGame } from "./_components/typing-game";
 import { pageMetadata } from "./_lib/site";
 
 export const metadata = pageMetadata(
@@ -15,11 +16,7 @@ export default function Home() {
         <NameIntro />
       </div>
       <HomeShowcase />
-      <section className="wrap game-space" aria-labelledby="game-heading">
-        <h2 className="sr-only" id="game-heading">
-          Typing game, coming later
-        </h2>
-      </section>
+      <TypingGame />
     </>
   );
 }

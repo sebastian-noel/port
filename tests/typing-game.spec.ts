@@ -1,0 +1,90 @@
+import { expect, test } from "@playwright/test";
+import { scoreWpm, winWpm } from "../app/_lib/typing-race";
+
+test("only correctly completed words earn WPM and 101 is the win boundary", () => {
+  const words = ["some", "mornings"];
+  expect(scoreWpm(words, ["some", "mornin"], 1000)).toBe(60);
+  expect(scoreWpm(words, ["somex", "mornings"], 1000)).toBe(96);
+  const elapsedAt = (wpm: number) => (13 * 12_000) / wpm;
+  expect(scoreWpm(words, words, elapsedAt(100))).toBeLessThan(winWpm);
+  expect(scoreWpm(words, words, elapsedAt(100.99))).toBeLessThan(winWpm);
+  expect(scoreWpm(words, words, elapsedAt(winWpm))).toBe(winWpm);
+});
+
+test("space advances an unfinished word, the ghost interpolates, and Shift+Enter restarts", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
+  await page.goto("/#typing-game");
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+
+  const game = page.getByRole("region", { name: "Beat my typing speed" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const words = game.locator("[data-race-word]");
+  await expect(words).toHaveCount(30);
+  await game.getByRole("button", { name: "Start race" }).click();
+  await expect(input).toBeFocused();
+  await input.pressSequentially("so ");
+  await expect(words.nth(1)).toHaveAttribute("data-active", "true");
+  await expect(words.first().locator('[data-state="missed"]')).toHaveCount(2);
+
+  const ghost = game.locator("[data-race-ghost]");
+  await page.clock.runFor(32);
+  const first = await ghost.evaluate(
+    (element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41,
+  );
+  await page.clock.runFor(32);
+  const second = await ghost.evaluate(
+    (element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41,
+  );
+  const letterWidth = await words
+    .first()
+    .locator("[data-race-letter]")
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().width);
+  expect(second - first).toBeGreaterThan(0);
+  expect(second).toBeLessThan(letterWidth);
+
+  await input.press("Backspace");
+  await expect(words.first()).toHaveAttribute("data-active", "true");
+  const opening = await words.first().textContent();
+  await input.press("Shift+Enter");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await expect(words.first()).not.toHaveText(opening ?? "");
+});
+
+test("a phone viewport can finish and retry a race with the native input", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 690 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
+  await page.goto("/#typing-game");
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+
+  const game = page.getByRole("region", { name: "Beat my typing speed" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const words = game.locator("[data-race-word]");
+  const passage = (await words.allTextContents()).join(" ");
+  await game.getByRole("button", { name: "Start race" }).click();
+  await expect(input).toBeFocused();
+  await input.fill(passage[0]);
+  await page.clock.fastForward(passage.length * 110);
+  const lastSpace = passage.lastIndexOf(" ");
+  await input.fill(passage.slice(0, lastSpace + 1));
+  await expect(words.last()).toBeInViewport();
+  await input.fill(passage);
+  await expect(game.getByRole("status")).toContainText("You won");
+  await expect(game.getByRole("status")).toContainText("100% accuracy");
+  const retry = game.getByRole("button", { name: "Race again" });
+  await expect(retry).toBeFocused();
+  await retry.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  expect(
+    await game.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true);
+});

@@ -1,0 +1,250 @@
+.game {
+  padding-block: clamp(64px, 9vw, 116px);
+}
+
+.header {
+  margin-bottom: 26px;
+}
+
+.header h2 {
+  margin-bottom: 10px;
+  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  text-wrap: pretty;
+}
+
+.header p {
+  margin: 0;
+  color: #bbd3e5;
+}
+
+.panel {
+  padding: clamp(18px, 3.3vw, 38px);
+  border: 1px solid #35536e;
+  border-radius: 20px;
+  background: #0a2945;
+}
+
+.hud,
+.controls,
+.progress,
+.pace,
+.actions,
+.result {
+  display: flex;
+  align-items: center;
+}
+
+.hud,
+.controls {
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.hud {
+  margin-bottom: 16px;
+  color: #c7dcec;
+  font-size: 0.875rem;
+}
+
+.pace {
+  gap: 8px;
+}
+
+.ghostMark {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #87c7f7;
+  border-radius: 50%;
+}
+
+.progress {
+  gap: clamp(12px, 3vw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+
+.playfield {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid #35536e;
+  border-radius: 12px;
+  background: #061d34;
+}
+
+.playfield:focus-within {
+  border-color: #87c7f7;
+  box-shadow: 0 0 0 1px #87c7f7;
+}
+
+.passageWindow {
+  overflow: hidden;
+  max-height: 4lh;
+  font-family: ui-monospace, "Cascadia Code", "Liberation Mono", monospace;
+  font-size: clamp(1rem, 2.45vw, 1.65rem);
+  line-height: 1.9;
+}
+
+.passage {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+}
+
+.word {
+  position: relative;
+  color: #9ab7cc;
+  white-space: nowrap;
+}
+
+.letter {
+  position: relative;
+  display: inline-block;
+}
+
+.letter[data-state="correct"] {
+  color: #fff;
+}
+
+.letter[data-state="incorrect"],
+.word[data-extra] .letter:last-of-type {
+  color: #ff8990;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.letter[data-state="missed"] {
+  color: #ff8990;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}
+
+.letter[data-caret]::before,
+.endCaret {
+  position: absolute;
+  inset-block-start: 0.39em;
+  width: 2px;
+  height: 1.13em;
+  border-radius: 2px;
+  background: #ff8189;
+}
+
+.letter[data-caret]::before {
+  inset-inline-start: -1px;
+  content: "";
+}
+
+.endCaret {
+  inset-inline-end: -2px;
+}
+
+.ghost {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.18em;
+  margin-left: -4px;
+  border: 2px solid #87c7f7;
+  border-radius: 50%;
+  background: #061d34;
+  pointer-events: none;
+}
+
+.input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  caret-color: transparent;
+  color: transparent;
+  cursor: text;
+  opacity: 0;
+}
+
+[data-finished] .input {
+  pointer-events: none;
+}
+
+.controls {
+  min-height: 44px;
+  margin-top: 16px;
+}
+
+.feedback p,
+.result {
+  margin: 0;
+  color: #c7dcec;
+  font-size: 0.875rem;
+}
+
+.result {
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result strong {
+  color: #fff;
+  font-size: 1rem;
+  font-synthesis: weight;
+}
+
+.actions {
+  flex-shrink: 0;
+  gap: 14px;
+}
+
+.actions kbd {
+  color: #b2c8da;
+  font-size: 0.8rem;
+}
+
+.actions button {
+  min-width: 106px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #5c7c99;
+  border-radius: 8px;
+  background: #173c5c;
+  color: #fff;
+}
+
+.actions button:hover {
+  border-color: #ff8189;
+  background: #21496b;
+}
+
+@media (max-width: 560px) {
+  .game {
+    padding-block: 52px;
+  }
+
+  .passageWindow {
+    max-height: 3lh;
+  }
+
+  .controls {
+    align-items: flex-start;
+  }
+
+  .result {
+    column-gap: 8px;
+  }
+}
+
+@media (hover: none), (max-width: 650px) {
+  .actions kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .controls {
+    flex-wrap: wrap;
+  }
+}
