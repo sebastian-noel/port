@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { collectionEntries, type Entry } from "../_content/entries";
 import { ExperiencePanel } from "./experience-accordion";
+import { FeaturedProjectLink } from "./featured-project-link";
 import { Icon } from "./icons";
 import { ShowcaseMotion } from "./showcase-motion";
 import styles from "./showcase.module.css";
@@ -14,12 +15,7 @@ function FeaturedProject({ entry }: { entry: Entry }) {
       className={`${styles.project} ${centerpiece ? styles.centerpiece : ""}`}
       data-project={entry.slug}
     >
-      <Link
-        href={`/projects/${entry.slug}`}
-        className={styles.projectLink}
-        aria-labelledby={`${entry.slug}-title`}
-        data-project-reveal
-      >
+      <FeaturedProjectLink slug={entry.slug}>
         <div className={styles.projectPreview}>
           <div className={styles.projectHeader}>
             {awards.length > 0 && (
@@ -50,7 +46,13 @@ function FeaturedProject({ entry }: { entry: Entry }) {
             )}
           </div>
           <div className={styles.media} data-showcase-media>
-            <div className={styles.mediaVisual} data-showcase-visual>
+            <div
+              className={styles.mediaVisual}
+              data-showcase-visual
+              data-has-media={
+                entry.demoPoster || entry.demoClip ? true : undefined
+              }
+            >
               {entry.demoPoster ? (
                 <Image
                   className={styles.clip}
@@ -91,7 +93,7 @@ function FeaturedProject({ entry }: { entry: Entry }) {
         <p className={styles.summary} data-project-description>
           {entry.featuredSummary ?? entry.summary}
         </p>
-      </Link>
+      </FeaturedProjectLink>
     </article>
   );
 }

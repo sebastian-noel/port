@@ -1,5 +1,12 @@
 # Decisions and open questions
 
+## 2026-12-11 featured project scroll performance
+
+Issue #144 retains the desktop reveal order and shortens the stagger to 70 ms.
+Stacked project cards travel 32 px within their own row. Start a case-study
+prefetch on intentional hover or focus so scrolling past the showcase does not
+download three routes.
+
 ## 2026-12-11 homepage experience scroll performance
 
 Issue #142 keeps the experience heading and panels still as they enter view.

@@ -200,6 +200,7 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
       ),
     )
     .toEqual(["recall", "greghouse", "permanence"]);
+  await page.mouse.move(2, 120);
   const timings = await page.evaluate(
     () =>
       (
@@ -210,8 +211,8 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   );
   expect(timings).toEqual([
     { project: "recall", duration: 500, delay: 0 },
-    { project: "greghouse", duration: 500, delay: 550 },
-    { project: "permanence", duration: 500, delay: 1100 },
+    { project: "greghouse", duration: 500, delay: 70 },
+    { project: "permanence", duration: 500, delay: 140 },
   ]);
   await expect(page.locator("[data-project-skeleton]")).toHaveCount(0);
   await page.evaluate(() => {
@@ -257,7 +258,19 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
     if (slug === "recall") expect(angle).toBeLessThan(0);
     else expect(angle).toBeGreaterThan(0);
   }
-  await project.hover();
+  // Park the pointer before scrolling the project underneath it.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.mouse.move(640, 520);
+  await project.evaluate((link) =>
+    window.scrollBy({
+      top: link.getBoundingClientRect().top + link.clientHeight / 2 - 520,
+      behavior: "instant",
+    }),
+  );
+  await expect(project).toHaveCSS("transform", "none");
+  await expect(project).not.toHaveAttribute("data-hovered");
+  await project.hover({ position: { x: 60, y: 130 } });
+  await expect(project).toHaveAttribute("data-hovered", "true");
   await expect(visual).toHaveCSS("filter", "grayscale(0)");
   await expect(visual).toHaveCSS("transform", "matrix(1.06, 0, 0, 1.06, 0, 0)");
   await expect(project).toHaveCSS(
@@ -730,6 +743,8 @@ for (const width of [1280, 390]) {
       ...stats,
       prefetchedProjects: [...prefetches].sort(),
     });
+    expect([...prefetches]).toEqual([]);
+    await expect(stage.locator("[data-hovered]")).toHaveCount(0);
     await expect(stage.locator("[data-project]")).toHaveCount(3);
   });
 }

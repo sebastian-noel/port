@@ -90,8 +90,10 @@ browser's Save-Data preference prevent autoplay. There is no motion button or
 simulated video progress line. Hover or keyboard focus lifts and enlarges the
 project, zooms the media slightly, and restores its color. Touch devices show color
 without requiring hover. Reduced motion disables the lift and zoom. Content remains readable
-and linked without JavaScript. Desktop reveals begin after the stage enters farther into the viewport, with
-500 ms slides spaced 550 ms apart. Cards slide up from the bottom edge of Featured Projects. On mobile each slide takes 450 ms. Without JavaScript or with reduced
+and linked without JavaScript. Desktop project cards slide up from the bottom edge of
+Featured Projects as the row enters view. Each slide takes 500 ms and starts 70 ms after the
+previous card. Stacked cards slide 32 px over 450 ms as each enters view. A deliberate mouse
+hover or keyboard focus enables prefetch for that case study. Without JavaScript or with reduced
 motion, the real content appears immediately. The reveal is one-time per page mount, and keyboard
 focus immediately reveals the focused project.
 
