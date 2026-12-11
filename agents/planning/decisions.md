@@ -1,5 +1,9 @@
 # Decisions and open questions
 
+## 2026-12-10 Fast Forward refinement
+
+Sebastian asked for a larger section, passage, and keyboard with centered WPM and accuracy. Use “Fast Forward” for the title and one “Try again” button for finished rounds. Populate the passage bank with public project and experience facts. Keep each entry at thirty lowercase words, with short numbers spelled out.
+
 ## 2026-12-10 homepage typing race
 
 The latest visual pass centers the test on the site's solid navy background. Keep the leaderboard outside the center column and stack it below when space is tight. Use three flat key rows and a spacebar in the desktop visualizer, following the layout in Sebastian's reference.

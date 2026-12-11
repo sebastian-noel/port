@@ -9,9 +9,11 @@ import {
   useState,
 } from "react";
 import {
+  type PassageId,
   choosePassage,
   countNewKeystrokes,
   ghostWpm,
+  initialPassage,
   makePassage,
   scoreWpm,
   winWpm,
@@ -21,7 +23,7 @@ import { TypingKeyboard } from "./typing-keyboard";
 import styles from "./typing-game.module.css";
 
 type Round = {
-  passage: number;
+  passage: PassageId;
   text: string;
   startedAt: number | null;
   finishedAt: number | null;
@@ -29,7 +31,7 @@ type Round = {
   correctKeys: number;
 };
 
-function newRound(passage: number): Round {
+function newRound(passage: PassageId): Round {
   return {
     passage,
     text: "",
@@ -90,7 +92,7 @@ const RaceWord = memo(function RaceWord({
 });
 
 export function TypingGame() {
-  const [round, setRound] = useState(() => newRound(0));
+  const [round, setRound] = useState(() => newRound(initialPassage));
   const currentRound = useRef(round);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
@@ -133,6 +135,10 @@ export function TypingGame() {
     }
   }, [activeWordIndex, round.passage, finished]);
 
+  useLayoutEffect(() => {
+    if (finished) actionRef.current?.focus();
+  }, [finished]);
+
   function updateRound(next: Round) {
     currentRound.current = next;
     setRound(next);
@@ -173,7 +179,6 @@ export function TypingGame() {
       totalKeys: previous.totalKeys + keys.total,
       correctKeys: previous.correctKeys + keys.correct,
     });
-    if (complete) actionRef.current?.focus({ preventScroll: true });
   }
 
   function handleShortcut(event: KeyboardEvent<HTMLElement>) {
@@ -198,7 +203,7 @@ export function TypingGame() {
     >
       <div className={styles.content}>
         <h2 id="game-heading" className={styles.title}>
-          Ghostwriter
+          Fast Forward
         </h2>
 
         <div className={styles.layout}>
@@ -216,7 +221,6 @@ export function TypingGame() {
                   ref={trackRef}
                   className={styles.passage}
                   key={round.passage}
-                  data-fresh={round.passage !== 0 || undefined}
                 >
                   {passage.words.map((word, index) => (
                     <RaceWord
@@ -273,23 +277,31 @@ export function TypingGame() {
             </div>
             <TypingKeyboard gameRef={gameRef} />
             <div className={styles.controls}>
-              <div>
-                <div role="status" className={styles.result}>
-                  {finished && (
-                    <>
-                      <strong>{won ? "You won" : "Try again"}</strong>
-                      <span>{(Math.floor(wpm * 10) / 10).toFixed(1)} WPM</span>
-                      <span>{accuracy}% accuracy</span>
-                    </>
-                  )}
-                </div>
-                {!finished && (
-                  <span className={styles.pace}>
-                    <i className={styles.ghostMark} aria-hidden="true" />
-                    {ghostWpm} WPM ghost
-                  </span>
+              <div role="status" className={styles.result}>
+                {finished && (
+                  <>
+                    {won && <strong>You won</strong>}
+                    <div className={styles.metrics}>
+                      <div>
+                        <strong>
+                          {(Math.floor(wpm * 10) / 10).toFixed(1)}
+                        </strong>
+                        <span>WPM</span>
+                      </div>
+                      <div>
+                        <strong>{accuracy}%</strong>
+                        <span>Accuracy</span>
+                      </div>
+                    </div>
+                  </>
                 )}
               </div>
+              {!finished && (
+                <span className={styles.pace}>
+                  <i className={styles.ghostMark} aria-hidden="true" />
+                  {ghostWpm} WPM ghost
+                </span>
+              )}
               <button
                 ref={actionRef}
                 type="button"
@@ -299,7 +311,7 @@ export function TypingGame() {
                   else inputRef.current?.focus();
                 }}
               >
-                {finished ? "Race again" : running ? "Restart" : "Start race"}
+                {finished ? "Try again" : running ? "Restart" : "Start race"}
               </button>
             </div>
           </div>

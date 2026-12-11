@@ -38,7 +38,7 @@ Introduce Sebastian Noel, present his experience and projects with evidence, and
 | G9 | Once supplied, use randomized samples from Sebastian's keyboard recordings for letters, spacebar, enter, and backspace, enabled by default | [Typing game](../features/typing-game.md) |
 | G10 | Make the game comfortable to play on mobile | [Typing game](../features/typing-game.md) |
 | G11 | Reset the leaderboard every calendar month | [Game backend](../engineering/game-backend.md) |
-| G12 | Standardized passage length, interpreted as exactly 30 words. Use lowercase letters and spaces. | [Typing game](../features/typing-game.md) |
+| G12 | Use exactly 30 words about Sebastian's public projects and experiences. Use lowercase letters and spaces, and spell out short numbers. | [Typing game](../features/typing-game.md) |
 | G13 | Show a smoothly moving ghost cursor at 100 WPM during the test | [Typing game](../features/typing-game.md) |
 | G14 | Count confirmed fraudulent attempts as losses | [Game backend](../engineering/game-backend.md) |
 | G15 | Space advances through started words, including incomplete ones, and Shift+Enter restarts the test | [Typing game](../features/typing-game.md) |

@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { typingPassages } from "../app/_content/typing-passages";
 import { scoreWpm, winWpm } from "../app/_lib/typing-race";
+
+test("every portfolio passage has thirty lowercase words and no digits or punctuation", () => {
+  for (const [id, passage] of Object.entries(typingPassages)) {
+    expect(passage, id).toMatch(/^[a-z]+(?: [a-z]+){29}$/);
+  }
+  expect(new Set(Object.values(typingPassages)).size).toBe(
+    Object.keys(typingPassages).length,
+  );
+});
 
 test("only correctly completed words earn WPM and 101 is the win boundary", () => {
   const words = ["some", "mornings"];
@@ -16,7 +26,7 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
-  const game = page.getByRole("region", { name: "Ghostwriter" });
+  const game = page.getByRole("region", { name: "Fast Forward" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   await expect(leaderboard).toContainText("Ranked races coming soon.");
@@ -36,20 +46,27 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
   const words = game.locator("[data-race-word]");
+  const prompt = game.locator("#game-passage");
+  const firstWord = (await words.first().textContent())!;
+  const opening = (await prompt.textContent())!;
   await expect(words).toHaveCount(30);
   await game.getByRole("button", { name: "Start race" }).click();
   await expect(input).toBeFocused();
   await input.press("Space");
   await expect(input).toHaveValue("");
-  await page.keyboard.down("s");
-  const sKey = keyboard.locator('[data-code="KeyS"]');
-  await expect(sKey).toHaveAttribute("data-pressed", "");
-  await page.keyboard.up("s");
-  await expect(sKey).not.toHaveAttribute("data-pressed", "");
-  await input.pressSequentially("o  ");
-  await expect(input).toHaveValue("so ");
+  await page.keyboard.down(firstWord[0]);
+  const firstKey = keyboard.locator(
+    `[data-code="Key${firstWord[0].toUpperCase()}"]`,
+  );
+  await expect(firstKey).toHaveAttribute("data-pressed", "");
+  await page.keyboard.up(firstWord[0]);
+  await expect(firstKey).not.toHaveAttribute("data-pressed", "");
+  await input.pressSequentially(`${firstWord[1]}  `);
+  await expect(input).toHaveValue(`${firstWord.slice(0, 2)} `);
   await expect(words.nth(1)).toHaveAttribute("data-active", "true");
-  await expect(words.first().locator('[data-state="missed"]')).toHaveCount(2);
+  await expect(words.first().locator('[data-state="missed"]')).toHaveCount(
+    firstWord.length - 2,
+  );
 
   const ghost = game.locator("[data-race-ghost]");
   await expect(ghost).toHaveCSS("width", "2px");
@@ -72,11 +89,43 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
 
   await input.press("Backspace");
   await expect(words.first()).toHaveAttribute("data-active", "true");
-  const opening = await words.first().textContent();
   await input.press("Shift+Enter");
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
-  await expect(words.first()).not.toHaveText(opening ?? "");
+  await expect(prompt).not.toHaveText(opening);
+});
+
+test("desktop results and the only retry button are centered under the passage", async ({
+  page,
+}, testInfo) => {
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
+  await page.goto("/#typing-game");
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+
+  const game = page.getByRole("region", { name: "Fast Forward" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const passage = (await game.locator("#game-passage").textContent())!;
+  await input.fill(passage[0]);
+  await page.clock.fastForward(passage.length * 150);
+  await input.fill(passage);
+
+  const result = game.getByRole("status");
+  await expect(result.getByText("WPM", { exact: true })).toBeVisible();
+  await expect(result.getByText("Accuracy", { exact: true })).toBeVisible();
+  await expect(result).not.toContainText(/you won|try again/i);
+  const retry = game.getByRole("button", { name: "Try again" });
+  await expect(retry).toHaveCount(1);
+  await expect(retry).toBeFocused();
+  const field = (await input.boundingBox())!;
+  const center = field.x + field.width / 2;
+  for (const item of [result, retry]) {
+    const box = (await item.boundingBox())!;
+    expect(box.x + box.width / 2).toBeCloseTo(center, 0);
+  }
+  await page.clock.resume();
+  await game.screenshot({
+    path: testInfo.outputPath("typing-desktop-result.png"),
+  });
 });
 
 test("a phone viewport can finish and retry a race with the native input", async ({
@@ -88,7 +137,7 @@ test("a phone viewport can finish and retry a race with the native input", async
   await page.goto("/#typing-game");
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
-  const game = page.getByRole("region", { name: "Ghostwriter" });
+  const game = page.getByRole("region", { name: "Fast Forward" });
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
@@ -106,8 +155,10 @@ test("a phone viewport can finish and retry a race with the native input", async
   await expect(words.last()).toBeInViewport();
   await input.fill(passage);
   await expect(game.getByRole("status")).toContainText("You won");
-  await expect(game.getByRole("status")).toContainText("100% accuracy");
-  const retry = game.getByRole("button", { name: "Race again" });
+  await expect(
+    game.getByRole("status").getByText("100%", { exact: true }),
+  ).toBeVisible();
+  const retry = game.getByRole("button", { name: "Try again" });
   await expect(retry).toBeFocused();
   await page.clock.resume();
   await game.screenshot({

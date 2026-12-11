@@ -32,7 +32,7 @@ The name types on each home visit, then triggers a radial tile flip. The complet
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
 in the order Recall, Greghouse, Permanence. Below 1200px, the projects stack as
-Permanence, Recall, Greghouse, matching source and keyboard order. The typing-game space is still reserved.
+Permanence, Recall, Greghouse, matching source and keyboard order.
 
 The homepage experience accordion opens BNY by default. On desktop it shares the
 project grid’s width and side gutters. Hovering a panel widens its image area and
@@ -45,6 +45,12 @@ The image surfaces are CSS placeholders in `showcase.module.css`. Place an appro
 image in the `experiencePhoto` layer and retain the dark fade beneath the title and
 links.
 Reduced motion switches panels instantly.
+
+Fast Forward sits below Featured Experiences. Edit
+`app/_content/typing-passages.ts` to add a typing passage. Use a stable key and
+exactly thirty lowercase words separated by single spaces. Base each passage on
+public portfolio facts, spell out short numbers, and distinguish individual
+contributions from team results. The typing tests check the passage format.
 
 The project section uses a darker navy (`#020f20`) than the landing screen and
 wider 16:9 media frames. Only the project name overlays the bottom fade; the longer

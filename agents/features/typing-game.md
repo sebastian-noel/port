@@ -6,9 +6,11 @@ Everything labeled proposed below needs review before the ranked rules are final
 
 ## Experience
 
-Title the challenge “Ghostwriter.” Keep the passage centered on a solid background. The heading and live play omit the timer, passage length, win threshold, and input hints. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
+Title the challenge “Fast Forward.” Keep the passage large and centered on a solid background. The heading and live play omit the timer, passage length, win threshold, and input hints. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
 
 Place the challenge directly below Featured Experiences, above the footer. Use a centered passage with a compact leaderboard on the right when there is enough room and below on narrower screens. Show an honest coming-soon state until ranked data exists. Put three lowercase key rows and a spacebar below the desktop passage. Use flat keycaps that light up as they are pressed. Phones use the native keyboard.
+
+Center the WPM and accuracy together under the test, with one “Try again” button. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses exactly thirty lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
 
 After a test, show WPM, accuracy, win/loss, and Retry. Server verification may briefly show “Checking result.” Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
 
