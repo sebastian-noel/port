@@ -180,6 +180,9 @@ export function HomeShowcase() {
           </Link>
         </header>
         <div className={styles.projectStage} data-project-stage>
+          <p className={styles.projectCue} aria-hidden="true">
+            Projects up next
+          </p>
           {featured.map((entry) => (
             <FeaturedProject key={entry.slug} entry={entry} />
           ))}

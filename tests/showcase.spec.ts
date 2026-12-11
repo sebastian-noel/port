@@ -216,6 +216,8 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   await expect(
     page.locator("[data-project='permanence'] [data-project-reveal]"),
   ).toHaveCSS("opacity", "0");
+  const cue = page.getByText("Projects up next", { exact: true });
+  await expect(cue).toBeVisible();
   await page.locator("[data-project-stage]").evaluate((element) =>
     window.scrollTo({
       top: element.getBoundingClientRect().top + window.scrollY - 280,
@@ -239,10 +241,11 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
         }
       ).showcaseReveals!,
   );
+  await expect(cue).toBeHidden();
   expect(timings).toEqual([
-    { project: "recall", duration: 750, delay: 100 },
-    { project: "greghouse", duration: 750, delay: 950 },
-    { project: "permanence", duration: 750, delay: 1800 },
+    { project: "recall", duration: 600, delay: 100 },
+    { project: "greghouse", duration: 600, delay: 950 },
+    { project: "permanence", duration: 600, delay: 1800 },
   ]);
   await expect(page.locator("[data-project-skeleton]")).toHaveCount(0);
   await page.evaluate(() => {

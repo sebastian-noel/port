@@ -92,7 +92,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
         ],
         {
           duration:
-            duration ?? (target.hasAttribute("data-project") ? 700 : 850),
+            duration ?? (target.hasAttribute("data-project") ? 550 : 850),
           delay,
           easing: "cubic-bezier(.16,1,.3,1)",
           fill: "both",
@@ -134,7 +134,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
           const project = element.querySelector<HTMLElement>(
             `[data-project="${slug}"]`,
           );
-          if (project) reveal(project, 100 + index * 850, 750);
+          if (project) reveal(project, 100 + index * 850, 600);
         });
         desktopReveal.disconnect();
       },

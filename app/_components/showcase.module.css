@@ -66,11 +66,36 @@
   height: 16px;
 }
 .projectStage {
+  position: relative;
   /* Shared preview and summary rows keep every card bottom aligned. */
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr) minmax(0, 1fr);
   grid-template-rows: auto auto;
   column-gap: clamp(16px, 1.4vw, 32px);
+}
+.projectCue {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset-block-start: clamp(24px, 5vw, 64px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  margin: 0;
+  padding: 0.4em 0.7em;
+  background: color-mix(in srgb, var(--accent) 80%, black);
+  color: white;
+  font-size: clamp(20px, 3vw, 40px);
+  font-weight: 700;
+  font-synthesis: weight;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.projectStage:has(.project[data-pending="true"]):not(
+    :has(.project[data-revealed="true"])
+  )
+  .projectCue {
+  display: block;
 }
 .project {
   display: grid;

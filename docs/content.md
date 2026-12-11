@@ -95,7 +95,7 @@ simulated video progress line. Hover or keyboard focus lifts and enlarges the
 project, zooms the media slightly, and restores its color. Touch devices show color
 without requiring hover. Reduced motion disables the lift and zoom. Content remains readable
 and linked without JavaScript. Desktop reveals begin after the stage enters farther into the viewport, with
-750 ms entrances spaced 850 ms apart. Mobile project entrances last 700 ms. Without JavaScript or with reduced
+600 ms entrances spaced 850 ms apart. On mobile each reveal takes 550 ms. A static “Projects up next” banner appears before the first reveal. Without JavaScript or with reduced
 motion, the real content appears immediately. The reveal is one-time per page mount, and keyboard
 focus immediately reveals the focused project or experience.
 
