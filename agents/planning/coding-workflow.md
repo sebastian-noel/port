@@ -36,6 +36,8 @@ Use direct names, small functions, and short, single-line comments at important 
 
 Upload screenshots as GitHub attachments and embed them directly in the PR description for every UI, UX, or visual change before marking it ready or merging. Use one to four images total and choose only the views that show the change. A palette-only change can use one desktop Home screenshot. Add another viewport or a before view when it helps reviewers see a meaningful difference. Apply this to task, experiment promotion, and release PRs. Release PRs can reuse the attachments when they show the same result.
 
+Do not create separate media branches for PR screenshots or recordings. Upload them directly to GitHub so review evidence does not depend on branch retention.
+
 For animation changes, also attach a short screen recording when available and within GitHub’s upload limit. When a recording is unavailable, screenshots of useful states are enough. Preview links can supplement the screenshots. Use sample data when capturing private or admin views.
 
 ## Documentation PRs
