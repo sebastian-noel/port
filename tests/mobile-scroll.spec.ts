@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("mobile toolbar resizes preserve tiles while scrolling through projects", async ({
+test("mobile toolbar resizes leave the idle wave unallocated while scrolling", async ({
   browser,
 }, testInfo) => {
   const context = await browser.newContext({
@@ -11,21 +11,21 @@ test("mobile toolbar resizes preserve tiles while scrolling through projects", a
   const page = await context.newPage();
   await page.goto("/");
   const field = page.locator(".tile-field");
-  await expect(field).toHaveAttribute("data-tile-count", /[1-9]\d*/);
   await expect(page.locator(".intro-name")).toHaveAttribute(
     "data-intro-state",
     "complete",
     { timeout: 10000 },
   );
-  const first = await field.locator(".tile").first().elementHandle();
+  await expect(field).toHaveAttribute("data-wave", "idle");
   const result = await field.evaluate(async (element) => {
-    let replacements = 0;
+    let allocations = 0;
     const observer = new MutationObserver((records) => {
-      replacements += records.filter(
-        (record) => record.type === "childList",
-      ).length;
+      allocations += records.length;
     });
-    observer.observe(element, { childList: true });
+    observer.observe(element, {
+      attributes: true,
+      attributeFilter: ["width", "height"],
+    });
     const height = innerHeight;
     const descriptor = Object.getOwnPropertyDescriptor(window, "innerHeight");
     const project = document.querySelector("[data-project='permanence']")!;
@@ -44,27 +44,18 @@ test("mobile toolbar resizes preserve tiles while scrolling through projects", a
     }
     if (descriptor) Object.defineProperty(window, "innerHeight", descriptor);
     observer.disconnect();
-    return { replacements, scroll: scrollY };
+    return { allocations, scroll: scrollY };
   });
   expect(result.scroll).toBeGreaterThan(0);
-  expect(result.replacements).toBe(0);
-  expect(await first!.evaluate((tile) => tile.isConnected)).toBe(true);
+  expect(result.allocations).toBe(0);
   await page.locator("[data-project='permanence']").screenshot({
     path: testInfo.outputPath("mobile-featured-project.png"),
   });
 
-  // A real orientation change still rebuilds enough tiles to cover the field.
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect
-    .poll(() => first!.evaluate((tile) => tile.isConnected))
-    .toBe(false);
-  expect(
-    await field.evaluate((element) => {
-      const last = element.lastElementChild!.getBoundingClientRect();
-      const bounds = element.getBoundingClientRect();
-      return last.right >= bounds.right && last.bottom >= bounds.bottom;
-    }),
-  ).toBe(true);
+  await expect(field).toHaveCSS("width", "844px");
+  await expect(field).toHaveCSS("height", "390px");
+  await expect(field).toHaveAttribute("width", "0");
   await context.close();
 });
 
@@ -73,10 +64,7 @@ test("desktop height changes still resize the decorative field", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const first = await page.locator(".tile").first().elementHandle();
   await page.setViewportSize({ width: 1280, height: 1100 });
-  await expect
-    .poll(() => first!.evaluate((tile) => tile.isConnected))
-    .toBe(false);
+  await expect(page.locator(".tile-field")).toHaveAttribute("height", "0");
   await expect(page.locator(".tile-field")).toHaveCSS("height", "1100px");
 });

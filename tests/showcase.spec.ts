@@ -200,6 +200,7 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
       ),
     )
     .toEqual(["recall", "greghouse", "permanence"]);
+  await page.mouse.move(2, 120);
   const timings = await page.evaluate(
     () =>
       (
@@ -210,8 +211,8 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
   );
   expect(timings).toEqual([
     { project: "recall", duration: 500, delay: 0 },
-    { project: "greghouse", duration: 500, delay: 550 },
-    { project: "permanence", duration: 500, delay: 1100 },
+    { project: "greghouse", duration: 500, delay: 400 },
+    { project: "permanence", duration: 500, delay: 800 },
   ]);
   await expect(page.locator("[data-project-skeleton]")).toHaveCount(0);
   await page.evaluate(() => {
@@ -257,7 +258,19 @@ test("scroll reveals in order and hover lifts, zooms, and restores color", async
     if (slug === "recall") expect(angle).toBeLessThan(0);
     else expect(angle).toBeGreaterThan(0);
   }
-  await project.hover();
+  // Park the pointer before scrolling the project underneath it.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.mouse.move(640, 520);
+  await project.evaluate((link) =>
+    window.scrollBy({
+      top: link.getBoundingClientRect().top + link.clientHeight / 2 - 520,
+      behavior: "instant",
+    }),
+  );
+  await expect(project).toHaveCSS("transform", "none");
+  await expect(project).not.toHaveAttribute("data-hovered");
+  await project.hover({ position: { x: 60, y: 130 } });
+  await expect(project).toHaveAttribute("data-hovered", "true");
   await expect(visual).toHaveCSS("filter", "grayscale(0)");
   await expect(visual).toHaveCSS("transform", "matrix(1.06, 0, 0, 1.06, 0, 0)");
   await expect(project).toHaveCSS(
@@ -426,6 +439,132 @@ test("showcase stays readable without JavaScript and loads only approved media",
   await context.close();
 });
 
+test("scrolling into the experiences leaves the panels and idle tile field still", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.addEventListener("port:cancel-intro", () => {
+      document.documentElement.setAttribute("data-intro-cancelled", "");
+    });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (this.hasAttribute("data-experience")) {
+        this.setAttribute("data-panel-animated", "");
+      }
+      return animate.call(this, keyframes, options);
+    };
+  });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "What has shaped me" });
+  const bny = section.locator('[data-experience="bny"]');
+  const ucf = section.locator('[data-experience="ucf-ai"]');
+  const tileField = page.locator(".tile-field");
+  const { x, y, top } = await ucf.evaluate((panel) => {
+    const box = panel.getBoundingClientRect();
+    return { x: box.left + 48, y: 420, top: window.scrollY + box.top - 300 };
+  });
+  await page.mouse.move(x, y);
+  await expect(tileField).toHaveAttribute("data-wave", "active");
+  await page.evaluate(
+    (target) => window.scrollTo({ top: target, behavior: "instant" }),
+    top,
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-intro-cancelled",
+    "",
+  );
+  await expect(page.locator(".intro-name")).toHaveAttribute(
+    "data-intro-state",
+    "complete",
+  );
+  await expect(tileField).toHaveAttribute("data-wave", "idle");
+  await expect(tileField).toHaveCSS("visibility", "hidden");
+  await expect(tileField).toHaveAttribute("width", "0");
+  await expect(tileField.locator("*")).toHaveCount(0);
+  const colors = await section
+    .locator("[data-experience]")
+    .evaluateAll((panels) =>
+      panels.map((panel) => {
+        const style = getComputedStyle(panel);
+        return [style.backgroundImage, style.backgroundColor];
+      }),
+    );
+  expect(colors).toEqual([
+    ["none", "rgb(38, 72, 101)"],
+    ["none", "rgb(77, 70, 105)"],
+    ["none", "rgb(104, 58, 71)"],
+  ]);
+
+  const session = await page.context().newCDPSession(page);
+  await session.send("Performance.enable");
+  const metrics = async () => {
+    const { metrics } = await session.send("Performance.getMetrics");
+    return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
+  };
+  const before = await metrics();
+
+  // Exercise repeated scroll reversals at the section boundary with the cursor parked.
+  await page.evaluate(async (target) => {
+    for (const delta of [-160, -80, 0, 80, 160, 80, 0]) {
+      window.scrollTo({ top: target + delta, behavior: "instant" });
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+    }
+  }, top);
+  const after = await metrics();
+  console.log("Experience scroll reversals", {
+    layouts: after.LayoutCount - before.LayoutCount,
+    layoutMilliseconds: (after.LayoutDuration - before.LayoutDuration) * 1000,
+    styleMilliseconds:
+      (after.RecalcStyleDuration - before.RecalcStyleDuration) * 1000,
+  });
+  await session.detach();
+  expect(
+    await page.evaluate(
+      ({ x, y }) =>
+        document
+          .elementFromPoint(x, y)
+          ?.closest("[data-experience]")
+          ?.getAttribute("data-experience"),
+      { x, y },
+    ),
+  ).toBe("ucf-ai");
+
+  // A browser can report a new hit target when only the page moved.
+  await ucf.dispatchEvent("pointerover", {
+    pointerType: "mouse",
+    clientX: x,
+    clientY: y,
+  });
+  await expect(bny).toHaveAttribute("open", "");
+  await expect(ucf).not.toHaveAttribute("open");
+  await expect(section.locator("[data-panel-animated]")).toHaveCount(0);
+
+  // Incidental pointer motion during a scroll must not start a panel resize.
+  await page.evaluate(
+    ({ x, y }) => {
+      const panel = document.elementFromPoint(x, y)!.closest("details")!;
+      panel.dispatchEvent(
+        new PointerEvent("pointermove", {
+          bubbles: true,
+          pointerType: "mouse",
+          clientX: x,
+          clientY: y,
+        }),
+      );
+      window.scrollBy({ top: -16, behavior: "instant" });
+    },
+    { x, y },
+  );
+  await page.waitForTimeout(150);
+  await expect(bny).toHaveAttribute("open", "");
+  await expect(section.locator("[data-panel-animated]")).toHaveCount(0);
+  await page.mouse.move(x + 6, y);
+  await expect(ucf).toHaveAttribute("open", "");
+  await expect(ucf).toHaveAttribute("data-panel-animated", "");
+});
+
 test("experience accordion expands on hover and preserves keyboard access", async ({
   page,
 }, testInfo) => {
@@ -549,3 +688,63 @@ test("the experience accordion opens on touch without JavaScript", async ({
     await context.close();
   }
 });
+
+for (const width of [1280, 390]) {
+  test(`scrolling through featured projects at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 850 });
+    const prefetches = new Set<string>();
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (
+        /^\/projects\/(recall|permanence|greghouse)$/.test(url.pathname) &&
+        request.headers().rsc === "1"
+      )
+        prefetches.add(url.pathname);
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-motion]")).toHaveAttribute(
+      "data-motion",
+      "playing",
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const stage = page.locator("[data-project-stage]");
+    const stats = await stage.evaluate(async (element) => {
+      const top =
+        element.getBoundingClientRect().top + scrollY - innerHeight / 2;
+      const intervals: number[] = [];
+      let previous = 0;
+      let start: number | undefined;
+      await new Promise<void>((resolve) => {
+        function step(now: number) {
+          start ??= now;
+          if (previous) intervals.push(now - previous);
+          previous = now;
+          const elapsed = now - start;
+          // Enter the stage and reverse scroll twice while the projects are revealing.
+          window.scrollTo({
+            top: top + Math.sin(elapsed / 180) * 120,
+            behavior: "instant",
+          });
+          if (elapsed < 1800) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+      intervals.sort((a, b) => a - b);
+      return {
+        p95FrameMs: intervals[Math.floor(intervals.length * 0.95)],
+        framesOver50ms: intervals.filter((ms) => ms > 50).length,
+      };
+    });
+    console.log("Featured project scroll sample", {
+      width,
+      ...stats,
+      prefetchedProjects: [...prefetches].sort(),
+    });
+    expect([...prefetches]).toEqual([]);
+    await expect(stage.locator("[data-hovered]")).toHaveCount(0);
+    await expect(stage.locator("[data-project]")).toHaveCount(3);
+  });
+}
