@@ -136,11 +136,11 @@ test("desktop results and the only retry button are centered under the passage",
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
-  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   await expect(input).toBeEnabled();
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
   const passage = (await game.locator("#game-passage").textContent())!;
   await input.fill(passage[0]);
   await page.clock.fastForward(passage.length * 150);
@@ -172,13 +172,13 @@ test("a phone viewport can finish and retry a race with the native input", async
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
-  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
   const game = page.getByRole("region", { name: "Speed Type Test" });
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   await expect(input).toBeEnabled();
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
   const fieldBox = (await input.boundingBox())!;
   const sidebarBox = (await leaderboard.boundingBox())!;
   expect(sidebarBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
