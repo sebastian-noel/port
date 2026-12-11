@@ -33,10 +33,17 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
   const keyboard = game.locator("[data-race-keyboard]");
   await expect(keyboard).toBeVisible();
   await expect(keyboard.locator("[data-code]")).toHaveCount(34);
-  const fieldBox = (await input.boundingBox())!;
-  const sidebarBox = (await leaderboard.boundingBox())!;
-  const keyboardBox = (await keyboard.boundingBox())!;
-  const gameBox = (await game.boundingBox())!;
+  // Read all positions in one frame while the browser settles the anchor scroll.
+  const { fieldBox, sidebarBox, keyboardBox, gameBox } = await game.evaluate(
+    (section) => ({
+      fieldBox: section.querySelector("input")!.getBoundingClientRect(),
+      sidebarBox: section.querySelector("aside")!.getBoundingClientRect(),
+      keyboardBox: section
+        .querySelector("[data-race-keyboard]")!
+        .getBoundingClientRect(),
+      gameBox: section.getBoundingClientRect(),
+    }),
+  );
   const center = gameBox.x + gameBox.width / 2;
   expect(fieldBox.x + fieldBox.width / 2).toBeCloseTo(center, 0);
   expect(keyboardBox.x + keyboardBox.width / 2).toBeCloseTo(center, 0);
