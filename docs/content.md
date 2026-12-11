@@ -32,9 +32,7 @@ The name types on each home visit, then triggers a radial tile flip. The complet
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
 in the order Recall, Greghouse, Permanence. Below 1200px, the projects stack as
-Permanence, Recall, Greghouse, matching source and keyboard order. The All projects
-and All experiences links sit on the right side of their section headings and
-use the same inline arrow. The typing-game space is still reserved.
+Permanence, Recall, Greghouse, matching source and keyboard order. The typing-game space is still reserved.
 
 The homepage experience accordion opens BNY by default. On desktop it shares the
 project grid’s width and side gutters. Hovering a panel widens its image area and
@@ -95,10 +93,7 @@ simulated video progress line. Hover or keyboard focus lifts and enlarges the
 project, zooms the media slightly, and restores its color. Touch devices show color
 without requiring hover. Reduced motion disables the lift and zoom. Content remains readable
 and linked without JavaScript. Desktop reveals begin after the stage enters farther into the viewport, with
-0.95-second entrances spaced 1 second apart. Decorative skeleton frames and text
-lines occupy the same grid rows while cards wait, with a left-to-right shimmer while visible. Skeletons fade out in 110 ms before
-the card starts appearing, avoiding double exposure. They do not indicate a network request or add screen-reader announcements.
-Mobile project entrances last 0.75 seconds. Without JavaScript or with reduced
+500 ms slides spaced 550 ms apart. Cards slide up from the bottom edge of Featured Projects. On mobile each slide takes 450 ms. Without JavaScript or with reduced
 motion, the real content appears immediately. The reveal is one-time per page mount, and keyboard
 focus immediately reveals the focused project or experience.
 

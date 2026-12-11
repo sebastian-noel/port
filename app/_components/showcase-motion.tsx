@@ -77,9 +77,6 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       target.dataset.revealed = "true";
       const content =
         target.querySelector<HTMLElement>("[data-project-reveal]") ?? target;
-      const skeleton = wide.matches
-        ? target.querySelector<HTMLElement>("[data-project-skeleton]")
-        : null;
       if (
         reduced.matches ||
         !target.dataset.pending ||
@@ -88,37 +85,28 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
         delete target.dataset.pending;
         return;
       }
-      const skeletonFade = skeleton ? 110 : 0;
+      const project = content.closest("#workspace");
+      const distance = project
+        ? project.getBoundingClientRect().bottom -
+          target.getBoundingClientRect().top
+        : 56;
       const animation = content.animate(
         [
-          { opacity: 0, transform: "translateY(56px)" },
+          { opacity: project ? 1 : 0, transform: `translateY(${distance}px)` },
           { opacity: 1, transform: "translateY(0)" },
         ],
         {
-          duration: duration ?? (skeleton ? 750 : 850),
-          delay: delay + skeletonFade,
+          duration:
+            duration ?? (target.hasAttribute("data-project") ? 450 : 850),
+          delay,
           easing: "cubic-bezier(.16,1,.3,1)",
           fill: "both",
         },
       );
       animations.add(animation);
-      let fade: Animation | undefined;
-      if (skeleton) {
-        fade = skeleton.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: skeletonFade,
-          delay,
-          easing: "ease-out",
-          fill: "both",
-        });
-        animations.add(fade);
-      }
       void animation.finished.then(
         () => {
           delete target.dataset.pending;
-          if (fade) {
-            animations.delete(fade);
-            fade.cancel();
-          }
           animations.delete(animation);
           animation.cancel();
         },
@@ -130,9 +118,6 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       (entries) => {
         for (const entry of entries) {
           const target = entry.target as HTMLElement;
-          if (target.hasAttribute("data-project")) {
-            target.dataset.skeletonVisible = String(entry.isIntersecting);
-          }
           if (!entry.isIntersecting) continue;
           if (wide.matches && target.hasAttribute("data-project")) continue;
           reveal(target);
@@ -154,7 +139,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
           const project = element.querySelector<HTMLElement>(
             `[data-project="${slug}"]`,
           );
-          if (project) reveal(project, 100 + index * 1000, 950);
+          if (project) reveal(project, index * 550, 500);
         });
         desktopReveal.disconnect();
       },
@@ -214,7 +199,6 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       videos.forEach((video) => video.pause());
       revealTargets.forEach((target) => {
         delete target.dataset.pending;
-        delete target.dataset.skeletonVisible;
       });
     };
   }, []);

@@ -303,7 +303,7 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
     "UCF IAI",
     "Knight Hacks",
   ]);
-  await expect(experiences.getByRole("link")).toHaveCount(3);
+  await expect(experiences.getByRole("link")).toHaveCount(2);
   await expect(
     experiences.getByRole("link", { name: "Infrastructure engineering" }),
   ).toHaveAttribute("href", "/experiences#bny");
