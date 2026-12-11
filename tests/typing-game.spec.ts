@@ -311,14 +311,10 @@ test("overflow advances the visible window immediately when the active line chan
   expect(
     await viewport.evaluate((el) => el.scrollHeight > el.clientHeight),
   ).toBe(true);
-  const firstTop = await words
-    .first()
-    .evaluate((el) => el.getBoundingClientRect().top);
-  const next = await words.evaluateAll(
-    (elements, top) =>
-      elements.findIndex((el) => el.getBoundingClientRect().top > top + 1),
-    firstTop,
-  );
+  const next = await words.evaluateAll((elements) => {
+    const top = elements[0].getBoundingClientRect().top;
+    return elements.findIndex((el) => el.getBoundingClientRect().top > top + 1);
+  });
   expect(next).toBeGreaterThan(0);
   await input.fill(
     [targets[0] + "x".repeat(32), ...targets.slice(1, next)].join(" ") + " ",
@@ -330,11 +326,18 @@ test("overflow advances the visible window immediately when the active line chan
   await expect
     .poll(() =>
       viewport.evaluate((element) => {
-        const active = element.querySelector("[data-active]")!;
-        return Math.abs(
+        const active = element.querySelector(
+          "[data-active] [data-race-letter]",
+        )!;
+        const track = element.querySelector("[data-race-track]")!;
+        const lineTop =
           active.getBoundingClientRect().top -
-            element.getBoundingClientRect().top,
+          track.getBoundingClientRect().top;
+        const expected = Math.min(
+          lineTop,
+          element.scrollHeight - element.clientHeight,
         );
+        return Math.abs(expected - element.scrollTop);
       }),
     )
     .toBeLessThan(2);
