@@ -27,7 +27,7 @@ Only commit the deliberately selected public resume. Do not commit private sourc
 
 ## Motion and home layout
 
-The name types on each home visit, then triggers a radial tile flip. The complete accessible heading is present from server rendering. The background uses a viewport-sized, bounded tile field and Web Animations. Reduced motion displays the complete name and suppresses decorative animation. The intro settles when the splash scrolls offscreen, and hidden tabs cancel the active wave.
+The name types on each home visit, then triggers a radial tile flip. The complete accessible heading is present from server rendering. The background uses a single canvas for the radial tile wave and releases its bitmap when the wave stops. Reduced motion displays the complete name and suppresses decorative animation. The intro settles when the splash scrolls offscreen, and hidden tabs cancel the active wave.
 
 The experimental homepage has a wide project showcase, with Recall on the left,
 Permanence larger in the center, and Greghouse on the right. Desktop reveals run
@@ -35,17 +35,13 @@ in the order Recall, Greghouse, Permanence. Below 1200px, the projects stack as
 Permanence, Recall, Greghouse, matching source and keyboard order. The typing-game space is still reserved.
 
 The homepage experience accordion opens BNY by default. On desktop it shares the
-project grid’s width and side gutters. Moving the mouse onto a panel widens its
-image area and reveals its summary and links. Scrolling past a resting pointer
+project grid’s width and side gutters. Moving the mouse onto a panel widens it and reveals its summary and links. Scrolling past a resting pointer
 keeps the current panel open. Desktop selection applies the new widths once and
-uses transforms for the short resize animation. The section's entrance animates
-only the heading. At narrower widths the panels
+uses transforms for the short resize animation. The experience section is static during scrolling. At narrower widths the panels
 stack and open vertically. Each disclosure also opens by tap or keyboard
 with JavaScript disabled. BNY keeps separate links for both internships. The Knight
 Hacks panel shows Outreach Director and links to all three Knight Hacks roles.
-The image surfaces are CSS placeholders in `showcase.module.css`. Place an approved
-image in the `experiencePhoto` layer and retain the dark fade beneath the title and
-links.
+The panels use solid blue, violet, and burgundy fills in `showcase.module.css`.
 Reduced motion switches panels instantly.
 
 The project section uses a darker navy (`#020f20`) than the landing screen and
@@ -97,7 +93,7 @@ without requiring hover. Reduced motion disables the lift and zoom. Content rema
 and linked without JavaScript. Desktop reveals begin after the stage enters farther into the viewport, with
 500 ms slides spaced 550 ms apart. Cards slide up from the bottom edge of Featured Projects. On mobile each slide takes 450 ms. Without JavaScript or with reduced
 motion, the real content appears immediately. The reveal is one-time per page mount, and keyboard
-focus immediately reveals the focused project or experience.
+focus immediately reveals the focused project.
 
 Sebastian approved this showcase for `dev` after the requested final refinements.
 Production remains subject to review of the exact `dev` preview. No game logic or

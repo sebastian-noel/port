@@ -187,7 +187,7 @@ export function HomeShowcase() {
         aria-labelledby="featured-experiences-heading"
       >
         <div className={styles.showcaseContent}>
-          <header className={styles.experienceIntro} data-experience-entry>
+          <header className={styles.experienceIntro}>
             <h2 id="featured-experiences-heading">
               What has <span>shaped me</span>
             </h2>
@@ -207,10 +207,6 @@ export function HomeShowcase() {
                   initiallyOpen={index === 0}
                   label={
                     <>
-                      <span
-                        className={styles.experiencePhoto}
-                        aria-hidden="true"
-                      />
                       <span className={styles.experienceRole}>
                         {highlight.role}
                       </span>

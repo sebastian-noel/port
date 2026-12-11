@@ -466,10 +466,47 @@ test("scrolling into the experiences leaves the panels and idle tile field still
   );
   await expect(tileField).toHaveAttribute("data-wave", "idle");
   await expect(tileField).toHaveCSS("visibility", "hidden");
-  await expect(section.locator("header")).toHaveAttribute(
-    "data-revealed",
-    "true",
-  );
+  await expect(tileField).toHaveAttribute("width", "0");
+  await expect(tileField.locator("*")).toHaveCount(0);
+  const colors = await section
+    .locator("[data-experience]")
+    .evaluateAll((panels) =>
+      panels.map((panel) => {
+        const style = getComputedStyle(panel);
+        return [style.backgroundImage, style.backgroundColor];
+      }),
+    );
+  expect(colors).toEqual([
+    ["none", "rgb(38, 72, 101)"],
+    ["none", "rgb(77, 70, 105)"],
+    ["none", "rgb(104, 58, 71)"],
+  ]);
+
+  const session = await page.context().newCDPSession(page);
+  await session.send("Performance.enable");
+  const metrics = async () => {
+    const { metrics } = await session.send("Performance.getMetrics");
+    return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
+  };
+  const before = await metrics();
+
+  // Exercise repeated scroll reversals at the section boundary with the cursor parked.
+  await page.evaluate(async (target) => {
+    for (const delta of [-160, -80, 0, 80, 160, 80, 0]) {
+      window.scrollTo({ top: target + delta, behavior: "instant" });
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+    }
+  }, top);
+  const after = await metrics();
+  console.log("Experience scroll reversals", {
+    layouts: after.LayoutCount - before.LayoutCount,
+    layoutMilliseconds: (after.LayoutDuration - before.LayoutDuration) * 1000,
+    styleMilliseconds:
+      (after.RecalcStyleDuration - before.RecalcStyleDuration) * 1000,
+  });
+  await session.detach();
   expect(
     await page.evaluate(
       ({ x, y }) =>

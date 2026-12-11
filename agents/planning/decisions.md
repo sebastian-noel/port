@@ -2,11 +2,11 @@
 
 ## 2026-12-11 homepage experience scroll performance
 
-Issue #142 keeps the experience panels still as they enter view, animates the
-heading alone, and uses a flat stack of gradients for the panel art. Mouse
-movement can select a panel, while scrolling under a resting cursor preserves the
-current selection. Settle the name intro and cancel the fixed tile wave after
-the splash scrolls away. Hide the idle tile field from painting.
+Issue #142 keeps the experience heading and panels still as they enter view.
+Use solid blue for BNY, violet for UCF IAI, and burgundy for Knight Hacks.
+Mouse movement can select a panel while scrolling under a resting cursor
+preserves the selection. Render the intro tile wave on one temporary canvas
+bitmap and release it when the wave finishes or the splash scrolls away.
 
 ## 2026-11-13 showcase integration and navigation polish
 

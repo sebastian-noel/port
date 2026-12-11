@@ -21,9 +21,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
     const videos = [...element.querySelectorAll<HTMLVideoElement>("video")];
     const visibleVideos = new Set<HTMLVideoElement>();
     const revealTargets = [
-      ...element.querySelectorAll<HTMLElement>(
-        "[data-project], [data-experience-entry]",
-      ),
+      ...element.querySelectorAll<HTMLElement>("[data-project]"),
     ];
 
     // Only enhance content below the viewport; restored positions stay readable.
@@ -86,13 +84,12 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
         return;
       }
       const project = content.closest("#workspace");
-      const distance = project
-        ? project.getBoundingClientRect().bottom -
-          target.getBoundingClientRect().top
-        : 18;
+      const distance =
+        (project?.getBoundingClientRect().bottom ?? 0) -
+        target.getBoundingClientRect().top;
       const animation = content.animate(
         [
-          { opacity: project ? 1 : 0, transform: `translateY(${distance}px)` },
+          { opacity: 1, transform: `translateY(${distance}px)` },
           { opacity: 1, transform: "translateY(0)" },
         ],
         {
@@ -118,7 +115,7 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
         for (const entry of entries) {
           const target = entry.target as HTMLElement;
           if (!entry.isIntersecting) continue;
-          if (wide.matches && target.hasAttribute("data-project")) continue;
+          if (wide.matches) continue;
           reveal(target);
           reveals.unobserve(target);
         }
@@ -158,9 +155,10 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       },
       { threshold: 0.15 },
     );
-    element
-      .querySelectorAll("[data-showcase-media]")
-      .forEach((media) => playback.observe(media));
+    for (const video of videos) {
+      const media = video.closest("[data-showcase-media]");
+      if (media) playback.observe(media);
+    }
 
     function revealFocus(event: FocusEvent) {
       const target = (event.target as HTMLElement).closest<HTMLElement>(
