@@ -483,7 +483,9 @@ test("experience accordion expands on hover and preserves keyboard access", asyn
   const section = page.getByRole("region", { name: "What has shaped me" });
   const bny = section.locator('[data-experience="bny"]');
   const ucf = section.locator('[data-experience="ucf-ai"]');
-  const knightHacks = section.locator('[data-experience="knight-hacks"]');
+  const knightHacks = section.locator(
+    '[data-experience="knight-hacks-outreach-director"]',
+  );
 
   await section.scrollIntoViewIfNeeded();
   await expect(bny).toHaveAttribute("open", "");
@@ -518,10 +520,24 @@ test("experience accordion expands on hover and preserves keyboard access", asyn
   await page.keyboard.press("Enter");
   await expect(knightHacks).toHaveAttribute("open", "");
   await expect(ucf).not.toHaveAttribute("open");
+  await expect(knightHacks.locator("summary")).toContainText(
+    "Outreach Director",
+  );
+  for (const [role, slug] of [
+    ["Outreach Director", "knight-hacks-outreach-director"],
+    ["Mentor", "knight-hacks-mentor"],
+    ["Outreach Member", "knight-hacks"],
+  ]) {
+    await expect(
+      knightHacks.getByRole("link", { name: role, exact: true }),
+    ).toHaveAttribute("href", `/experiences#${slug}`);
+  }
   await page.keyboard.press("Tab");
-  await expect(knightHacks.getByRole("link")).toBeFocused();
+  await expect(
+    knightHacks.getByRole("link", { name: "Outreach Director" }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/experiences#knight-hacks$/);
+  await expect(page).toHaveURL(/\/experiences#knight-hacks-outreach-director$/);
 });
 
 test("the experience accordion opens on touch without JavaScript", async ({
@@ -539,7 +555,9 @@ test("the experience accordion opens on touch without JavaScript", async ({
     await page.goto("/");
     const section = page.getByRole("region", { name: "What has shaped me" });
     const bny = section.locator('[data-experience="bny"]');
-    const knightHacks = section.locator('[data-experience="knight-hacks"]');
+    const knightHacks = section.locator(
+      '[data-experience="knight-hacks-outreach-director"]',
+    );
     const trigger = knightHacks.locator("summary");
     const collapsedHeight = (await trigger.boundingBox())!.height;
 
@@ -554,8 +572,10 @@ test("the experience accordion opens on touch without JavaScript", async ({
       path: testInfo.outputPath("experience-accordion-touch.png"),
     });
 
-    await knightHacks.getByRole("link").tap();
-    await expect(page).toHaveURL(/\/experiences#knight-hacks$/);
+    await knightHacks.getByRole("link", { name: "Outreach Director" }).tap();
+    await expect(page).toHaveURL(
+      /\/experiences#knight-hacks-outreach-director$/,
+    );
   } finally {
     await context.close();
   }

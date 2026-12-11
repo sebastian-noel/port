@@ -375,17 +375,19 @@ test("project search covers names, technology, teammate, event, and reset", asyn
   }
 });
 
-test("experience chronology and timeline descriptions", async ({
-  page,
-}, testInfo) => {
+test("experience chronology and timeline descriptions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const items = collectionEntries("experiences");
   expect(items.map((e) => e.startDate ?? "")).toEqual([
-    "2026-01",
-    "2025-07",
+    "2026-12",
+    "2026-05",
+    "2026-09",
     "2026-08",
     "2026-05",
     "2026-01",
     "2026-01",
+    "2026-01",
+    "2025-07",
     "2025-05",
   ]);
   expect(() =>
@@ -397,7 +399,7 @@ test("experience chronology and timeline descriptions", async ({
     ]),
   ).toThrow(/timeline/);
   await page.goto("/experiences");
-  await expect(page.locator(".experience-card")).toHaveCount(7);
+  await expect(page.locator(".experience-card")).toHaveCount(10);
   await expect(
     page
       .getByRole("navigation", { name: "Main", exact: true })
@@ -414,10 +416,10 @@ test("experience chronology and timeline descriptions", async ({
   await expect(page.locator("#bny li").first()).not.toBeVisible();
   for (const summary of await page.locator("article summary").all())
     await summary.click();
-  await expect(page.locator("details[open]")).toHaveCount(7);
+  await expect(page.locator("details[open]")).toHaveCount(10);
   await expect(
     page.getByRole("heading", { name: "Links & Resources", exact: true }),
-  ).toHaveCount(7);
+  ).toHaveCount(10);
   await page.setViewportSize({ width: 1600, height: 900 });
   const cardSize = await page.locator(".experience-card").first().boundingBox();
   expect(cardSize!.width).toBeGreaterThan(900);
@@ -445,7 +447,6 @@ test("experience chronology and timeline descriptions", async ({
       /experiential|UCF × BNY/i,
     );
   }
-  await expect(page.locator("#knight-hacks li strong")).toHaveCount(0);
   expect(
     await bny
       .locator("li strong")
@@ -471,43 +472,58 @@ test("experience chronology and timeline descriptions", async ({
   );
   await expect(fsec.locator("time")).toHaveText(["May 2025", "Sep 2025"]);
   await expect(fsec.getByRole("listitem")).toHaveCount(3);
-  await page.goto("/experiences#knight-hacks");
-  await page.reload();
-  await page.locator("#knight-hacks summary").click();
-  await expect(
-    page
-      .locator("#knight-hacks .experience-roles")
-      .getByText("Mentor", { exact: true }),
-  ).toBeVisible();
-  await expect(page.locator("#knight-hacks .experience-roles time")).toHaveText(
-    ["Sep 2026", "Jan 2026"],
+  for (const [slug, role, dates] of [
+    ["knight-hacks-outreach-director", "Outreach Director", ["Dec 2026"]],
+    ["knight-hacks-mentor", "Mentor", ["Sep 2026", "Dec 2026"]],
+    ["knight-hacks", "Outreach Member", ["Jan 2026", "Dec 2026"]],
+    ["graphics-programming-knights", "Dev Lead", ["May 2026"]],
+    [
+      "graphics-programming-knights-co-founder-secretary",
+      "Co-founder & Secretary",
+      ["Jul 2025", "Apr 2026"],
+    ],
+  ] as const) {
+    const card = page.locator(`#${slug}`);
+    await expect(card.getByRole("heading", { level: 2 })).toHaveText(role);
+    await expect(card.locator("time")).toHaveText([...dates]);
+    await expect(
+      card.getByRole("link", { name: "LinkedIn experience" }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/snoel-dev/details/experience/",
+    );
+  }
+  await expect(page.locator("#knight-hacks-mentor")).toContainText(
+    "Mentored four students in the Kickstart Mentorship Program.",
   );
-  await expect(page.getByText("(bullet 2)", { exact: true })).toBeVisible();
+  await expect(page.locator("#graphics-programming-knights li")).toHaveCount(2);
   await expect(
-    page
-      .getByRole("region", { name: "Knight Hacks resources" })
-      .getByRole("link"),
-  ).toHaveAttribute(
-    "href",
-    "https://www.linkedin.com/in/snoel-dev/details/experience/",
-  );
-  for (const width of [1600, 390]) {
+    page.locator("#graphics-programming-knights-co-founder-secretary li"),
+  ).toContainText("growing membership to 200+");
+});
+
+for (const width of [1600, 390]) {
+  test(`expanded experience cards fit at ${width}px`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/experiences");
     for (const summary of await page.locator("article summary").all())
       await summary.click();
+    await expect(page.locator("details[open]")).toHaveCount(10);
     await expect(page.getByText(/99.5%/)).toBeVisible();
-    await page.screenshot({
-      path: testInfo.outputPath(`experiences-${width}.png`),
-      fullPage: false,
-    });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-  }
-});
+    await page.screenshot({
+      path: testInfo.outputPath(`experiences-${width}.png`),
+      fullPage: false,
+    });
+  });
+}
 
 test("intro replays on home navigation and refresh", async ({
   browser,
