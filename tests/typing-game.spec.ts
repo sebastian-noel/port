@@ -13,12 +13,13 @@ test("only correctly completed words earn WPM and 101 is the win boundary", () =
 
 test("space advances an unfinished word, the ghost interpolates, and Shift+Enter restarts", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Beat my typing speed" });
+  await game.screenshot({ path: testInfo.outputPath("typing-desktop.png") });
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
-  const game = page.getByRole("region", { name: "Beat my typing speed" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   const words = game.locator("[data-race-word]");
   await expect(words).toHaveCount(30);
@@ -56,7 +57,7 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
 
 test("a phone viewport can finish and retry a race with the native input", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 690 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
@@ -79,6 +80,10 @@ test("a phone viewport can finish and retry a race with the native input", async
   await expect(game.getByRole("status")).toContainText("100% accuracy");
   const retry = game.getByRole("button", { name: "Race again" });
   await expect(retry).toBeFocused();
+  await page.clock.resume();
+  await game.screenshot({
+    path: testInfo.outputPath("typing-phone-result.png"),
+  });
   await retry.click();
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
