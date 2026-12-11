@@ -29,7 +29,7 @@ The browser cannot write scores/counters/initials directly to public database ta
 
 | Record | Important data | Visibility |
 | --- | --- | --- |
-| `typing_rules` | Immutable version, 30-word passage length, normalization/scoring versions, threshold, abandonment timeout | Safe current settings can be public |
+| `typing_rules` | Immutable version, 25-word passage limit, normalization/scoring versions, threshold, abandonment timeout | Safe current settings can be public |
 | `typing_attempts` | Opaque ID, browser-session binding, start idempotency key, assigned passage ID/text, word/character counts, rule version, scheduled start, abandonment deadline, validated elapsed/completion time, completion month, state, score, accuracy, reason | Server only |
 | `typing_input_batches` | Attempt ID, sequence, bounded normalized edit operations and timing envelope, content hash, arrival time | Server only; short retention |
 | `leaderboard_periods` | Calendar month ID, timezone, start/end instants, rule version, archive status | Server-managed; safe period metadata can be public |
@@ -38,15 +38,15 @@ The browser cannot write scores/counters/initials directly to public database ta
 | `public_game_state` | Current rule/month, reset instant, lifetime totals, sanitized monthly top-10 JSON, monotonic revision, updated timestamp | Public read, server write |
 | `request_limits` | Short-lived keyed request windows and counts, if using the SQL limiter | Server only |
 
-Use database constraints for unique start keys, batch sequences, and leaderboard attempts; validate `won` and score at least 100 again in the claim transaction. Store scoring inputs sufficient for validation, not unrestricted keylogs. Do not retain submitted data unrelated to the generated prompt. Proposed retention: delete detailed input batches after 7 days unless flagged for a short review; retain compact monthly results and accounting data within the free storage budget. Archive reconciled older counters before pruning attempts; never delete the only basis for checking lifetime totals.
+Use database constraints for unique start keys, batch sequences, and leaderboard attempts; validate `won` and score at least 101 again in the claim transaction. Store scoring inputs sufficient for validation, not unrestricted keylogs. Do not retain submitted data unrelated to the generated prompt. Proposed retention: delete detailed input batches after 7 days unless flagged for a short review; retain compact monthly results and accounting data within the free storage budget. Archive reconciled older counters before pruning attempts; never delete the only basis for checking lifetime totals.
 
 ## Lifecycle
 
 1. **Prepare locally:** load the game, show rules, establish an anonymous browser session, load sound if enabled, and check readiness. No counted attempt yet.
 2. **Accept Start:** enforce request limits, origin/session checks, and any required server-verified Turnstile challenge. In one transaction, check the ranked-start setting, create the attempt, and increment `total_starts` and `pending`. Return the existing result for a repeated idempotency key with the same payload even when new starts are paused. A changed payload using that key is rejected. [Degraded operation](release-operations.md#monitoring-and-degraded-operation)
 3. **Schedule timing:** proposal is a 3-second countdown after acceptance, then elapsed-time passage entry. Persist the scheduled start and an abandonment deadline, proposed 120 seconds later, with a 15-second final transport grace. The timeout is not the test duration. Sync a monotonic client clock to server timing bounds; device wall-clock changes do not extend deadlines.
-4. **Run:** the server assigns a normalized 30-word passage from a versioned pool. Submit bounded sequenced input batches, proposed every 5 seconds, retaining unacknowledged batches for retry. Freeze and flush immediately on passage completion; short tests need not wait for a checkpoint interval. Rendering/input/audio never wait for batch responses.
-5. **Finish:** reconstruct operations and require the complete normalized target under the proposed correction rule. Validate reported final-input timing against server start, receipt times, and previous checkpoint envelopes, including a bounded network allowance. Compute WPM from passage character count and validated elapsed time; do not use the timeout as denominator. The same validated completion instant determines the leaderboard month. Neither client timestamps nor checkpoint logs prove honest human input.
+4. **Run:** the server assigns a normalized passage of up to 25 words from a versioned pool. Submit bounded sequenced input batches, proposed every 5 seconds, retaining unacknowledged batches for retry. Freeze and flush immediately on passage completion; short tests need not wait for a checkpoint interval. Rendering/input/audio never wait for batch responses.
+5. **Finish:** reconstruct operations and require completion through all assigned word positions. Space advances only after a word has at least one letter. Incorrect or incomplete words earn no credit. Validate reported final-input timing against server start, receipt times, and previous checkpoint envelopes, including a bounded network allowance. Compute WPM from correctly completed word characters, eligible separators, and validated elapsed time; do not use the timeout as denominator. The same validated completion instant determines the leaderboard month. Neither client timestamps nor checkpoint logs prove honest human input.
 6. **Finalize once:** lock/compare the pending row. A valid completed result becomes won or lost; decrement pending and increment the lifetime result counter atomically. Duplicated finish requests return the existing outcome. Only a verified win that currently ranks in its month's top ten can issue a claim ticket, including on an empty board.
 7. **Expire:** a scheduled database job settles still-pending attempts past their finalization deadline as losses. An explicit abort can settle sooner. An invalid final submission earns no rank; a counted attempt remains pending until a correct retry or becomes a loss at expiry. Do not convert a failed unauthenticated request into a result for someone else's attempt.
 
@@ -55,8 +55,8 @@ stateDiagram-v2
   [*] --> Preparing
   Preparing --> Active: Server accepts Start
   Preparing --> [*]: Cancel or start rejected
-  Active --> Won: Valid full test at least 100 WPM
-  Active --> Lost: Valid full test under 100 WPM
+  Active --> Won: Valid full test at least 101 WPM
+  Active --> Lost: Valid full test under 101 WPM
   Active --> Lost: Abort or expiration
   Won --> [*]
   Lost --> [*]
@@ -108,7 +108,7 @@ Counters and leaderboard snapshots update transactionally with a monotonically i
 
 ## Ranking and concurrent initials
 
-Only a winning finish response can include an attempt-bound, month-bound claim ticket, proposed 2 minutes. Require the matching session, finalized `won` result, and verified WPM at least 100. In a transaction, recheck rank among submitted wins in that exact month/ruleset and insert at most one entry per attempt. Use a period/ruleset-level lock or equivalent serializable operation so simultaneous claims cannot both assume the last slot is free. Update the current snapshot atomically when the affected period is current; a late previous-month claim updates its archive only.
+Only a winning finish response can include an attempt-bound, month-bound claim ticket, proposed 2 minutes. Require the matching session, finalized `won` result, and verified WPM at least 101. In a transaction, recheck rank among submitted wins in that exact month/ruleset and insert at most one entry per attempt. Use a period/ruleset-level lock or equivalent serializable operation so simultaneous claims cannot both assume the last slot is free. Update the current snapshot atomically when the affected period is current; a late previous-month claim updates its archive only.
 
 The two-letter prompt is optional and does not reserve a slot. Store enough eligible entries to recompute top ten after moderation; publishing only the top ten does not require permanently deleting lower ranked records. Changing initials does not allow another score entry. Preserve successful idempotent responses even after a claim ticket's nominal expiration.
 

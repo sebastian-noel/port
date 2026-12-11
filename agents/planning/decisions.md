@@ -1,5 +1,12 @@
 # Decisions and open questions
 
+## 2026-12-11 Speed Type Test
+
+Use “Speed Type Test” and invite visitors to beat Sebastian’s typing speed.
+Label the 100 WPM ghost as his average. Cap passages at 25 words. During a
+race, Tab moves focus to Restart and Enter activates it. Add a small note
+beside the race controls.
+
 ## 2026-12-11 featured project scroll performance
 
 Issue #144 retains the desktop reveal order with a 400 ms interval between successive starts.
@@ -14,6 +21,18 @@ Use solid blue for BNY, violet for UCF IAI, and burgundy for Knight Hacks.
 Mouse movement can select a panel while scrolling under a resting cursor
 preserves the selection. Render the intro tile wave on one temporary canvas
 bitmap and release it when the wave finishes or the splash scrolls away.
+
+## 2026-12-10 Fast Forward refinement
+
+Sebastian asked for a larger section, passage, and keyboard with centered WPM and accuracy. Use “Fast Forward” for the title and one “Try again” button for finished rounds. Populate the passage bank with public project and experience facts. Keep each entry at thirty lowercase words, with short numbers spelled out.
+
+## 2026-12-10 homepage typing race
+
+The latest visual pass centers the test on the site's solid navy background. Keep the leaderboard outside the center column and stack it below when space is tight. Use three flat key rows and a spacebar in the desktop visualizer, following the layout in Sebastian's reference.
+
+Sebastian requested a more open visual treatment that fits Featured Projects and Featured Experiences. The preview calls the section “Ghostwriter,” uses a line for the ghost cursor, and omits the timer, rules summary, and Space hint. The leaderboard sits beside the race on desktop and below it on phones. A desktop-only 60% keyboard visualizer lights each key as it is pressed. Space advances from a word only after the player has typed at least one letter.
+
+Sebastian asked to place the race directly below Featured Experiences. The ghost moves smoothly at 100 WPM, and a win requires at least 101 WPM before rounding. Space advances through an incomplete or incorrect word and Shift+Enter restarts. Use in-place input feedback and credit only correctly completed words for WPM. The local game starts the clock on the first letter. Defer sound until Sebastian supplies the recordings, then default it on. Track the first implementation in [issue #140](https://github.com/sebastian-noel/port/issues/140).
 
 ## 2026-11-13 showcase integration and navigation polish
 
@@ -149,7 +168,7 @@ Class projects are out of scope. Sebastian’s [Devpost profile](https://devpost
 | Many small interactions with mobile considered throughout | Planning request |
 | Persistent resume/GitHub/LinkedIn access and mobile hamburger | Planning request |
 | Next.js, Vercel, Cloudflare-owned `snoel.dev` | Planning request |
-| No-login home typing challenge; at least 100 WPM wins | Planning request |
+| No-login home typing challenge; at least 101 WPM wins | December 10 update |
 | Each accepted start counts; unfinished/below-threshold attempts lose | Planning request |
 | Realtime shared counts/percentages and a monthly top-10 initials leaderboard accepting only wins, including when empty | Planning request and follow-up |
 | Passages use lowercase letters and spaces without punctuation | Follow-up |
@@ -178,22 +197,22 @@ Class projects are out of scope. Sebastian’s [Devpost profile](https://devpost
 | Topic | Status | Recommendation/choice needed |
 | --- | --- | --- |
 | Benchmark validation | Proposed next step | Retest Sebastian's 100 WPM benchmark on the new passage-completion format |
-| Test length | Working interpretation | Exactly 30 words per passage. Sebastian wrote “30 words per minute” while retaining a 100 WPM benchmark. |
+| Test length | Confirmed | Up to 25 words per passage. |
 | Test format | Interpreted from length request | Finish the passage and calculate WPM from elapsed time; replaces the fixed 30-second proposal |
 | Text normalization | Confirmed | Lowercase letters and spaces with no punctuation; preserve sentence-derived wording |
 | Start moment | Proposed | Count explicit server-accepted Start; use 3-second countdown, with departure afterward still counted |
-| Completion/scoring | Proposed | Require the full normalized passage, correct errors before completion, and calculate five-character WPM from verified elapsed time |
-| Minimum accuracy | Proposed | Display accuracy but do not add an extra win condition beyond valid completion and at least 100 WPM |
+| Completion/scoring | Local implementation | Advance on Space, credit only matching words and their eligible separators, and calculate five-character WPM from elapsed time. |
+| Minimum accuracy | Proposed | Display accuracy but do not add an extra win condition beyond valid completion and at least 101 WPM |
 | Percent denominator | Proposed | Wins/losses among settled attempts; show pending separately. Alternative: all-start percentages including pending |
 | Initials format | Proposed | Exactly two A–Z letters, uppercase after normalization |
-| Leaderboard eligibility | Confirmed | Only verified wins at least 100 WPM can qualify, even on an empty board |
+| Leaderboard eligibility | Confirmed | Only verified wins at least 101 WPM can qualify, even on an empty board |
 | Reset cadence | Confirmed | New leaderboard every calendar month |
 | Reset timezone | Proposed | Midnight on the first in America/New_York; exact timezone remains open |
 | Month assignment | Proposed | Validated completion instant determines the month; late initials remain bound to that month |
 | Lifetime statistics | Interpreted scope | Lifetime attempts/wins/losses continue; user requested only leaderboard resets |
 | Multiple entries per person | Proposed | Permit multiple valid attempts; no-login identity cannot reliably enforce one person/one score |
 | Tie order | Proposed | WPM, accuracy, earlier completion, stable ID |
-| Sound default | Proposed | Muted until enabled, with remembered volume/preferences |
+| Sound default | Confirmed | On once recordings are supplied. Remember the visitor's preferences. |
 | Timing/expiry | Proposed | 3-second countdown, elapsed-time test, 120-second abandonment limit, bounded 15-second result grace, 10-second expiration sweep |
 | Data retention | Proposed | Short-lived operation histories, durable compact results; final policy before launch |
 
