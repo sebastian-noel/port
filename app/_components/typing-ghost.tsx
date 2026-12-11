@@ -27,11 +27,13 @@ function readTrack(track: HTMLElement) {
 export function TypingGhost({
   trackRef,
   passage,
+  layoutKey,
   startedAt,
   finishedAt,
 }: {
   trackRef: RefObject<HTMLDivElement | null>;
   passage: string;
+  layoutKey: string;
   startedAt: number | null;
   finishedAt: number | null;
 }) {
@@ -82,7 +84,7 @@ export function TypingGhost({
       cancelAnimationFrame(frame);
       resize.disconnect();
     };
-  }, [trackRef, passage, startedAt, finishedAt]);
+  }, [trackRef, passage, layoutKey, startedAt, finishedAt]);
 
   return (
     <span

@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   memo,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,12 +11,12 @@ import {
 } from "react";
 import {
   type PassageId,
-  choosePassage,
   countNewKeystrokes,
   ghostWpm,
   initialPassage,
   makePassage,
   scoreWpm,
+  shufflePassages,
   winWpm,
 } from "../_lib/typing-race";
 import { TypingGhost } from "./typing-ghost";
@@ -59,7 +60,6 @@ const RaceWord = memo(function RaceWord({
     <span
       data-race-word=""
       data-active={active || undefined}
-      data-extra={typed.length > target.length || undefined}
       className={styles.word}
     >
       {Array.from(target, (letter, index) => {
@@ -77,16 +77,34 @@ const RaceWord = memo(function RaceWord({
             data-race-letter=""
             data-state={state}
             data-caret={
-              showCaret && index === typed.length ? "before" : undefined
+              showCaret && index === typed.length
+                ? "before"
+                : showCaret &&
+                    index === target.length - 1 &&
+                    typed.length === target.length
+                  ? "after"
+                  : undefined
             }
           >
             {letter}
           </span>
         );
       })}
-      {showCaret && typed.length >= target.length && (
-        <i className={styles.endCaret} />
-      )}
+      {Array.from(typed.slice(target.length), (letter, index) => (
+        <span
+          key={target.length + index}
+          className={styles.letter}
+          data-race-extra=""
+          data-state="incorrect"
+          data-caret={
+            showCaret && index === typed.length - target.length - 1
+              ? "after"
+              : undefined
+          }
+        >
+          {letter}
+        </span>
+      ))}
     </span>
   );
 });
@@ -94,6 +112,21 @@ const RaceWord = memo(function RaceWord({
 export function TypingGame() {
   const [round, setRound] = useState(() => newRound(initialPassage));
   const currentRound = useRef(round);
+  const remainingPassages = useRef<PassageId[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // Shuffle in the browser so a cached server page never fixes the order.
+    const frame = requestAnimationFrame(() => {
+      const [first, ...remaining] = shufflePassages();
+      remainingPassages.current = remaining;
+      const next = newRound(first);
+      currentRound.current = next;
+      setRound(next);
+      setReady(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const composing = useRef(false);
@@ -101,8 +134,13 @@ export function TypingGame() {
   const inputRef = useRef<HTMLInputElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const passage = useMemo(() => makePassage(round.passage), [round.passage]);
   const typed = round.text.split(" ");
+  const extras = passage.words.map((word, index) =>
+    Math.max(0, (typed[index]?.length ?? 0) - word.length),
+  );
+  const layoutKey = extras.join(",");
   const finished = round.finishedAt !== null;
   const running = round.startedAt !== null && !finished;
   const activeWordIndex = Math.min(typed.length, passage.words.length) - 1;
@@ -117,6 +155,36 @@ export function TypingGame() {
     ? Math.round((round.correctKeys / round.totalKeys) * 100)
     : 0;
 
+  const activeLength = typed[activeWordIndex]?.length ?? 0;
+
+  useLayoutEffect(() => {
+    const viewport = windowRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    function followActiveLine() {
+      const active = track!.querySelector("[data-active]");
+      if (!active) return;
+      const letters = active.querySelectorAll(
+        "[data-race-letter], [data-race-extra]",
+      );
+      const position = Math.min(activeLength, letters.length - 1);
+      const letter = letters[position];
+      if (!letter) return;
+      const lineTop =
+        letter.getBoundingClientRect().top - track!.getBoundingClientRect().top;
+      viewport!.scrollTop = Math.min(
+        lineTop,
+        viewport!.scrollHeight - viewport!.clientHeight,
+      );
+    }
+
+    followActiveLine();
+    const resize = new ResizeObserver(followActiveLine);
+    resize.observe(track);
+    return () => resize.disconnect();
+  }, [activeWordIndex, activeLength, layoutKey, round.passage, finished]);
+
   useLayoutEffect(() => {
     if (finished) actionRef.current?.focus();
   }, [finished]);
@@ -129,7 +197,11 @@ export function TypingGame() {
   function restart() {
     composing.current = false;
     setDraft(null);
-    updateRound(newRound(choosePassage(currentRound.current.passage)));
+    if (!remainingPassages.current.length) {
+      remainingPassages.current = shufflePassages(currentRound.current.passage);
+    }
+    const next = remainingPassages.current.shift()!;
+    updateRound(newRound(next));
     inputRef.current?.focus();
   }
 
@@ -187,42 +259,46 @@ export function TypingGame() {
                 <button
                   className={styles.startButton}
                   type="button"
+                  disabled={!ready}
                   onClick={() => inputRef.current?.focus()}
                 >
                   Start race
                 </button>
               )}
             </div>
-            <div className={styles.playfield}>
-              <div className={styles.passageWindow} aria-hidden="true">
+            <div
+              className={styles.playfield}
+              style={{ "--line-width": passage.widest } as CSSProperties}
+            >
+              <div
+                ref={windowRef}
+                className={styles.passageWindow}
+                data-race-window=""
+                style={{ visibility: ready ? "visible" : "hidden" }}
+                aria-hidden="true"
+              >
                 <div
                   ref={trackRef}
                   className={styles.passage}
-                  style={{ "--line-width": passage.widest } as CSSProperties}
+                  data-race-track=""
                   key={round.passage}
                 >
-                  {passage.lines.map(({ start, words }) => (
-                    <div className={styles.line} data-race-line="" key={start}>
-                      {words.map((word, offset) => {
-                        const index = start + offset;
-                        return (
-                          <RaceWord
-                            key={index}
-                            target={word}
-                            typed={typed[index] ?? ""}
-                            active={!finished && index === activeWordIndex}
-                            submitted={index < activeWordIndex || finished}
-                            showCaret={
-                              focused && !finished && index === activeWordIndex
-                            }
-                          />
-                        );
-                      })}
-                    </div>
+                  {passage.words.map((word, index) => (
+                    <RaceWord
+                      key={index}
+                      target={word}
+                      typed={typed[index] ?? ""}
+                      active={!finished && index === activeWordIndex}
+                      submitted={index < activeWordIndex || finished}
+                      showCaret={
+                        focused && !finished && index === activeWordIndex
+                      }
+                    />
                   ))}
                   <TypingGhost
                     trackRef={trackRef}
                     passage={passage.text}
+                    layoutKey={layoutKey}
                     startedAt={round.startedAt}
                     finishedAt={round.finishedAt}
                   />
@@ -239,6 +315,7 @@ export function TypingGame() {
                 spellCheck={false}
                 inputMode="text"
                 maxLength={400}
+                disabled={!ready}
                 readOnly={finished}
                 tabIndex={finished ? -1 : undefined}
                 value={draft ?? round.text}
