@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   memo,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,12 +11,12 @@ import {
 } from "react";
 import {
   type PassageId,
-  choosePassage,
   countNewKeystrokes,
   ghostWpm,
   initialPassage,
   makePassage,
   scoreWpm,
+  shufflePassages,
   winWpm,
 } from "../_lib/typing-race";
 import { TypingGhost } from "./typing-ghost";
@@ -111,6 +112,21 @@ const RaceWord = memo(function RaceWord({
 export function TypingGame() {
   const [round, setRound] = useState(() => newRound(initialPassage));
   const currentRound = useRef(round);
+  const remainingPassages = useRef<PassageId[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // Shuffle in the browser so a cached server page never fixes the order.
+    const frame = requestAnimationFrame(() => {
+      const [first, ...remaining] = shufflePassages();
+      remainingPassages.current = remaining;
+      const next = newRound(first);
+      currentRound.current = next;
+      setRound(next);
+      setReady(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const composing = useRef(false);
@@ -181,7 +197,11 @@ export function TypingGame() {
   function restart() {
     composing.current = false;
     setDraft(null);
-    updateRound(newRound(choosePassage(currentRound.current.passage)));
+    if (!remainingPassages.current.length) {
+      remainingPassages.current = shufflePassages(currentRound.current.passage);
+    }
+    const next = remainingPassages.current.shift()!;
+    updateRound(newRound(next));
     inputRef.current?.focus();
   }
 
@@ -239,6 +259,7 @@ export function TypingGame() {
                 <button
                   className={styles.startButton}
                   type="button"
+                  disabled={!ready}
                   onClick={() => inputRef.current?.focus()}
                 >
                   Start race
@@ -253,6 +274,7 @@ export function TypingGame() {
                 ref={windowRef}
                 className={styles.passageWindow}
                 data-race-window=""
+                style={{ visibility: ready ? "visible" : "hidden" }}
                 aria-hidden="true"
               >
                 <div
@@ -293,6 +315,7 @@ export function TypingGame() {
                 spellCheck={false}
                 inputMode="text"
                 maxLength={400}
+                disabled={!ready}
                 readOnly={finished}
                 tabIndex={finished ? -1 : undefined}
                 value={draft ?? round.text}

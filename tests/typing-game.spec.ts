@@ -2,6 +2,16 @@ import { expect, test } from "@playwright/test";
 import { typingPassages } from "../app/_content/typing-passages";
 import { scoreWpm, winWpm } from "../app/_lib/typing-race";
 
+test.beforeEach(async ({ page }) => {
+  // A fixed random input gives stable fixtures; the reload test varies it.
+  await page.addInitScript(() => {
+    const selection = Number(
+      sessionStorage.getItem("typing-test-random") ?? "0.999999",
+    );
+    Math.random = () => selection;
+  });
+});
+
 test("every portfolio passage has at most twenty five lowercase words and no digits or punctuation", () => {
   for (const [id, passage] of Object.entries(typingPassages)) {
     expect(passage, id).toMatch(/^[a-z]+(?: [a-z]+){0,24}$/);
@@ -28,6 +38,7 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   await expect(leaderboard).toContainText("Ranked races coming soon.");
   const keyboard = game.locator("[data-race-keyboard]");
@@ -129,6 +140,7 @@ test("desktop results and the only retry button are centered under the passage",
 
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
   const passage = (await game.locator("#game-passage").textContent())!;
   await input.fill(passage[0]);
   await page.clock.fastForward(passage.length * 150);
@@ -166,6 +178,7 @@ test("a phone viewport can finish and retry a race with the native input", async
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
   const fieldBox = (await input.boundingBox())!;
   const sidebarBox = (await leaderboard.boundingBox())!;
   expect(sidebarBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
@@ -203,22 +216,10 @@ test("all passages fit three visible lines on a narrow phone", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.addInitScript(() => {
-    let next = 0;
-    document.addEventListener(
-      "click",
-      (event) => {
-        if ((event.target as Element).textContent === "Restart") {
-          const selection = (next++ + 0.25) / 19;
-          Math.random = () => selection;
-        }
-      },
-      true,
-    );
-  });
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
   const viewport = game.locator("[data-race-window]");
   const passages = Object.values(typingPassages);
   for (const passage of passages) {
@@ -256,6 +257,7 @@ test("mistyped letters preserve the target and extra letters disappear on correc
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
   const first = game.locator("[data-race-word]").first();
   const target = (await first.textContent())!;
   await game.getByRole("button", { name: "Start race" }).click();
@@ -300,6 +302,7 @@ test("overflow advances the visible window immediately when the active line chan
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
   const words = game.locator("[data-race-word]");
   const targets = await words.allTextContents();
   await game.getByRole("button", { name: "Start race" }).click();
@@ -336,11 +339,11 @@ test("extra letters reflow the entire passage without artificial line breaks", a
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await input.fill("p");
-  await page.evaluate(() => {
-    Math.random = () => 6.25 / 19;
-  });
-  await game.getByRole("button", { name: "Restart" }).click();
+  await expect(input).toBeEnabled();
+  for (let index = 0; index < 7; index++) {
+    await input.fill("p");
+    await game.getByRole("button", { name: "Restart" }).click();
+  }
   await expect(game.locator("#game-passage")).toHaveText(
     typingPassages["greghouse-garden"],
   );
@@ -366,4 +369,27 @@ test("extra letters reflow the entire passage without artificial line breaks", a
       });
     }),
   ).toBe(true);
+});
+
+test("reload reshuffles the opening and each pass through the bank is unique", async ({
+  page,
+}) => {
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEnabled();
+  const prompt = game.locator("#game-passage");
+  const opening = await prompt.textContent();
+  await page.evaluate(() => sessionStorage.setItem("typing-test-random", "0"));
+  await page.reload();
+  await expect(input).toBeEnabled();
+  await expect(prompt).not.toHaveText(opening!);
+  const seen = new Set<string>();
+  for (let index = 0; index < Object.keys(typingPassages).length; index++) {
+    seen.add((await prompt.textContent())!);
+    await input.fill("x");
+    await game.getByRole("button", { name: "Restart" }).click();
+  }
+  expect(seen.size).toBe(Object.keys(typingPassages).length);
+  await expect(prompt).not.toHaveText([...seen].at(-1)!);
 });
