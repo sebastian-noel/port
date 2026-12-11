@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type KeyboardEvent,
-  memo,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   type PassageId,
   choosePassage,
@@ -181,30 +174,20 @@ export function TypingGame() {
     });
   }
 
-  function handleShortcut(event: KeyboardEvent<HTMLElement>) {
-    if (
-      event.key !== "Enter" ||
-      !event.shiftKey ||
-      event.nativeEvent.isComposing
-    ) {
-      return;
-    }
-    event.preventDefault();
-    if (!event.repeat) restart();
-  }
-
   return (
     <section
       ref={gameRef}
       aria-labelledby="game-heading"
       className={styles.game}
       id="typing-game"
-      onKeyDown={handleShortcut}
     >
       <div className={styles.content}>
-        <h2 id="game-heading" className={styles.title}>
-          Fast Forward
-        </h2>
+        <header className={styles.intro}>
+          <h2 id="game-heading" className={styles.title}>
+            Speed Type Test
+          </h2>
+          <p>Can you beat me in a typing speed test?</p>
+        </header>
 
         <div className={styles.layout}>
           <div className={styles.race} data-finished={finished || undefined}>
@@ -299,13 +282,12 @@ export function TypingGame() {
               {!finished && (
                 <span className={styles.pace}>
                   <i className={styles.ghostMark} aria-hidden="true" />
-                  {ghostWpm} WPM ghost
+                  {ghostWpm} WPM ghost · My average typing speed
                 </span>
               )}
               <button
                 ref={actionRef}
                 type="button"
-                aria-keyshortcuts="Shift+Enter"
                 onClick={() => {
                   if (running || finished) restart();
                   else inputRef.current?.focus();
@@ -313,6 +295,12 @@ export function TypingGame() {
               >
                 {finished ? "Try again" : running ? "Restart" : "Start race"}
               </button>
+              {!finished && (
+                <small className={styles.restartHint}>
+                  Press <kbd>Tab</kbd> then <kbd>Enter</kbd> to restart while
+                  typing.
+                </small>
+              )}
             </div>
           </div>
           <aside

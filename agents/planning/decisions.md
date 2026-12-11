@@ -1,5 +1,12 @@
 # Decisions and open questions
 
+## 2026-12-11 Speed Type Test
+
+Use “Speed Type Test” and invite visitors to beat Sebastian’s typing speed.
+Label the 100 WPM ghost as his average. Cap passages at 25 words. During a
+race, Tab moves focus to Restart and Enter activates it. Add a small note
+beside the race controls.
+
 ## 2026-12-11 featured project scroll performance
 
 Issue #144 retains the desktop reveal order with a 400 ms interval between successive starts.
@@ -190,7 +197,7 @@ Class projects are out of scope. Sebastian’s [Devpost profile](https://devpost
 | Topic | Status | Recommendation/choice needed |
 | --- | --- | --- |
 | Benchmark validation | Proposed next step | Retest Sebastian's 100 WPM benchmark on the new passage-completion format |
-| Test length | Confirmed | Exactly 30 words per passage. |
+| Test length | Confirmed | Up to 25 words per passage. |
 | Test format | Interpreted from length request | Finish the passage and calculate WPM from elapsed time; replaces the fixed 30-second proposal |
 | Text normalization | Confirmed | Lowercase letters and spaces with no punctuation; preserve sentence-derived wording |
 | Start moment | Proposed | Count explicit server-accepted Start; use 3-second countdown, with departure afterward still counted |

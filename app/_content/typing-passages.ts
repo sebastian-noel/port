@@ -1,42 +1,42 @@
 export const typingPassages = {
   "permanence-demo":
-    "permanence showed a rover that could remember where a ball went after it disappeared under a cup and then drive toward that remembered location when asked to find it again",
+    "permanence showed a rover that remembered where a ball went after it disappeared under a cup and drove to that location when asked",
   "permanence-awards":
-    "at knight hacks nine the permanence team took first place overall and won the nvidia and hugging face prizes after showing a rover that could find objects it still remembered",
+    "at knight hacks nine the permanence team took first place overall and won the nvidia and hugging face prizes with a rover that remembered objects",
   "permanence-team":
-    "sebastian noel built permanence with bill quach isabelle mathew and alejandro jaimes the rover used a phone camera and depth measurements to keep track of nearby objects as they moved",
+    "sebastian noel built permanence with bill quach isabelle mathew and alejandro jaimes the rover used a phone camera and depth measurements to track objects",
   "recall-team":
-    "sebastian noel built recall with stevin george nicole bustos and chris ho their glasses captured moments that could later be found by asking a question instead of scrolling through recordings",
+    "sebastian noel built recall with stevin george nicole bustos and chris ho their glasses captured moments users could find later by asking a question",
   "recall-results":
-    "recall placed second overall at hackusf the glasses paired a camera with a microphone so the prototype could save both scenes and speech together as memories that were searchable later",
+    "recall placed second overall at hackusf the glasses paired a camera with a microphone to save sights and sounds together as searchable memories",
   "greghouse-telemetry":
-    "for greghouse sebastian built the cloud pipeline that carried live soil readings from a sensor to the browser so a virtual plant could react to changes in a real pot",
+    "for greghouse sebastian built the cloud pipeline that sent live soil readings from a sensor to the browser so a virtual plant could react",
   "greghouse-award":
-    "greghouse placed third overall at bloomknights where the team showed how a live reading from a real plant could change the mood of its virtual twin inside a shared garden",
+    "greghouse placed third overall at bloomknights where the team showed how readings from a real plant changed the mood of its virtual twin",
   "greghouse-garden":
-    "sebastian added procedural maps and watering reminders to greghouse so people visiting the shared online garden could explore together and remind the owner when the real plant needed more water",
+    "sebastian added procedural maps and watering reminders to greghouse visitors could explore together and send a reminder when the real plant needed water",
   "tks-revenge-combat":
-    "for the roblox game tks revenge sebastian scripted enemy attacks and tuned where the robots appeared he also edited the demo to show both character classes on a single run",
+    "for the roblox game tks revenge sebastian scripted enemy attacks and tuned where robots appeared he edited the demo to show both character classes",
   "dishdash-first-build":
-    "dishdash was the first project sebastian built outside class he learned javascript during the hackathon while his team connected a recipe search to the ingredients that students had at home",
+    "dishdash was the first project sebastian built outside class he learned javascript while his team built a recipe search around available ingredients",
   "bny-infrastructure":
-    "at bny sebastian used terraform to set up azure infrastructure for five financial services and added health checks so traffic could move to a healthy machine if one stopped responding",
+    "at bny sebastian used terraform to set up azure infrastructure for five financial services and added health checks so traffic could move around failures",
   "bny-caching":
-    "sebastian used redis caching at bny to reduce database reads for fund queries by forty percent the cache eased the load on postgres during the process of valuing those funds",
+    "sebastian used redis caching at bny to cut database reads for fund queries by forty percent and ease the load on postgres during valuation",
   "bny-recovery":
-    "during his spring internship at bny sebastian built a pipeline that automatically detected faults and restored financial services in under ninety seconds it used python and docker to handle recovery",
+    "during his spring internship at bny sebastian built a python and docker pipeline that detected faults and restored financial services in under ninety seconds",
   "ucf-video-research":
-    "as an undergraduate researcher at ucf sebastian studied how video models could adapt to new footage without repeating earlier processing work the approach processed just three frames during each update",
+    "as an undergraduate researcher at ucf sebastian studied how video models could adapt to new footage by processing just three frames during each update",
   "graphics-programming-development":
-    "as development lead for graphics programming knights sebastian led ten developers building the student club website he used docker and github actions to cut deployment time by twenty five percent",
+    "sebastian led ten developers building the graphics programming knights website and used docker and github actions to cut deployment time by twenty five percent",
   "graphics-programming-outreach":
-    "sebastian helped start graphics programming knights at ucf and served as its secretary the student group grew to at least two hundred members through campus outreach and events for students",
+    "sebastian helped start graphics programming knights at ucf and served as secretary the group grew to at least two hundred members through campus outreach",
   "knight-hacks-mentorship":
-    "through the knight hacks kickstart program sebastian mentored four students he also helped introduce new students to the club through tabling and presentations as a member of the outreach team",
+    "sebastian mentored four students through knight hacks kickstart and helped introduce students to the club through tabling and presentations as an outreach member",
   "knight-hacks-director":
-    "sebastian started in knight hacks outreach by introducing students to the club through presentations and social media he became outreach director for the software development and hackathon club at ucf",
+    "sebastian started in knight hacks outreach by introducing students to the club through presentations and social media he later became outreach director",
   "ucf-photogrammetry":
-    "during a research internship at ucf sebastian turned photos into textured models for virtual reality he evaluated a photogrammetry workflow and produced at least ten models to demonstrate workflow reproducibility",
+    "during a research internship at ucf sebastian tested a photogrammetry workflow and turned photos into at least ten textured models for virtual reality",
   "fsec-voltage":
-    "at the florida solar energy center sebastian paired solar cell images with electrical measurements to study defects he trained a model that reached seventy seven percent accuracy when predicting voltage",
+    "at the florida solar energy center sebastian studied solar cell defects and trained a model that predicted voltage with seventy seven percent accuracy",
 } as const;

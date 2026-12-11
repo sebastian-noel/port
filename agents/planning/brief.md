@@ -38,10 +38,10 @@ Introduce Sebastian Noel, present his experience and projects with evidence, and
 | G9 | Once supplied, use randomized samples from Sebastian's keyboard recordings for letters, spacebar, enter, and backspace, enabled by default | [Typing game](../features/typing-game.md) |
 | G10 | Make the game comfortable to play on mobile | [Typing game](../features/typing-game.md) |
 | G11 | Reset the leaderboard every calendar month | [Game backend](../engineering/game-backend.md) |
-| G12 | Use exactly 30 words about Sebastian's public projects and experiences. Use lowercase letters and spaces, and spell out short numbers. | [Typing game](../features/typing-game.md) |
+| G12 | Use up to 25 words about Sebastian's public projects and experiences. Use lowercase letters and spaces, and spell out short numbers. | [Typing game](../features/typing-game.md) |
 | G13 | Show a smoothly moving ghost cursor at 100 WPM during the test | [Typing game](../features/typing-game.md) |
 | G14 | Count confirmed fraudulent attempts as losses | [Game backend](../engineering/game-backend.md) |
-| G15 | Space advances through started words, including incomplete ones, and Shift+Enter restarts the test | [Typing game](../features/typing-game.md) |
+| G15 | Space advances through started words, including incomplete ones, and Tab then Enter activates Restart during the test | [Typing game](../features/typing-game.md) |
 | G16 | Use a line-shaped ghost, a compact leaderboard, and a desktop-only visualizer with three key rows and a spacebar. Keep the timer and rule summary out of live play. | [Typing game](../features/typing-game.md) |
 | A1 | Track site/page views and resume, GitHub, and LinkedIn button clicks | [Analytics](../features/analytics-and-admin.md) |
 | A2 | Provide an owner-only analytics page, absent from public navigation and inaccessible to regular users | [Analytics](../features/analytics-and-admin.md) |
@@ -67,6 +67,6 @@ Potential future additions such as a blog, CMS, visitor accounts, contact form, 
 - The ban on arbitrary color shades must coexist with the explicitly requested multitone tile grid. Use a small named palette.
 - The requested smooth corners and the dislike of squircles can coexist as modest conventional radii.
 - A running attempt has no result yet. The proposed counters explicitly track pending attempts rather than showing a premature loss.
-- Each passage has exactly 30 words. Measure elapsed time to completion. Confirm final ranked scoring and the abandonment timeout before accepting public scores.
+- Each passage has up to 25 words. Measure elapsed time to completion. Confirm final ranked scoring and the abandonment timeout before accepting public scores.
 - Only the leaderboard was requested to reset monthly. Keep lifetime attempt/win/loss totals unless Sebastian requests otherwise; a monthly stats filter can coexist with them.
 - The $0 service budget is firm. The previously purchased domain is already established; no domain purchase or renewal action is part of this plan.

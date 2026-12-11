@@ -1,16 +1,16 @@
 # Typing challenge
 
-Confirmed: a no-login game near the bottom of home, 30-word passages with lowercase letters and no punctuation, a smooth 100 WPM ghost cursor, a 101 WPM win threshold, shared live attempts/wins/losses, a monthly top-10 winners-only arcade leaderboard with two-letter initials, abuse prevention, Sebastian's keyboard sounds, and comfortable mobile play. Hosting and services must stay at $0.
+Confirmed: a no-login game near the bottom of home, passages of up to 25 words with lowercase letters and no punctuation, a smooth 100 WPM ghost cursor, a 101 WPM win threshold, shared live attempts/wins/losses, a monthly top-10 winners-only arcade leaderboard with two-letter initials, abuse prevention, Sebastian's keyboard sounds, and comfortable mobile play. Hosting and services must stay at $0.
 
-Everything labeled proposed below needs review before the ranked rules are finalized. The local version begins on the first letter, accepts Space after at least one letter of a word, supports Shift+Enter to restart, and shows local WPM and accuracy.
+Everything labeled proposed below needs review before the ranked rules are finalized. The local version begins on the first letter, accepts Space after at least one letter of a word, uses Tab then Enter to activate Restart, and shows local WPM and accuracy.
 
 ## Experience
 
-Title the challenge “Fast Forward.” Keep the passage large and centered on a solid background. The heading and live play omit the timer, passage length, win threshold, and input hints. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
+Title the challenge “Speed Type Test.” Ask “Can you beat me in a typing speed test?” and identify the 100 WPM ghost as Sebastian’s average typing speed. Keep the passage large and centered on a solid background. The heading and live play omit the timer, passage length, and win threshold. Show a small Tab then Enter restart hint. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
 
 Place the challenge directly below Featured Experiences, above the footer. Use a centered passage with a compact leaderboard on the right when there is enough room and below on narrower screens. Show an honest coming-soon state until ranked data exists. Put three lowercase key rows and a spacebar below the desktop passage. Use flat keycaps that light up as they are pressed. Phones use the native keyboard.
 
-Center the WPM and accuracy together under the test, with one “Try again” button. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses exactly thirty lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
+Center the WPM and accuracy together under the test, with one “Try again” button. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses up to 25 lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
 
 After a test, show WPM, accuracy, win/loss, and Retry. Server verification may briefly show “Checking result.” Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
 
@@ -18,19 +18,19 @@ After a test, show WPM, accuracy, win/loss, and Retry. Server verification may b
 
 | Setting | Current rule or proposal | Reason |
 | --- | --- | --- |
-| Length, confirmed | Exactly 30 words from one or more sentences | Keep the passage-completion format and the 100 WPM pacer |
+| Length, confirmed | Up to 25 words from one or more sentences | Keep the passage-completion format and the 100 WPM pacer |
 | Format, interpreted | Finish the assigned passage; measure elapsed time | Replaces the earlier fixed 30-second proposal |
 | Text, confirmed | Lowercase letters and spaces; no punctuation or numeric digits | Normalize passages before display; case and punctuation are not challenges |
 | Start | Explicit Start action, server acceptance, then a short 3-second countdown | Clear counted attempt and fixed timing |
 | Threshold | Unrounded verified WPM greater than or equal to 101 | Require visitors to beat the 100 WPM pace |
-| Completion | Advance on Space after at least one letter, including an incorrect or incomplete word. Ignore Space on an empty word. End after the last word is correct or submitted with Space. | All 30 word positions are traversed. Correct words earn speed credit. |
+| Completion | Advance on Space after at least one letter, including an incorrect or incomplete word. Ignore Space on an empty word. End after the last word is correct or submitted with Space. | All assigned word positions are traversed. Correct words earn speed credit. |
 | Accuracy | Show it; no additional win threshold initially | Sebastian requested a WPM condition, not an extra accuracy rule |
 | Errors | Backspace/correction supported. Incorrect and incomplete words earn zero WPM credit. | Previous errors still affect accuracy and corrections cost time. |
 | Pause | No pause in ranked mode | Elapsed time includes hesitation and correction |
 | Abandonment limit, proposed | 120 seconds from the scheduled start, plus bounded submission grace | A timeout for cleanup, not a target test duration |
 | Leaderboard, confirmed | Best 10 verified submitted wins in the calendar month | Scores below 101 never qualify, even when fewer than ten entries exist |
 
-Once public scores exist, changing passage rules, normalization, or scoring creates a new rule version. Each month's board is also separated by rule version; plan rule changes at a month boundary where possible. The same rules apply on desktop and mobile. Curate original or licensed passages of comparable vocabulary/difficulty and record passage ID, word count, and character count. Check normalized word count after preparing each passage. Character counts can still differ across 30-word passages, so use the same character-based WPM formula for every result.
+Once public scores exist, changing passage rules, normalization, or scoring creates a new rule version. Each month's board is also separated by rule version; plan rule changes at a month boundary where possible. The same rules apply on desktop and mobile. Curate original or licensed passages of comparable vocabulary/difficulty and record passage ID, word count, and character count. Check normalized word count after preparing each passage. Character counts can still differ across passages of up to 25 words, so use the same character-based WPM formula for every result.
 
 ## Scoring proposal
 

@@ -33,7 +33,7 @@ Exit: no mandatory animation wait, no layout shifts from imagery/intro, no hover
 ## Phase 5: local typing experience
 
 - Implement the chosen fixed rules and shared scoring specification with representative fixtures.
-- Build native mobile input, a centered passage, a smooth 100 WPM ghost line, and results for 30-word passages. Space advances only after a word starts, and Shift+Enter restarts. Add a compact desktop-only keyboard visualizer and a compact honest leaderboard placeholder.
+- Build native mobile input, a centered passage, a smooth 100 WPM ghost line, and results for passages up to 25 words. Space advances only after a word starts, and Tab then Enter activates Restart. Add a compact desktop-only keyboard visualizer and a compact honest leaderboard placeholder.
 - Add sound settings and sample playback once Sebastian provides the recordings. Default keyboard sounds on.
 - Build the local visual leaderboard/stats states using explicitly labeled development fixtures, never fake public records.
 - Exercise input fallbacks and viewport changes before backend integration. Exercise audio fallbacks when adding audio.
@@ -82,7 +82,7 @@ Exit: all requested features are present and validated, or any explicit user-app
 | Responsive design | Small phones through desktop, large text/zoom, safe areas, landscape, no horizontal page overflow, stable image geometry |
 | Motion | Interrupt intro/menu/page transition, rapid hover reversal, hidden-tab/offscreen pause, reduced-motion mode, no trapped interaction |
 | Photo reveals | Mouse, keyboard focus, touch toggle, missing winning photo, meaningful alt text/caption, no first-tap navigation trap |
-| Scoring | Exactly 30 normalized words; lowercase/punctuation normalization; exactly 101, just below, and above; unfinished run versus unfinished word; correction/backspace; no double credit; variable elapsed time; timeout; rule-version isolation |
+| Scoring | At most 25 normalized words; lowercase/punctuation normalization; exactly 101, just below, and above; unfinished run versus unfinished word; correction/backspace; no double credit; variable elapsed time; timeout; rule-version isolation |
 | Ghost cursor | Countdown alignment, shared scoring units, ahead/on/behind pace, wrapping, reduced motion, and visible player input |
 | Fraud correction | Win becomes loss exactly once, total starts stay fixed, claims are invalidated, and current or archived board is recalculated |
 | Demo media | Thumbnail, description, and direct link remain usable when the YouTube embed fails or is blocked |

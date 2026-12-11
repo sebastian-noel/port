@@ -44,9 +44,9 @@ Hacks panel shows Outreach Director and links to all three Knight Hacks roles.
 The panels use solid blue, violet, and burgundy fills in `showcase.module.css`.
 Reduced motion switches panels instantly.
 
-Fast Forward sits below Featured Experiences. Edit
+Speed Type Test sits below Featured Experiences. Edit
 `app/_content/typing-passages.ts` to add a typing passage. Use a stable key and
-exactly thirty lowercase words separated by single spaces. Base each passage on
+up to 25 lowercase words separated by single spaces. Base each passage on
 public portfolio facts, spell out short numbers, and distinguish individual
 contributions from team results. The typing tests check the passage format.
 

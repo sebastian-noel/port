@@ -11,8 +11,18 @@
   margin-inline: auto;
 }
 
+.intro {
+  margin-block-end: clamp(32px, 4.3vw, 64px);
+  text-align: center;
+}
+
+.intro p {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+}
+
 .title {
-  margin-block: 0 clamp(32px, 4.3vw, 64px);
+  margin: 0;
   color: var(--on-canvas);
   font-size: clamp(2rem, 1.35rem + 3.4vw, 4.75rem);
   font-weight: 400;
@@ -201,6 +211,18 @@
   height: 0.9em;
   border-radius: 1px;
   background: var(--ghost);
+}
+
+.restartHint {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.restartHint kbd {
+  color: var(--on-canvas);
+  font: inherit;
 }
 
 .controls button {

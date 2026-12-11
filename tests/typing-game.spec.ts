@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import { typingPassages } from "../app/_content/typing-passages";
 import { scoreWpm, winWpm } from "../app/_lib/typing-race";
 
-test("every portfolio passage has thirty lowercase words and no digits or punctuation", () => {
+test("every portfolio passage has at most twenty five lowercase words and no digits or punctuation", () => {
   for (const [id, passage] of Object.entries(typingPassages)) {
-    expect(passage, id).toMatch(/^[a-z]+(?: [a-z]+){29}$/);
+    expect(passage, id).toMatch(/^[a-z]+(?: [a-z]+){0,24}$/);
   }
   expect(new Set(Object.values(typingPassages)).size).toBe(
     Object.keys(typingPassages).length,
@@ -21,17 +21,26 @@ test("only correctly completed words earn WPM and 101 is the win boundary", () =
   expect(scoreWpm(words, words, elapsedAt(winWpm))).toBe(winWpm);
 });
 
-test("space advances an unfinished word, the ghost interpolates, and Shift+Enter restarts", async ({
+test("space advances an unfinished word, the ghost interpolates, and Tab then Enter restarts", async ({
   page,
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
-  const game = page.getByRole("region", { name: "Fast Forward" });
+  const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   await expect(leaderboard).toContainText("Ranked races coming soon.");
   const keyboard = game.locator("[data-race-keyboard]");
   await expect(keyboard).toBeVisible();
+  await expect(
+    game.getByText("Can you beat me in a typing speed test?"),
+  ).toBeVisible();
+  await expect(
+    game.getByText("100 WPM ghost · My average typing speed"),
+  ).toBeVisible();
+  await expect(
+    game.getByText(/press tab then enter to restart/i),
+  ).toBeVisible();
   await expect(keyboard.locator("[data-code]")).toHaveCount(34);
   // Read all positions in one frame while the browser settles the anchor scroll.
   const { fieldBox, sidebarBox, keyboardBox, gameBox } = await game.evaluate(
@@ -56,7 +65,7 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
   const prompt = game.locator("#game-passage");
   const firstWord = (await words.first().textContent())!;
   const opening = (await prompt.textContent())!;
-  await expect(words).toHaveCount(30);
+  await expect(words).toHaveCount(opening.split(" ").length);
   await game.getByRole("button", { name: "Start race" }).click();
   await expect(input).toBeFocused();
   await input.press("Space");
@@ -96,7 +105,9 @@ test("space advances an unfinished word, the ghost interpolates, and Shift+Enter
 
   await input.press("Backspace");
   await expect(words.first()).toHaveAttribute("data-active", "true");
-  await input.press("Shift+Enter");
+  await page.keyboard.press("Tab");
+  await expect(game.getByRole("button", { name: "Restart" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
   await expect(prompt).not.toHaveText(opening);
@@ -109,7 +120,7 @@ test("desktop results and the only retry button are centered under the passage",
   await page.goto("/#typing-game");
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
-  const game = page.getByRole("region", { name: "Fast Forward" });
+  const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   const passage = (await game.locator("#game-passage").textContent())!;
   await input.fill(passage[0]);
@@ -144,7 +155,7 @@ test("a phone viewport can finish and retry a race with the native input", async
   await page.goto("/#typing-game");
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
 
-  const game = page.getByRole("region", { name: "Fast Forward" });
+  const game = page.getByRole("region", { name: "Speed Type Test" });
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
