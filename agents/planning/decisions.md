@@ -416,3 +416,14 @@ experience cards for Outreach Director, Mentor, and Outreach Member. The Mentor
 and Outreach Member roles both ended in December 2026. Graphics Programming
 Knights has separate cards for Dev Lead and Co-founder & Secretary.
 See the [content guide](../../docs/content.md) and [issue #132](https://github.com/sebastian-noel/port/issues/132).
+
+## 2026-12-09 homepage experience accordion
+
+Issue #131 replaces the homepage experience cards with an image accordion. Keep
+the current organizations and anchor links. Start with BNY open and switch panels
+on desktop hover or with the native disclosure controls. Use a stacked layout for
+narrow screens and blank photo treatments until approved photography is available.
+Align the experience accordion with the project grid on desktop. Put matching
+text links with right arrows in both section headers. Review on an experiment
+branch before promotion. Show Outreach Director as the Knight Hacks role,
+and keep links to the Mentor and Outreach Member entries.

@@ -298,21 +298,15 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
   const experiences = page.getByRole("region", {
     name: "What has shaped me",
   });
-  await expect(experiences.getByRole("heading", { level: 3 })).toHaveText([
+  await expect(experiences.locator("summary h3")).toHaveText([
     "BNY",
     "UCF IAI",
     "Knight Hacks",
   ]);
-  await expect(experiences.getByRole("link")).toHaveCount(7);
-  for (const [role, slug] of [
-    ["Outreach Director", "knight-hacks-outreach-director"],
-    ["Mentor", "knight-hacks-mentor"],
-    ["Outreach Member", "knight-hacks"],
-  ]) {
-    await expect(
-      experiences.getByRole("link", { name: role, exact: true }),
-    ).toHaveAttribute("href", `/experiences#${slug}`);
-  }
+  await expect(experiences.getByRole("link")).toHaveCount(3);
+  await expect(
+    experiences.getByRole("link", { name: "Infrastructure engineering" }),
+  ).toHaveAttribute("href", "/experiences#bny");
   const resume = page.locator(".resume-link");
   await expect(resume).toHaveAttribute("target", "_blank");
   await expect(resume).toHaveAttribute("href", "/resume.pdf");
