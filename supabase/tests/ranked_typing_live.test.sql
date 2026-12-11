@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(34);
+select plan(39);
 select ok(not has_function_privilege('anon','public.typing_live_state()','EXECUTE'),'raw RPC access is denied to anonymous roles');
 select ok(not has_function_privilege('authenticated','public.typing_claim(text,uuid,text)','EXECUTE'),'browser cannot write leaderboard');
 select ok(has_function_privilege('service_role','public.typing_ranked_start(text,uuid,text)','EXECUTE'),'trusted server may start');
@@ -50,5 +50,20 @@ select is((select attempt_id from public.typing_ranked_start(repeat('d',64),'000
 select is(public.typing_live_state()->>'attempts','9','limited and duplicate requests do not inflate starts');
 select is((select count(*) from typing_private.moderation),1::bigint,'fraud audit immutable on retry');
 select ok(not has_function_privilege('anon','public.typing_confirm_fraud(uuid,text,text)','EXECUTE'),'public cannot moderate');
+-- Synthetic verified winners populate a ten-entry board. All fixtures roll back.
+insert into typing_private.attempts(id,session_digest,request_id,rule_version,passage_id,passage,created_at,starts_at,deadline_at,expires_at,status,settled_at,reason,elapsed_ms,credited_characters,correct_keys,total_keys)
+select gen_random_uuid(),repeat('e',64),gen_random_uuid(),1,'a','the quick brown fox',clock_timestamp()-interval '4 seconds',clock_timestamp()-interval '3 seconds',clock_timestamp()+interval '117 seconds',clock_timestamp()+interval '132 seconds','won',clock_timestamp(),'completed',2000,19,19,19 from generate_series(1,10);
+insert into typing_private.leaderboard_entries
+select a.id,typing_private.month_of(statement_timestamp()),1,'AA',114,100,a.starts_at+interval '2 seconds'
+from typing_private.attempts a where a.session_digest=repeat('e',64);
+select is(jsonb_array_length(public.typing_live_state()->'entries'),10,'board has ten entries');
+create temp table candidate as select * from public.typing_ranked_start(repeat('f',64),'00000000-0000-0000-0000-000000000001',repeat('c',64));
+update typing_private.attempts set created_at=created_at-interval '4 seconds',starts_at=starts_at-interval '4 seconds',deadline_at=deadline_at-interval '4 seconds',expires_at=expires_at-interval '4 seconds' where id=(select attempt_id from candidate);
+create temp table candidate_score as select * from public.typing_settle_verified(repeat('f',64),(select attempt_id from candidate),1900,17,17,17);
+select is((select status from candidate_score),'won','a winning score may still be below the board');
+select is(public.typing_claim(repeat('f',64),(select attempt_id from candidate),'BB'),'not_qualified','a full board rejects slower qualifying wins');
+update typing_private.attempts set elapsed_ms=900 where id=(select attempt_id from candidate);
+select is(public.typing_claim(repeat('f',64),(select attempt_id from candidate),'BB'),'claimed','a faster win displaces a displayed entry');
+select is(public.typing_live_state()->'entries'->0->>'initials','BB','board sorts verified score descending');
 select * from finish();
 rollback;

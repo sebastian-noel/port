@@ -64,7 +64,17 @@ export function networkDigest(request: NextRequest) {
 
 export function checkOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (!origin || origin !== request.nextUrl.origin)
+  // Next can internally normalize the URL to localhost; the proxy preserves the requested host.
+  const host = request.headers.get("host");
+  const proto =
+    request.headers.get("x-forwarded-proto") ??
+    request.nextUrl.protocol.replace(":", "");
+  if (
+    !origin ||
+    !host ||
+    !["http", "https"].includes(proto) ||
+    origin !== proto + "://" + host
+  )
     throw new RankedError("origin_rejected", 403);
 }
 

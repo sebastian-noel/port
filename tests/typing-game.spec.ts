@@ -448,6 +448,7 @@ test("every accepted start is globally counted and verified wins can claim the b
   const stats = game.getByLabel("Global typing statistics");
   await expect(game.getByRole("button", { name: "Start race" })).toBeEnabled();
   await expect(stats).toContainText("0Attempts");
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
   await startRanked(game, input);
   await expect(stats).toContainText("1Attempts");
   await input.pressSequentially("x");
@@ -455,7 +456,6 @@ test("every accepted start is globally counted and verified wins can claim the b
   await expect(input).toBeEnabled();
   await expect(stats).toContainText("2Attempts");
   const passage = (await game.locator("#game-passage").textContent())!;
-  await page.clock.pauseAt(new Date("2026-12-10T12:00:01Z"));
   await page.clock.fastForward(passage.length * 100);
   await replaceTyped(input, passage);
   await expect(game.getByText("You won")).toBeVisible();
