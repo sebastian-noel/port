@@ -21,22 +21,16 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
     const videos = [...element.querySelectorAll<HTMLVideoElement>("video")];
     const visibleVideos = new Set<HTMLVideoElement>();
     const revealTargets = [
-      ...element.querySelectorAll<HTMLElement>(
-        "[data-project], [data-experience]",
-      ),
+      ...element.querySelectorAll<HTMLElement>("[data-project]"),
     ];
 
-    // Only enhance content below the viewport; restored positions stay readable.
-    if (!reduced.matches) {
-      revealTargets.forEach((target) => {
-        if (
-          !target.dataset.revealed &&
-          target.getBoundingClientRect().top >= innerHeight
-        ) {
-          target.dataset.pending = "true";
-        }
-      });
-    }
+    const pending = revealTargets.filter(
+      (target) =>
+        !reduced.matches && target.getBoundingClientRect().top >= innerHeight,
+    );
+    pending.forEach((target) => {
+      target.dataset.pending = "true";
+    });
 
     function syncMotion() {
       if (!element) return;
@@ -72,81 +66,66 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       }
     }
 
-    function reveal(target: HTMLElement, delay = 0, duration?: number) {
-      if (target.dataset.revealed) return;
-      target.dataset.revealed = "true";
-      const content =
-        target.querySelector<HTMLElement>("[data-project-reveal]") ?? target;
-      if (
-        reduced.matches ||
-        !target.dataset.pending ||
-        target.getBoundingClientRect().top < 80
-      ) {
-        delete target.dataset.pending;
-        return;
-      }
-      const project = content.closest("#workspace");
-      const distance = project
-        ? project.getBoundingClientRect().bottom -
-          target.getBoundingClientRect().top
-        : 56;
+    function reveal(
+      target: HTMLElement,
+      delay: number,
+      desktop: boolean,
+      animate: boolean,
+    ) {
+      reveals.unobserve(target);
+      const content = target.querySelector<HTMLElement>(
+        "[data-project-reveal]",
+      );
+      if (!target.dataset.pending || !content) return;
+      delete target.dataset.pending;
+      if (reduced.matches || !animate) return;
+
+      // On desktop the shared grid row ends exactly one section gutter above the clip edge.
+      const distance = desktop ? "calc(100% + var(--work-bottom))" : "32px";
       const animation = content.animate(
         [
-          { opacity: project ? 1 : 0, transform: `translateY(${distance}px)` },
-          { opacity: 1, transform: "translateY(0)" },
+          { transform: `translateY(${distance})` },
+          { transform: "translateY(0)" },
         ],
         {
-          duration:
-            duration ?? (target.hasAttribute("data-project") ? 450 : 850),
+          duration: desktop ? 500 : 450,
           delay,
           easing: "cubic-bezier(.16,1,.3,1)",
-          fill: "both",
+          fill: "backwards",
         },
       );
       animations.add(animation);
-      void animation.finished.then(
-        () => {
-          delete target.dataset.pending;
-          animations.delete(animation);
-          animation.cancel();
-        },
-        () => {},
-      );
+      const forget = () => animations.delete(animation);
+      void animation.finished.then(forget, forget);
     }
 
-    const reveals = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const target = entry.target as HTMLElement;
-          if (!entry.isIntersecting) continue;
-          if (wide.matches && target.hasAttribute("data-project")) continue;
-          reveal(target);
-          reveals.unobserve(target);
-        }
-      },
-      { threshold: 0.12 },
-    );
-    element
-      .querySelectorAll<HTMLElement>("[data-project], [data-experience]")
-      .forEach((target) => reveals.observe(target));
-
-    const desktopReveal = new IntersectionObserver(
-      (entries) => {
-        if (!wide.matches || !entries.some((entry) => entry.isIntersecting))
-          return;
-        // Desktop pacing is independent of the mobile-first source order.
+    const reveals = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting);
+      if (!visible.length) return;
+      if (wide.matches) {
+        // Fast scrolling or a restored position should show cards already near the top immediately.
+        const animate = visible.every(
+          (entry) => entry.boundingClientRect.top >= 80,
+        );
         ["recall", "greghouse", "permanence"].forEach((slug, index) => {
-          const project = element.querySelector<HTMLElement>(
-            `[data-project="${slug}"]`,
+          const target = revealTargets.find(
+            (card) => card.dataset.project === slug,
           );
-          if (project) reveal(project, index * 550, 500);
+          if (target) reveal(target, index * 400, true, animate);
         });
-        desktopReveal.disconnect();
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -18% 0px" },
-    );
-    const stage = element.querySelector("[data-project-stage]");
-    if (stage) desktopReveal.observe(stage);
+        reveals.disconnect();
+      } else {
+        for (const entry of visible) {
+          reveal(
+            entry.target as HTMLElement,
+            0,
+            false,
+            entry.boundingClientRect.top >= 80,
+          );
+        }
+      }
+    });
+    pending.forEach((target) => reveals.observe(target));
 
     const playback = new IntersectionObserver(
       (entries) => {
@@ -161,16 +140,17 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
       },
       { threshold: 0.15 },
     );
-    element
-      .querySelectorAll("[data-showcase-media]")
-      .forEach((media) => playback.observe(media));
+    for (const video of videos) {
+      const media = video.closest("[data-showcase-media]");
+      if (media) playback.observe(media);
+    }
 
     function revealFocus(event: FocusEvent) {
       const target = (event.target as HTMLElement).closest<HTMLElement>(
-        "[data-project], [data-experience]",
+        "[data-project]",
       );
       if (!target) return;
-      target.dataset.revealed = "true";
+      reveals.unobserve(target);
       delete target.dataset.pending;
       for (const animation of animations) {
         const effect = animation.effect;
@@ -190,7 +170,6 @@ export function ShowcaseMotion({ children }: { children: ReactNode }) {
     element.addEventListener("focusin", revealFocus);
     return () => {
       reveals.disconnect();
-      desktopReveal.disconnect();
       playback.disconnect();
       reduced.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncMotion);
