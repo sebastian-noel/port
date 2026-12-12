@@ -1,6 +1,7 @@
 import { HomeShowcase } from "./_components/home-showcase";
 import { NameIntro } from "./_components/name-intro";
 import { TypingGame } from "./_components/typing-game";
+import { validateEntryMedia } from "./_content/entries";
 import { pageMetadata } from "./_lib/site";
 
 export const metadata = pageMetadata(
@@ -10,6 +11,7 @@ export const metadata = pageMetadata(
 );
 
 export default function Home() {
+  validateEntryMedia();
   return (
     <>
       <div className="wrap home">

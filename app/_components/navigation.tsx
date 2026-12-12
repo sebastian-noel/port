@@ -61,6 +61,8 @@ export function Navigation() {
         </nav>
         <div className="nav-actions">
           <a
+            data-analytics="header"
+            data-analytics-target="pdf"
             className="resume-link"
             href="/resume.pdf"
             target="_blank"
@@ -71,6 +73,7 @@ export function Navigation() {
           </a>
           {site.profiles.slice(0, 2).map((profile) => (
             <a
+              data-analytics="header"
               className="social-link icon-button"
               key={profile.label}
               href={profile.href}
@@ -131,6 +134,8 @@ export function Navigation() {
         <nav aria-label="Mobile">
           {pageLinks()}
           <a
+            data-analytics="mobile-menu"
+            data-analytics-target="pdf"
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
@@ -142,7 +147,12 @@ export function Navigation() {
         </nav>
         <div className="menu-socials">
           {site.profiles.map((profile) => (
-            <a key={profile.label} href={profile.href} onClick={closeMenu}>
+            <a
+              data-analytics="mobile-menu"
+              key={profile.label}
+              href={profile.href}
+              onClick={closeMenu}
+            >
               {profile.label} <Icon name="external" />
             </a>
           ))}

@@ -55,7 +55,12 @@ export default function About() {
           </Link>
           <nav className="profile-links" aria-label="Public profiles">
             {site.profiles.map((profile) => (
-              <a className="text-link" href={profile.href} key={profile.label}>
+              <a
+                data-analytics="about"
+                className="text-link"
+                href={profile.href}
+                key={profile.label}
+              >
                 {profile.label} <Icon name="external" />
               </a>
             ))}

@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Varela_Round } from "next/font/google";
+import { Analytics } from "./_components/analytics";
 import { TileField } from "./_components/tile-field";
 import { Icon } from "./_components/icons";
 import { Navigation } from "./_components/navigation";
@@ -26,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#content">
           Skip to content
         </a>
+        <Analytics />
         <TileField />
         <Navigation />
         <main id="content" tabIndex={-1}>
@@ -58,6 +61,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </span>
             <nav aria-label="Footer">
               <a
+                data-analytics="footer"
+                data-analytics-target="pdf"
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -67,6 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </a>
               {site.profiles.map((profile) => (
                 <a
+                  data-analytics="footer"
                   href={profile.href}
                   key={profile.label}
                   target="_blank"
@@ -76,6 +82,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <Icon name="external" />
                 </a>
               ))}
+              <Link href="/privacy">Privacy</Link>
             </nav>
           </div>
         </footer>
