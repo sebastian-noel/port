@@ -1,5 +1,12 @@
 # Decisions and open questions
 
+## 2026-12-11 ranked attempt and win rate
+
+Each new ranked race, including Restart and Try again, adds one global start.
+Restarting an unfinished race closes it as a loss. A retried network request
+returns the attempt already created for that request. The public win rate
+divides global wins by all global attempts across players and sessions.
+
 ## 2026-12-11 Speed Type Test
 
 Use “Speed Type Test” and invite visitors to beat Sebastian’s typing speed.
@@ -168,7 +175,7 @@ Class projects are out of scope. Sebastian’s [Devpost profile](https://devpost
 | Many small interactions with mobile considered throughout | Planning request |
 | Persistent resume/GitHub/LinkedIn access and mobile hamburger | Planning request |
 | Next.js, Vercel, Cloudflare-owned `snoel.dev` | Planning request |
-| No-login home typing challenge; at least 101 WPM wins | December 10 update |
+| No-login home typing challenge; at least 100 WPM and 85% accuracy wins | December 12 update |
 | Each accepted start counts; unfinished/below-threshold attempts lose | Planning request |
 | Realtime shared counts/percentages and a monthly top-10 initials leaderboard accepting only wins, including when empty | Planning request and follow-up |
 | Passages use lowercase letters and spaces without punctuation | Follow-up |
@@ -202,10 +209,10 @@ Class projects are out of scope. Sebastian’s [Devpost profile](https://devpost
 | Text normalization | Confirmed | Lowercase letters and spaces with no punctuation; preserve sentence-derived wording |
 | Start moment | Proposed | Count explicit server-accepted Start; use 3-second countdown, with departure afterward still counted |
 | Completion/scoring | Local implementation | Advance on Space, credit only matching words and their eligible separators, and calculate five-character WPM from elapsed time. |
-| Minimum accuracy | Proposed | Display accuracy but do not add an extra win condition beyond valid completion and at least 101 WPM |
-| Percent denominator | Proposed | Wins/losses among settled attempts; show pending separately. Alternative: all-start percentages including pending |
+| Minimum accuracy | Confirmed December 12 | At least 85% before display rounding, alongside at least 100 WPM |
+| Win rate | Confirmed | Divide verified wins by all global starts, including pending and abandoned races |
 | Initials format | Proposed | Exactly two A–Z letters, uppercase after normalization |
-| Leaderboard eligibility | Confirmed | Only verified wins at least 101 WPM can qualify, even on an empty board |
+| Leaderboard eligibility | Confirmed | Only verified wins at least 100 WPM and 85% accuracy can qualify, even on an empty board |
 | Reset cadence | Confirmed | New leaderboard every calendar month |
 | Reset timezone | Proposed | Midnight on the first in America/New_York; exact timezone remains open |
 | Month assignment | Proposed | Validated completion instant determines the month; late initials remain bound to that month |
@@ -461,3 +468,11 @@ Align the experience accordion with the project grid on desktop. Put matching
 text links with right arrows in both section headers. Review on an experiment
 branch before promotion. Show Outreach Director as the Knight Hacks role,
 and keep links to the Mentor and Outreach Member entries.
+
+## 2026-12-12 ranked typing refinements
+
+Sebastian confirmed version two: at least 100 WPM and 85% accuracy before display rounding; calculate local completion estimates immediately, reconcile with verified server results, and enable Try again only after verification. Label counters as global, make the ghost visible at the first character, show a 3-2-1 countdown and place results and retry above the passage with a separated leaderboard. Lifetime totals remain; the monthly board uses the active rule version. [Issue #158](https://github.com/sebastian-noel/port/issues/158).
+
+### First-key ranked timing and layout
+
+Sebastian requested immediate first-letter timing and pace, focus-only outline, and clear 100 WPM / 85% win conditions. Incorrect submitted words advance the pace caret by lost credit. Global stats sit to the left and leaderboard to the right on desktop, stacked on smaller screens. Rule version three eliminates the countdown without changing scoring; lifetime counts are preserved.

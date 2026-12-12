@@ -1,8 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { typingPassages } from "../app/_content/typing-passages";
-import { scoreWpm, winWpm } from "../app/_lib/typing-race";
+import { mockRankedTyping } from "./ranked-typing-fixture";
+import {
+  scoreWpm,
+  winWpm,
+  meetsTypingWin,
+  lostWordCredit,
+} from "../app/_lib/typing-race";
 
 test.beforeEach(async ({ page }) => {
+  await mockRankedTyping(page);
   // A fixed random input gives stable fixtures; the reload test varies it.
   await page.addInitScript(() => {
     const selection = Number(
@@ -11,6 +18,22 @@ test.beforeEach(async ({ page }) => {
     Math.random = () => selection;
   });
 });
+
+async function startRanked(input: Locator) {
+  await expect(input).toBeEditable();
+  await input.click();
+}
+
+async function replaceTyped(input: Locator, text: string) {
+  const previous = await input.inputValue();
+  let prefix = 0;
+  while (prefix < previous.length && previous[prefix] === text[prefix])
+    prefix++;
+  if (prefix < previous.length) await input.fill(previous.slice(0, prefix));
+  for (let end = prefix; end < text.length; end += 4) {
+    await input.fill(text.slice(0, end + 4));
+  }
+}
 
 test("every portfolio passage has at most twenty five lowercase words and no digits or punctuation", () => {
   for (const [id, passage] of Object.entries(typingPassages)) {
@@ -21,13 +44,21 @@ test("every portfolio passage has at most twenty five lowercase words and no dig
   );
 });
 
-test("only correctly completed words earn WPM and 101 is the win boundary", () => {
+test("only correctly completed words earn WPM and 100 WPM and 85 percent accuracy are the win boundaries", () => {
   const words = ["some", "mornings"];
   expect(scoreWpm(words, ["some", "mornin"], 1000)).toBe(60);
   expect(scoreWpm(words, ["somex", "mornings"], 1000)).toBe(96);
+  expect(lostWordCredit(words, ["somex"])).toBe(0);
+  expect(lostWordCredit(words, ["somex", ""])).toBe(5);
+  expect(lostWordCredit(words, ["some", ""])).toBe(0);
+  expect(lostWordCredit(words, ["some", "morning"], true)).toBe(8);
+  expect(lostWordCredit(words, ["somex", "mornings"], true)).toBe(13 - 8);
   const elapsedAt = (wpm: number) => (13 * 12_000) / wpm;
-  expect(scoreWpm(words, words, elapsedAt(100))).toBeLessThan(winWpm);
-  expect(scoreWpm(words, words, elapsedAt(100.99))).toBeLessThan(winWpm);
+  expect(scoreWpm(words, words, elapsedAt(99.99))).toBeLessThan(winWpm);
+  expect(meetsTypingWin(100, 12000, 85, 100)).toBe(true);
+  expect(meetsTypingWin(100, 12001, 85, 100)).toBe(false);
+  expect(meetsTypingWin(100, 12000, 849, 1000)).toBe(false);
+  expect(meetsTypingWin(100, 10000, 84, 100)).toBe(false);
   expect(scoreWpm(words, words, elapsedAt(winWpm))).toBe(winWpm);
 });
 
@@ -38,26 +69,24 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
-  await expect(leaderboard).toContainText("Ranked races coming soon.");
+  await expect(leaderboard).toContainText("No verified wins yet.");
   const keyboard = game.locator("[data-race-keyboard]");
   await expect(keyboard).toBeVisible();
   await expect(
     game.getByText("Can you beat me in a typing speed test?"),
   ).toBeVisible();
-  await expect(
-    game.getByText("100 WPM ghost · My average typing speed"),
-  ).toBeVisible();
-  await expect(
-    game.getByText(/press tab then enter to restart/i),
-  ).toBeVisible();
+  await expect(game.getByText("100 WPM pace caret")).toBeVisible();
+  await expect(game.getByText(/tab \+ enter to restart/i)).toBeVisible();
   await expect(keyboard.locator("[data-code]")).toHaveCount(34);
   // Read all positions in one frame while the browser settles the anchor scroll.
   const { fieldBox, sidebarBox, keyboardBox, gameBox } = await game.evaluate(
     (section) => ({
       fieldBox: section.querySelector("input")!.getBoundingClientRect(),
-      sidebarBox: section.querySelector("aside")!.getBoundingClientRect(),
+      sidebarBox: section
+        .querySelector("aside[aria-labelledby=game-leaderboard]")!
+        .getBoundingClientRect(),
       keyboardBox: section
         .querySelector("[data-race-keyboard]")!
         .getBoundingClientRect(),
@@ -77,15 +106,30 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   const firstWord = (await words.first().textContent())!;
   const opening = (await prompt.textContent())!;
   await expect(words).toHaveCount(opening.split(" ").length);
-  const start = game.getByRole("button", { name: "Start race" });
+  const start = game.getByText("Start typing", { exact: true });
   expect((await start.boundingBox())!.y).toBeLessThan(
     (await input.boundingBox())!.y,
   );
   const field = input.locator("..");
-  await expect(field).toHaveCSS("outline-style", "solid");
-  await start.click();
+  await expect(field).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+  await input.click();
+  await expect(input).toBeEditable();
   await expect(input).toBeFocused();
   await expect(field).toHaveCSS("outline-style", "solid");
+  const ghost = game.locator("[data-race-ghost]");
+  await expect(ghost).toBeHidden();
+  await input.pressSequentially(firstWord[0]);
+  await expect(ghost).toBeVisible();
+  const initialGhost = await ghost.evaluate(
+    (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+  );
+  await page.clock.runFor(32);
+  expect(
+    await ghost.evaluate(
+      (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+    ),
+  ).toBeGreaterThan(initialGhost);
+  await input.press("Backspace");
   await input.press("Space");
   await expect(input).toHaveValue("");
   await page.keyboard.down(firstWord[0]);
@@ -96,13 +140,19 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   await page.keyboard.up(firstWord[0]);
   await expect(firstKey).not.toHaveAttribute("data-pressed", "");
   await input.pressSequentially(`${firstWord[1]}  `);
+  const jumped = await ghost.evaluate(
+    (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+  );
+  const firstWordWidth = await words
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().width);
+  expect(jumped).toBeGreaterThanOrEqual(firstWordWidth);
   await expect(input).toHaveValue(`${firstWord.slice(0, 2)} `);
   await expect(words.nth(1)).toHaveAttribute("data-active", "true");
   await expect(words.first().locator('[data-state="missed"]')).toHaveCount(
     firstWord.length - 2,
   );
 
-  const ghost = game.locator("[data-race-ghost]");
   await expect(ghost).toHaveCSS("width", "2px");
   expect((await ghost.boundingBox())!.height).toBeGreaterThan(12);
   await page.clock.runFor(32);
@@ -119,19 +169,37 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
     .first()
     .evaluate((element) => element.getBoundingClientRect().width);
   expect(second - first).toBeGreaterThan(0);
-  expect(second).toBeLessThan(letterWidth);
+  expect(second - first).toBeLessThan(letterWidth);
 
   await input.press("Backspace");
   await expect(words.first()).toHaveAttribute("data-active", "true");
   await page.keyboard.press("Tab");
   await expect(game.getByRole("button", { name: "Restart" })).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(input).toBeEditable();
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
   await expect(prompt).not.toHaveText(opening);
+  // Restart assigns a different passage and remounts its track. The ghost must
+  // advance without a typo or any input to trigger a second layout effect.
+  await expect(ghost).toBeHidden();
+  await input.pressSequentially("x");
+  await expect(ghost).toBeVisible();
+  const restartGhost = await ghost.evaluate(
+    (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+  );
+  await page.clock.runFor(64);
+  expect(
+    await ghost.evaluate(
+      (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+    ),
+  ).toBeGreaterThan(restartGhost);
+  await expect(game.getByLabel("Global typing statistics")).toContainText(
+    "2Global attempts",
+  );
 });
 
-test("desktop results and the only retry button are centered under the passage", async ({
+test("desktop results and the only retry button are centered above the passage", async ({
   page,
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
@@ -139,17 +207,21 @@ test("desktop results and the only retry button are centered under the passage",
 
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+  await startRanked(input);
   const passage = (await game.locator("#game-passage").textContent())!;
-  await input.fill(passage[0]);
+  await replaceTyped(input, passage[0]);
+  await expect(game.getByLabel("Global typing statistics")).toContainText(
+    "1Global attempts",
+  );
   await page.clock.fastForward(passage.length * 150);
-  await input.fill(passage);
+  await replaceTyped(input, passage);
 
   const result = game.getByRole("status");
   await expect(result.getByText("WPM", { exact: true })).toBeVisible();
   await expect(result.getByText("Accuracy", { exact: true })).toBeVisible();
-  await expect(result).not.toContainText(/you won|try again/i);
+  await expect(result).toContainText("Race lost");
   const retry = game.getByRole("button", { name: "Try again" });
   await expect(retry).toHaveCount(1);
   await expect(retry).toBeFocused();
@@ -158,6 +230,7 @@ test("desktop results and the only retry button are centered under the passage",
   for (const item of [result, retry]) {
     const box = (await item.boundingBox())!;
     expect(box.x + box.width / 2).toBeCloseTo(center, 0);
+    expect(box.y + box.height).toBeLessThan(field.y);
   }
   await page.clock.resume();
   await game.screenshot({
@@ -175,24 +248,29 @@ test("a phone viewport can finish and retry a race with the native input", async
 
   const game = page.getByRole("region", { name: "Speed Type Test" });
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
+  await expect(game.getByText(/tab \+ enter to restart/i)).toBeHidden();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
   const fieldBox = (await input.boundingBox())!;
   const sidebarBox = (await leaderboard.boundingBox())!;
   expect(sidebarBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
   const words = game.locator("[data-race-word]");
   const passage = (await words.allTextContents()).join(" ");
-  await game.getByRole("button", { name: "Start race" }).click();
+  await startRanked(input);
   await expect(input).toBeFocused();
-  await input.fill(passage[0]);
+  await replaceTyped(input, passage[0]);
+  await expect(game.getByLabel("Global typing statistics")).toContainText(
+    "1Global attempts",
+  );
   await page.clock.fastForward(passage.length * 110);
   const lastSpace = passage.lastIndexOf(" ");
-  await input.fill(passage.slice(0, lastSpace + 1));
+  await replaceTyped(input, passage.slice(0, lastSpace + 1));
   await expect(words.last()).toBeInViewport();
-  await input.fill(passage);
+  await replaceTyped(input, passage);
   await expect(game.getByRole("status")).toContainText("You won");
+  await expect(game.locator("[data-win-celebration]")).toBeHidden();
   await expect(
     game.getByRole("status").getByText("100%", { exact: true }),
   ).toBeVisible();
@@ -203,6 +281,7 @@ test("a phone viewport can finish and retry a race with the native input", async
     path: testInfo.outputPath("typing-phone-result.png"),
   });
   await retry.click();
+  await expect(input).toBeEditable();
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
   expect(
@@ -212,15 +291,16 @@ test("a phone viewport can finish and retry a race with the native input", async
   ).toBe(true);
 });
 
-test("all passages fit three visible lines on a narrow phone", async ({
+test("all passages use readable wrapping on a narrow phone", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   const viewport = game.locator("[data-race-window]");
+  await startRanked(input);
   const passages = Object.values(typingPassages);
   for (const passage of passages) {
     await expect(game.locator("#game-passage")).toHaveText(passage);
@@ -241,12 +321,18 @@ test("all passages fit three visible lines on a narrow phone", async ({
         ),
       };
     });
-    expect(fit.rows, passage).toBeLessThanOrEqual(3);
-    expect(fit.bottomOverflow, passage).toBeLessThanOrEqual(1);
+    expect(fit.rows, passage).toBeGreaterThan(3);
+    expect(fit.bottomOverflow, passage).toBeGreaterThan(0);
+    expect(
+      await viewport.evaluate((element) =>
+        parseFloat(getComputedStyle(element).fontSize),
+      ),
+    ).toBeGreaterThanOrEqual(19);
     expect(fit.rightOverflow, passage).toBeLessThanOrEqual(1);
     if (passage === passages.at(-1)) break;
-    await input.fill(passage[0]);
+    await replaceTyped(input, passage[0]);
     await game.getByRole("button", { name: "Restart" }).click();
+    await expect(input).toBeEditable();
   }
 });
 
@@ -257,15 +343,15 @@ test("mistyped letters preserve the target and extra letters disappear on correc
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   const first = game.locator("[data-race-word]").first();
   const target = (await first.textContent())!;
-  await game.getByRole("button", { name: "Start race" }).click();
-  await input.fill("z" + target.slice(1));
+  await startRanked(input);
+  await replaceTyped(input, "z" + target.slice(1));
   await expect(
     first.locator('[data-race-letter][data-state="incorrect"]'),
   ).toHaveText(target[0]);
-  await input.fill(target);
+  await replaceTyped(input, target);
   await input.pressSequentially("xx");
   const extra = first.locator("[data-race-extra]");
   await expect(extra).toHaveCount(2);
@@ -302,11 +388,11 @@ test("overflow advances the visible window immediately when the active line chan
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   const words = game.locator("[data-race-word]");
   const targets = await words.allTextContents();
-  await game.getByRole("button", { name: "Start race" }).click();
-  await input.fill(targets[0] + "x".repeat(32));
+  await startRanked(input);
+  await replaceTyped(input, targets[0] + "x".repeat(32));
   const viewport = game.locator("[data-race-window]");
   expect(
     await viewport.evaluate((el) => el.scrollHeight > el.clientHeight),
@@ -316,7 +402,8 @@ test("overflow advances the visible window immediately when the active line chan
     return elements.findIndex((el) => el.getBoundingClientRect().top > top + 1);
   });
   expect(next).toBeGreaterThan(0);
-  await input.fill(
+  await replaceTyped(
+    input,
     [targets[0] + "x".repeat(32), ...targets.slice(1, next)].join(" ") + " ",
   );
   await expect(words.nth(next)).toHaveAttribute("data-active", "true");
@@ -350,17 +437,20 @@ test("extra letters reflow the entire passage without artificial line breaks", a
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
+  await startRanked(input);
   for (let index = 0; index < 7; index++) {
-    await input.fill("p");
+    await replaceTyped(input, "p");
     await game.getByRole("button", { name: "Restart" }).click();
+    await expect(input).toBeEditable();
   }
   await expect(game.locator("#game-passage")).toHaveText(
     typingPassages["greghouse-garden"],
   );
   const targets = typingPassages["greghouse-garden"].split(" ");
   const visitorIndex = targets.indexOf("visitors");
-  await input.fill(
+  await replaceTyped(
+    input,
     targets.slice(0, visitorIndex + 1).join(" ") + "s".repeat(10),
   );
   const track = game.locator("[data-race-track]");
@@ -388,19 +478,90 @@ test("reload reshuffles the opening and each pass through the bank is unique", a
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   const prompt = game.locator("#game-passage");
   const opening = await prompt.textContent();
   await page.evaluate(() => sessionStorage.setItem("typing-test-random", "0"));
   await page.reload();
-  await expect(input).toBeEnabled();
+  await expect(input).toBeEditable();
   await expect(prompt).not.toHaveText(opening!);
+  await startRanked(input);
   const seen = new Set<string>();
   for (let index = 0; index < Object.keys(typingPassages).length; index++) {
     seen.add((await prompt.textContent())!);
-    await input.fill("x");
+    await replaceTyped(input, "x");
     await game.getByRole("button", { name: "Restart" }).click();
+    await expect(input).toBeEditable();
   }
   expect(seen.size).toBe(Object.keys(typingPassages).length);
   await expect(prompt).not.toHaveText([...seen].at(-1)!);
+});
+
+test("every accepted start is globally counted and verified wins can claim the board", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  const stats = game.getByLabel("Global typing statistics");
+  await expect(input).toBeEditable();
+  await expect(stats).toContainText("0Global attempts");
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+  await startRanked(input);
+  await expect(stats).toContainText("0Global attempts");
+  await input.pressSequentially("x");
+  await expect(stats).toContainText("1Global attempts");
+  await game.getByRole("button", { name: "Restart" }).click();
+  await expect(input).toBeEditable();
+  await expect(stats).toContainText("1Global attempts");
+  const passage = (await game.locator("#game-passage").textContent())!;
+  await input.pressSequentially(passage[0]);
+  await expect(stats).toContainText("2Global attempts");
+  await page.clock.fastForward(passage.length * 100);
+  await replaceTyped(input, passage);
+  await expect(game.getByText("You won")).toBeVisible();
+  await expect(game.locator("[data-win-celebration]")).toBeAttached();
+  await expect(stats).toContainText("1Global wins");
+  await expect(stats).toContainText("50.0%");
+  await game.getByRole("textbox", { name: "Two-letter initials" }).fill("sn");
+  await game.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(
+    game.getByRole("complementary", { name: "Leaderboard" }),
+  ).toContainText("SN");
+  await expect(game.getByText("Added to the leaderboard.")).toBeVisible();
+  await expect(game.getByRole("button", { name: /practice/i })).toHaveCount(0);
+});
+
+test("first keystroke starts immediately and local result appears before verification", async ({
+  page,
+}) => {
+  await page.unroute("**/api/typing/*");
+  await mockRankedTyping(page, { startDelayMs: 1000, finishDelayMs: 1500 });
+  await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
+  await page.goto("/#typing-game");
+  const game = page.getByRole("region", { name: "Speed Type Test" });
+  const input = game.getByRole("textbox", { name: "Type the passage" });
+  await expect(input).toBeEditable();
+  await expect(game.getByText("Across all visitors")).toBeVisible();
+  await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+  await input.click();
+  await expect(input).toBeEditable();
+  await expect(game.locator("[data-race-ghost]")).toBeHidden();
+  const passage = (await game.locator("#game-passage").textContent())!;
+  await input.pressSequentially(passage[0]);
+  await expect(game.locator("[data-race-ghost]")).toBeVisible();
+  await expect(game.getByLabel("Global typing statistics")).toContainText(
+    "1Global attempts",
+  );
+  await page.clock.fastForward(passage.length * 100);
+  await replaceTyped(input, passage);
+  await expect(game.locator("[data-estimated]")).toBeVisible();
+  await expect(game.getByRole("button", { name: "Try again" })).toBeDisabled();
+  await expect(game.getByText("You won")).toHaveCount(0);
+  await expect(game.getByRole("status")).toContainText("100%");
+  await expect(game.getByText("You won")).toBeVisible();
+  await expect(game.locator("[data-win-celebration]")).toBeAttached();
+  await expect(game.locator("[data-estimated]")).toHaveCount(0);
+  await expect(game.getByRole("button", { name: "Try again" })).toBeEnabled();
 });
