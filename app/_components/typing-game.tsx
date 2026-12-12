@@ -160,6 +160,7 @@ export function TypingGame() {
   const provisional =
     (checking || ranked.phase === "finish-error") && round.finishedAt !== null;
   const showScore = hasVerifiedScore || provisional;
+  const resultVisible = finished || checking || ranked.phase === "finish-error";
   const wpm = hasVerifiedScore
     ? (result.credited_characters! * 12000) / result.elapsed_ms!
     : scoreWpm(passage.words, typed, round.elapsedMs);
@@ -212,7 +213,7 @@ export function TypingGame() {
   }, [activeWordIndex, activeLength, layoutKey, round.passage, finished]);
 
   useLayoutEffect(() => {
-    if (finished) actionRef.current?.focus();
+    if (finished) actionRef.current?.focus({ preventScroll: true });
   }, [finished]);
 
   function updateRound(next: Round) {
@@ -225,7 +226,7 @@ export function TypingGame() {
     setDraft(null);
     updateRound(newRound(currentRound.current.passage));
     void ranked.restart();
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   function edit(value: string) {
@@ -311,107 +312,29 @@ export function TypingGame() {
             <p className="sr-only" id="game-passage">
               {passage.text}
             </p>
-            <div className={styles.startSlot}>
-              {(finished || checking || ranked.phase === "finish-error") && (
-                <div className={styles.topResults}>
-                  <div role="status" className={styles.result}>
-                    {finished && (
-                      <strong className={won ? styles.winTitle : undefined}>
-                        {won ? "You won" : "Race lost"}
-                        {won && (
-                          <span
-                            className={styles.winBurst}
-                            data-win-celebration=""
-                            aria-hidden="true"
-                          >
-                            {Array.from({ length: 8 }, (_, index) => (
-                              <i key={index} />
-                            ))}
-                          </span>
-                        )}
-                      </strong>
-                    )}
-                    {finished && !won && hasVerifiedScore && (
-                      <small>
-                        {wpm < 100 && accuracy < 85
-                          ? "Below both win thresholds"
-                          : wpm < 100
-                            ? "Below 100 WPM"
-                            : accuracy < 85
-                              ? "Below 85% accuracy"
-                              : "Result not eligible"}
-                      </small>
-                    )}
-                    {checking && <small>Verifying result…</small>}
-                    {provisional && !checking && (
-                      <small>Estimated · verification pending</small>
-                    )}
-                    {showScore && (
-                      <div
-                        className={styles.metrics}
-                        data-estimated={provisional || undefined}
-                      >
-                        <div>
-                          <strong>
-                            {(Math.floor(wpm * 10) / 10).toFixed(1)}
-                          </strong>
-                          <span>WPM</span>
-                        </div>
-                        <div>
-                          <strong>{accuracy}%</strong>
-                          <span>Accuracy</span>
-                        </div>
-                      </div>
-                    )}
-                    {ranked.error && <small>{ranked.error}</small>}
-                  </div>
-                  {(finished || (checking && provisional)) && (
-                    <button
-                      ref={actionRef}
-                      type="button"
-                      disabled={!finished}
-                      onClick={restart}
-                    >
-                      Try again
-                    </button>
-                  )}
-                  {ranked.phase === "finish-error" && (
-                    <button type="button" onClick={() => void ranked.finish()}>
-                      Retry verification
-                    </button>
-                  )}
-                  {ranked.phase === "finish-error" && (
-                    <button type="button" onClick={restart}>
-                      Try again
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-            {!finished && !provisional && (
-              <div className={styles.raceHeader}>
-                <span className={styles.pace}>
-                  <i className={styles.ghostMark} aria-hidden="true" />
-                  {ghostWpm} WPM pace caret
-                </span>
-                <span className={styles.racePrompt}>
-                  {running
+            <div className={styles.raceHeader}>
+              <span className={styles.pace}>
+                <i className={styles.ghostMark} aria-hidden="true" />
+                {ghostWpm} WPM pace caret
+              </span>
+              <span className={styles.racePrompt}>
+                {resultVisible
+                  ? checking
+                    ? "Verifying…"
+                    : "Race complete"
+                  : running
                     ? "Race in progress"
-                    : ready || !ranked.live?.available
-                      ? "Start typing"
-                      : "Loading passage…"}
-                </span>
-                <small className={styles.restartHint}>
-                  <kbd>Tab</kbd> + <kbd>Enter</kbd> to restart
-                </small>
-              </div>
-            )}
-            {ranked.phase === "ready" && !ranked.live?.available && (
-              <p className={styles.connection}>
-                Ranked races are temporarily unavailable.
-              </p>
-            )}
-            <div className={styles.playfield}>
+                    : ranked.phase === "ready" && !ranked.live?.available
+                      ? "Unavailable"
+                      : ready
+                        ? "Start typing"
+                        : "Loading passage…"}
+              </span>
+            </div>
+            <div
+              className={styles.playfield}
+              data-result={resultVisible || undefined}
+            >
               <div
                 ref={windowRef}
                 className={styles.passageWindow}
@@ -471,7 +394,7 @@ export function TypingGame() {
                 maxLength={400}
                 readOnly={!running && !ready}
                 aria-disabled={!running && !ready}
-                tabIndex={finished ? -1 : undefined}
+                tabIndex={resultVisible ? -1 : undefined}
                 value={draft ?? round.text}
                 onChange={(event) => {
                   const value = event.currentTarget.value;
@@ -494,55 +417,140 @@ export function TypingGame() {
                   edit(event.currentTarget.value);
                 }}
               />
+
+              {resultVisible && (
+                <div className={styles.resultOverlay}>
+                  <div role="status" className={styles.result}>
+                    {finished && (
+                      <strong className={won ? styles.winTitle : undefined}>
+                        {won ? "You won" : "Race lost"}
+                        {won && (
+                          <span
+                            className={styles.winBurst}
+                            data-win-celebration=""
+                            aria-hidden="true"
+                          >
+                            {Array.from({ length: 8 }, (_, index) => (
+                              <i key={index} />
+                            ))}
+                          </span>
+                        )}
+                      </strong>
+                    )}
+                    {finished && !won && hasVerifiedScore && (
+                      <small>
+                        {wpm < 100 && accuracy < 85
+                          ? "Below both win thresholds"
+                          : wpm < 100
+                            ? "Below 100 WPM"
+                            : accuracy < 85
+                              ? "Below 85% accuracy"
+                              : "Result not eligible"}
+                      </small>
+                    )}
+                    {checking && <small>Verifying result…</small>}
+                    {provisional && !checking && (
+                      <small>Estimated · verification pending</small>
+                    )}
+                    {showScore && (
+                      <div
+                        className={styles.metrics}
+                        data-estimated={provisional || undefined}
+                      >
+                        <div>
+                          <strong>
+                            {(Math.floor(wpm * 10) / 10).toFixed(1)}
+                          </strong>
+                          <span>WPM</span>
+                        </div>
+                        <div>
+                          <strong>{accuracy}%</strong>
+                          <span>Accuracy</span>
+                        </div>
+                      </div>
+                    )}
+                    {ranked.error && <small>{ranked.error}</small>}
+                  </div>
+
+                  {ranked.phase === "finish-error" && (
+                    <button type="button" onClick={() => void ranked.finish()}>
+                      Retry verification
+                    </button>
+                  )}
+                  {finished &&
+                    won &&
+                    result?.qualifies &&
+                    !ranked.claimStatus && (
+                      <form
+                        className={styles.claim}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void ranked.claim(initials);
+                        }}
+                      >
+                        <label htmlFor="typing-initials">
+                          Leaderboard initials
+                        </label>
+                        <div>
+                          <input
+                            id="typing-initials"
+                            aria-label="Two-letter initials"
+                            value={initials}
+                            onChange={(event) =>
+                              setInitials(
+                                event.target.value
+                                  .toUpperCase()
+                                  .replace(/[^A-Z]/g, "")
+                                  .slice(0, 2),
+                              )
+                            }
+                            maxLength={2}
+                            autoComplete="off"
+                            placeholder="AA"
+                          />
+                          <button
+                            type="submit"
+                            disabled={initials.length !== 2}
+                          >
+                            Submit
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  {ranked.claimStatus && (
+                    <small aria-live="polite">{ranked.claimStatus}</small>
+                  )}
+                </div>
+              )}
+              {!resultVisible &&
+                (ranked.error ||
+                  (ranked.phase === "ready" && !ranked.live?.available)) && (
+                  <div className={styles.raceNotice} role="status">
+                    {ranked.error ||
+                      "Ranked races are temporarily unavailable."}
+                  </div>
+                )}
+            </div>
+            <div className={styles.raceAction}>
+              <small className={styles.restartHint}>
+                <kbd>Tab</kbd> + <kbd>Enter</kbd>
+              </small>
+              <button
+                ref={actionRef}
+                type="button"
+                disabled={
+                  checking ||
+                  (!running &&
+                    !ready &&
+                    !finished &&
+                    ranked.phase !== "finish-error")
+                }
+                onClick={restart}
+              >
+                {resultVisible ? "Try again" : "Restart"}
+              </button>
             </div>
             <TypingKeyboard gameRef={gameRef} />
-            <div className={styles.controls}>
-              {started && (
-                <button ref={actionRef} type="button" onClick={restart}>
-                  Restart
-                </button>
-              )}
-              {!finished && !provisional && ranked.error && (
-                <small role="status">{ranked.error}</small>
-              )}
-              {finished && won && result?.qualifies && !ranked.claimStatus && (
-                <form
-                  className={styles.claim}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void ranked.claim(initials);
-                  }}
-                >
-                  <label htmlFor="typing-initials">
-                    You qualified for the leaderboard!
-                  </label>
-                  <div>
-                    <input
-                      id="typing-initials"
-                      aria-label="Two-letter initials"
-                      value={initials}
-                      onChange={(event) =>
-                        setInitials(
-                          event.target.value
-                            .toUpperCase()
-                            .replace(/[^A-Z]/g, "")
-                            .slice(0, 2),
-                        )
-                      }
-                      maxLength={2}
-                      autoComplete="off"
-                      placeholder="AA"
-                    />
-                    <button type="submit" disabled={initials.length !== 2}>
-                      Submit
-                    </button>
-                  </div>
-                </form>
-              )}
-              {ranked.claimStatus && (
-                <small role="status">{ranked.claimStatus}</small>
-              )}
-            </div>
           </div>
           <aside
             className={styles.leaderboard}

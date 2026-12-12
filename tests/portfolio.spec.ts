@@ -307,7 +307,7 @@ test("home hierarchy, PDF new tab, and public PDF asset", async ({
   ).toHaveAttribute("href", "/experiences#bny");
   const typingGame = page.getByRole("region", { name: "Speed Type Test" });
   await expect(
-    typingGame.getByText("Start typing", { exact: true }),
+    typingGame.getByRole("button", { name: "Restart" }),
   ).toBeVisible();
   expect((await typingGame.boundingBox())!.y).toBeGreaterThan(
     (await experiences.boundingBox())!.y,
