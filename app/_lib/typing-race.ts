@@ -1,7 +1,8 @@
 import { typingPassages } from "../_content/typing-passages";
 
 export const ghostWpm = 100;
-export const winWpm = 101;
+export const winWpm = 100;
+export const winAccuracy = 85;
 export const charactersPerWord = 5;
 
 export type PassageId = keyof typeof typingPassages;
@@ -130,5 +131,20 @@ export function scoreWpm(target: string[], typed: string[], elapsedMs: number) {
     (countCreditedCharacters(target, typed) * 60_000) /
     charactersPerWord /
     Math.max(1, elapsedMs)
+  );
+}
+
+// Compare without display rounding; the database uses these same integer ratios.
+export function meetsTypingWin(
+  credit: number,
+  elapsedMs: number,
+  correct: number,
+  total: number,
+) {
+  return (
+    elapsedMs > 0 &&
+    total > 0 &&
+    credit * 12000 >= winWpm * elapsedMs &&
+    correct * 100 >= winAccuracy * total
   );
 }

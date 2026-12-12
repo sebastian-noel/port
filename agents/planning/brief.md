@@ -29,8 +29,8 @@ Introduce Sebastian Noel, present his experience and projects with evidence, and
 | N2 | Use a hamburger menu on mobile and consider mobile in every UI/UX decision | [Site structure](site-structure.md) |
 | G1 | A typing speed game near the bottom of home, inspired by Monkeytype, with no visitor login | [Typing game](../features/typing-game.md) |
 | G2 | Starting a challenge increments the global attempt count once | [Game backend](../engineering/game-backend.md) |
-| G3 | Completing a test with at least 101 WPM is a win and triggers a small celebration | [Typing game](../features/typing-game.md) |
-| G4 | An unfinished test or a completed score below 101 WPM is a loss | [Game backend](../engineering/game-backend.md) |
+| G3 | Completing a test with at least 100 WPM and 85% accuracy is a win and triggers a small celebration | [Typing game](../features/typing-game.md) |
+| G4 | An unfinished test or a completed score below 100 WPM or 85% accuracy is a loss | [Game backend](../engineering/game-backend.md) |
 | G5 | Live shared attempt, win, and loss numbers and percentages appear beside the game | [Game backend](../engineering/game-backend.md) |
 | G6 | An arcade-styled leaderboard shows the top 10 submitted winning speeds; a loss never qualifies, including when the board is empty | [Typing game](../features/typing-game.md) |
 | G7 | Ask for exactly two initials only when a result qualifies for the top 10; show initials and WPM | [Typing game](../features/typing-game.md) |
@@ -60,7 +60,7 @@ Potential future additions such as a blog, CMS, visitor accounts, contact form, 
 
 ## Interpretation notes
 
-- A win requires at least 101 WPM before display rounding. The ghost still runs at the 100 WPM benchmark.
+- A win requires at least 100 WPM and 85% accuracy before display rounding. The ghost still runs at the 100 WPM benchmark.
 - “No login” applies to game visitors. The analytics owner still requires authentication and authorization.
 - A URL hidden from the menu is insufficient protection for analytics.
 - Hover effects need a touch and keyboard equivalent; no important content may depend on hover.

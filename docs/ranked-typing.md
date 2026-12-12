@@ -47,3 +47,11 @@ expires abandoned attempts and removes input batches after seven days; the
 compact results and lifetime accounting remain. The server checks session
 ownership, same-origin requests, sequence bounds, receipt times, and start
 rate limits. These checks deter abuse but cannot prove human input.
+
+## Rule version two
+
+New races require at least 100 WPM and 85% accuracy before rounding. The
+fifth migration preserves version-one attempts, copies the hosted passage bank
+into version two, and switches the active rule without unpausing starts.
+Fresh deployments seed version two directly. Results show local estimates
+immediately, but wins, global totals and claims are server-confirmed.
