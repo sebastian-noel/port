@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           }
           after={
             <footer className="footer-band">
-              <div className="site-footer wrap">
+              <div className="site-footer">
                 <span>© 2026 Sebastian Noel</span>
                 <span className="footer-credit">
                   Made with{" "}

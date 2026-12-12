@@ -8,7 +8,6 @@ import {
   type EventKind,
 } from "./analytics-contract";
 
-let participated = false;
 let eligibility: Promise<boolean> | undefined;
 
 function checkEligibility() {
@@ -94,13 +93,5 @@ export function track(kind: EventKind, placement = "", target = "") {
       .catch(() => {});
   } catch {
     // Older or restricted browser APIs must never affect the interaction.
-  }
-}
-
-export function trackTypingStart() {
-  track("typing_start");
-  if (!participated) {
-    participated = true;
-    track("typing_participant");
   }
 }

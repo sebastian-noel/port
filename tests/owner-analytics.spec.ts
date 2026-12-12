@@ -46,9 +46,8 @@ test("event allowlist rejects private routes, arbitrary properties and unknown d
       target: "permanence",
     }),
   ).toBe(true);
-  expect(
-    validEvent({ ...view, kind: "typing_participant", path: "/about" }),
-  ).toBe(false);
+  for (const kind of ["typing_start", "typing_participant", "typing_complete"])
+    expect(validEvent({ ...view, kind })).toBe(false);
 });
 
 test("owner session checks stable identity, signature, expiry and configuration", () => {
@@ -121,6 +120,9 @@ test("on-site buttons identify their exact placement and privacy controls are ac
     page.getByRole("button", { name: "Opt out of analytics" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "sebastian@snoel.dev" }).first(),
+  ).toHaveAttribute("href", "mailto:sebastian@snoel.dev");
   await page.goto("/projects/permanence");
   await expect(
     page.locator('a[data-analytics="study-top"][href*="github.com"]'),

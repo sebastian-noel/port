@@ -19,7 +19,6 @@ import {
   normalizeTypingInput,
 } from "../_lib/typing-race";
 import { typingPassages } from "../_content/typing-passages";
-import { track, trackTypingStart } from "../_lib/analytics-client";
 import { typingEdit } from "../_lib/ranked-typing-contract";
 import { useRankedTyping } from "../_lib/use-ranked-typing";
 import { TypingGhost } from "./typing-ghost";
@@ -238,7 +237,6 @@ export function TypingGame() {
     const now = performance.now();
     if (previous.startedAt === null) {
       if (!ranked.start(now)) return;
-      trackTypingStart();
       previous = { ...previous, startedAt: now };
     }
     const words = text.split(" ");
@@ -260,7 +258,6 @@ export function TypingGame() {
       correctKeys: previous.correctKeys + keys.correct,
     });
     if (complete) {
-      track("typing_complete");
       void ranked.finish();
     }
   }

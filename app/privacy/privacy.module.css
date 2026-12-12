@@ -31,15 +31,21 @@
 }
 .page details {
   text-align: left;
-  border-block: 1px solid #639cc580;
-  margin: 20px 0 24px;
+  background: var(--paper);
+  border-radius: 18px;
+  padding: 0 22px;
+  margin: 16px auto 32px;
 }
 .page summary {
-  padding: 16px 0;
+  padding: 18px 0;
   cursor: pointer;
   text-align: center;
 }
+.page details[open] {
+  padding-bottom: 6px;
+}
 .page a {
+  color: #badeff;
   text-decoration: underline;
   text-underline-offset: 4px;
 }

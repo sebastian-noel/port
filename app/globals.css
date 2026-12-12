@@ -15,6 +15,10 @@ html {
   scroll-padding-top: 100px;
 }
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--canvas);
   color: var(--on-canvas);
@@ -89,7 +93,7 @@ main,
   z-index: 1;
 }
 main {
-  min-height: calc(100svh - 230px);
+  flex: 1 0 auto;
 }
 .sr-only {
   position: absolute;
@@ -1009,6 +1013,7 @@ dialog nav a[aria-current] {
   color: var(--canvas);
 }
 .site-footer {
+  padding-inline: clamp(16px, 3vw, 56px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -1094,7 +1099,7 @@ dialog nav a[aria-current] {
 .site-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 22px;
+  gap: clamp(12px, 1.5vw, 22px);
   justify-content: flex-end;
 }
 .site-footer a {
@@ -2140,4 +2145,14 @@ dialog nav a[aria-current] {
   font-size: 30px;
   line-height: 1;
   cursor: pointer;
+}
+@media (min-width: 601px) and (max-width: 1220px) {
+  .site-footer {
+    grid-template-columns: 1fr auto;
+    gap: 8px 24px;
+  }
+  .footer-credit {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
 }
