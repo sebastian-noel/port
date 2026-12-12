@@ -23,6 +23,7 @@ export function FeaturedProjectLink({
 
   return (
     <Link
+      data-analytics="featured"
       href={`/projects/${slug}`}
       aria-labelledby={`${slug}-title`}
       className={styles.projectLink}

@@ -123,7 +123,9 @@ export function ProjectCard({
       {entry.placeholder ? (
         body
       ) : (
-        <Link href={`/projects/${entry.slug}`}>{body}</Link>
+        <Link data-analytics="catalog" href={`/projects/${entry.slug}`}>
+          {body}
+        </Link>
       )}
     </article>
   );
@@ -172,8 +174,14 @@ export function ExperienceResources({ entry }: { entry: Entry }) {
     >
       <h3>Links & Resources</h3>
       <div className="detail-links">
-        {entry.links.map((link) => (
-          <a className="text-link" href={link.href} key={link.href}>
+        {entry.links.map((link, index) => (
+          <a
+            data-analytics="experience-resource"
+            data-analytics-target={`${entry.slug}:${index}`}
+            className="text-link"
+            href={link.href}
+            key={link.href}
+          >
             {link.label} <Icon name="external" />
           </a>
         ))}
