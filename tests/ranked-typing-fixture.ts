@@ -9,11 +9,16 @@ import type {
 import {
   countCreditedCharacters,
   countNewKeystrokes,
+  meetsTypingWin,
 } from "../app/_lib/typing-race";
 
 export async function mockRankedTyping(
   page: Page,
-  options: { available?: boolean; countdown?: number } = {},
+  options: {
+    available?: boolean;
+    countdown?: number;
+    finishDelayMs?: number;
+  } = {},
 ) {
   const state: LiveTypingState = {
     available: options.available ?? true,
@@ -53,7 +58,7 @@ export async function mockRankedTyping(
       const start = now + (options.countdown ?? 0);
       active = {
         attempt_id: crypto.randomUUID(),
-        rule_version: 1,
+        rule_version: 2,
         passage_id: passageId,
         passage,
         starts_at: new Date(start).toISOString(),
@@ -103,7 +108,9 @@ export async function mockRankedTyping(
           active.passage.split(" "),
           text.split(" "),
         );
-        const won = action === "finish" && (credit * 12000) / elapsed >= 101;
+        const won =
+          action === "finish" &&
+          meetsTypingWin(credit, elapsed, correct, total);
         result = {
           status: won ? "won" : "lost",
           reason: action === "finish" ? "completed" : "abandoned",
@@ -118,6 +125,10 @@ export async function mockRankedTyping(
         else state.losses++;
         state.winRate = (100 * state.wins) / state.attempts;
       }
+      if (action === "finish" && options.finishDelayMs)
+        await new Promise((resolve) =>
+          setTimeout(resolve, options.finishDelayMs),
+        );
       return reply({ result, state });
     }
     if (action === "claim" && result?.status === "won") {
@@ -125,7 +136,7 @@ export async function mockRankedTyping(
         state.entries.push({
           initials: body.initials,
           wpm: (result.credited_characters! * 12000) / result.elapsed_ms!,
-          accuracy: 100,
+          accuracy: (result.correct_keys! * 100) / result.total_keys!,
         });
       return reply({ claim: "claimed", state });
     }

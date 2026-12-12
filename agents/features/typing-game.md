@@ -1,18 +1,18 @@
 # Typing challenge
 
-Confirmed: a no-login game near the bottom of home, passages of up to 25 words with lowercase letters and no punctuation, a smooth 100 WPM ghost cursor, a 101 WPM win threshold, shared live attempts/wins/losses, a monthly top-10 winners-only arcade leaderboard with two-letter initials, abuse prevention, Sebastian's keyboard sounds, and comfortable mobile play. Hosting and services must stay at $0.
+Confirmed: a no-login game near the bottom of home, passages of up to 25 words with lowercase letters and no punctuation, a smooth 100 WPM ghost cursor, a 100 WPM and 85% accuracy win threshold, shared live attempts/wins/losses, a monthly top-10 winners-only arcade leaderboard with two-letter initials, abuse prevention, Sebastian's keyboard sounds, and comfortable mobile play. Hosting and services must stay at $0.
 
 Sebastian confirmed on December 11 that every accepted race is ranked. No practice mode, separate ranked button, or uncounted fallback. When the backend is unavailable, starts are disabled and the last known statistics are labeled stale. Space and Tab then Enter retain their existing behavior.
 
 ## Experience
 
-Title the challenge “Speed Type Test.” Ask “Can you beat me in a typing speed test?” and identify the 100 WPM ghost as Sebastian’s average typing speed. Keep the passage large and centered on a solid background. The heading and live play omit the timer, passage length, and win threshold. Show a small Tab then Enter restart hint. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
+Title the challenge “Speed Type Test.” Ask “Can you beat me in a typing speed test?” and identify the 100 WPM ghost as Sebastian’s average typing speed. Keep the passage large and centered on a solid background. The heading and live play omit the elapsed timer, passage length, and win threshold. Show a server-synchronized 3, 2, 1 countdown before input unlocks. Clearly label lifetime counters as global and separate the leaderboard visually. Show a small Tab then Enter restart hint. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
 
 Place the challenge directly below Featured Experiences, above the footer. Use a centered passage with a compact leaderboard on the right when there is enough room and below on narrower screens. Show an honest coming-soon state until ranked data exists. Put three lowercase key rows and a spacebar below the desktop passage. Use flat keycaps that light up as they are pressed. Phones use the native keyboard.
 
-Center the WPM and accuracy together under the test, with one “Try again” button. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses up to 25 lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
+Center the WPM and accuracy together above the passage, with one “Try again” button. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses up to 25 lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
 
-After a test, show WPM, accuracy, win/loss, and Retry. Server verification may briefly show “Checking result.” Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
+After a test, immediately show estimated WPM and accuracy above the passage with a disabled Try again while verifying. Reconcile with the authoritative result, then enable Try again. Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
 
 ## Proposed ranked rules
 
@@ -22,13 +22,13 @@ After a test, show WPM, accuracy, win/loss, and Retry. Server verification may b
 | Format, interpreted | Finish the assigned passage; measure elapsed time | Replaces the earlier fixed 30-second proposal |
 | Text, confirmed | Lowercase letters and spaces; no punctuation or numeric digits | Normalize passages before display; case and punctuation are not challenges |
 | Start | Explicit Start action, server acceptance, then a short 3-second countdown | Clear counted attempt and fixed timing |
-| Threshold | Unrounded verified WPM greater than or equal to 101 | Require visitors to beat the 100 WPM pace |
+| Threshold | Unrounded verified WPM at least 100 | Require visitors to match or exceed the 100 WPM pace |
 | Completion | Advance on Space after at least one letter, including an incorrect or incomplete word. Ignore Space on an empty word. End after the last word is correct or submitted with Space. | All assigned word positions are traversed. Correct words earn speed credit. |
-| Accuracy | Show it; no additional win threshold initially | Sebastian requested a WPM condition, not an extra accuracy rule |
+| Accuracy | Unrounded accuracy at least 85% | Sebastian confirmed both thresholds |
 | Errors | Backspace/correction supported. Incorrect and incomplete words earn zero WPM credit. | Previous errors still affect accuracy and corrections cost time. |
 | Pause | No pause in ranked mode | Elapsed time includes hesitation and correction |
 | Abandonment limit, proposed | 120 seconds from the scheduled start, plus bounded submission grace | A timeout for cleanup, not a target test duration |
-| Leaderboard, confirmed | Best 10 verified submitted wins in the calendar month | Scores below 101 never qualify, even when fewer than ten entries exist |
+| Leaderboard, confirmed | Best 10 verified submitted wins in the calendar month | Scores below 100 WPM or 85% accuracy never qualify, even when fewer than ten entries exist |
 
 Once public scores exist, changing passage rules, normalization, or scoring creates a new rule version. Each month's board is also separated by rule version; plan rule changes at a month boundary where possible. The same rules apply on desktop and mobile. Curate original or licensed passages of comparable vocabulary/difficulty and record passage ID, word count, and character count. Check normalized word count after preparing each passage. Character counts can still differ across passages of up to 25 words, so use the same character-based WPM formula for every result.
 
@@ -42,7 +42,7 @@ Normalize case and ignore punctuation. Use one space per submitted word. Ignore 
 
 Ranked timing proposal: measure from the scheduled end of the countdown to the final accepted input that completes the passage, excluding the countdown and bounded network transport delay. The server validates elapsed-time claims against its own timestamps and checkpoint arrivals; it never trusts a submitted WPM. Client timing remains forgeable, so plausibility checks are deterrence rather than proof of human typing.
 
-Example: 150 credited characters in 18 seconds gives 100 WPM and a loss. The same credit in 17.8 seconds gives about 101.12 WPM and a win. Compare the unrounded score with 101 WPM.
+Example: 150 credited characters in 18 seconds gives exactly 100 WPM and wins if accuracy is at least 85%. Compare both unrounded ratios.
 
 Accuracy is proposed as correct scored character insertions divided by all scored character insertions, including mistakes later corrected. Ignore case/punctuation differences consistently; normalized-away characters earn neither speed credit nor an accuracy penalty. Deletions do not reset letter-error history. Composition events need normalization so mobile input is not counted twice. The final corrected passage can be fully correct while historical typing accuracy is below 100%.
 
@@ -70,7 +70,7 @@ The final user-facing rules must explain what “started” means and that a ran
 
 Use a compact table: rank, two-letter initials, WPM. Accuracy may appear as a secondary detail if the layout supports it. Arcade styling can come from numerals, aligned rows, and accent highlights; avoid a large unrelated retro UI theme.
 
-- Evaluate qualification only after a verified win of at least 101 WPM. A 100.9 WPM result cannot enter an empty board. A win still needs a top-10 position to prompt for initials.
+- Evaluate qualification only after a verified win of at least 100 WPM and 85% accuracy. A 99.9 WPM result or an accuracy below 85% cannot enter an empty board. A win still needs a top-10 position to prompt for initials.
 - Only a currently qualifying result opens the initials step. Accept exactly two Latin letters, normalize to uppercase, validate on the server, and render as plain text.
 - Provide a native two-character input on mobile; do not require a joystick-style letter selector.
 - Recheck rank atomically when initials are submitted. If someone else displaced the score, explain briefly and keep the result; do not promise a reserved slot.

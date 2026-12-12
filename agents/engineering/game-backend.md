@@ -64,7 +64,7 @@ The browser cannot write scores/counters/initials directly to public database ta
 | `public_game_state` | Current rule/month, reset instant, lifetime totals, sanitized monthly top-10 JSON, monotonic revision, updated timestamp | Public read, server write |
 | `request_limits` | Short-lived keyed request windows and counts, if using the SQL limiter | Server only |
 
-Use database constraints for unique start keys, batch sequences, and leaderboard attempts; validate `won` and score at least 101 again in the claim transaction. Store scoring inputs sufficient for validation, not unrestricted keylogs. Do not retain submitted data unrelated to the generated prompt. Proposed retention: delete detailed input batches after 7 days unless flagged for a short review; retain compact monthly results and accounting data within the free storage budget. Archive reconciled older counters before pruning attempts; never delete the only basis for checking lifetime totals.
+Use database constraints for unique start keys, batch sequences, and leaderboard attempts; validate `won` and score at least 100 WPM and 85% accuracy again in the claim transaction. Store scoring inputs sufficient for validation, not unrestricted keylogs. Do not retain submitted data unrelated to the generated prompt. Proposed retention: delete detailed input batches after 7 days unless flagged for a short review; retain compact monthly results and accounting data within the free storage budget. Archive reconciled older counters before pruning attempts; never delete the only basis for checking lifetime totals.
 
 ## Lifecycle
 
@@ -81,8 +81,8 @@ stateDiagram-v2
   [*] --> Preparing
   Preparing --> Active: Server accepts Start
   Preparing --> [*]: Cancel or start rejected
-  Active --> Won: Valid full test at least 101 WPM
-  Active --> Lost: Valid full test under 101 WPM
+  Active --> Won: Valid full test at least 100 WPM and 85% accuracy
+  Active --> Lost: Valid full test under 100 WPM or 85% accuracy
   Active --> Lost: Abort or expiration
   Won --> [*]
   Lost --> [*]
@@ -130,7 +130,7 @@ Counters and leaderboard snapshots update transactionally with a monotonically i
 
 ## Ranking and concurrent initials
 
-Only a winning finish response can include an attempt-bound, month-bound claim ticket, proposed 2 minutes. Require the matching session, finalized `won` result, and verified WPM at least 101. In a transaction, recheck rank among submitted wins in that exact month/ruleset and insert at most one entry per attempt. Use a period/ruleset-level lock or equivalent serializable operation so simultaneous claims cannot both assume the last slot is free. Update the current snapshot atomically when the affected period is current; a late previous-month claim updates its archive only.
+Only a winning finish response can include an attempt-bound, month-bound claim ticket, proposed 2 minutes. Require the matching session, finalized `won` result, and verified WPM at least 100 and accuracy at least 85%. In a transaction, recheck rank among submitted wins in that exact month/ruleset and insert at most one entry per attempt. Use a period/ruleset-level lock or equivalent serializable operation so simultaneous claims cannot both assume the last slot is free. Update the current snapshot atomically when the affected period is current; a late previous-month claim updates its archive only.
 
 The two-letter prompt is optional and does not reserve a slot. Store enough eligible entries to recompute top ten after moderation; publishing only the top ten does not require permanently deleting lower ranked records. Changing initials does not allow another score entry. Preserve successful idempotent responses even after a claim ticket's nominal expiration.
 

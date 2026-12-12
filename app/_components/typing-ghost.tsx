@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { charactersPerWord, ghostWpm } from "../_lib/typing-race";
 import styles from "./typing-game.module.css";
 
@@ -25,13 +25,11 @@ function readTrack(track: HTMLElement) {
 }
 
 export function TypingGhost({
-  trackRef,
   passage,
   layoutKey,
   startedAt,
   finishedAt,
 }: {
-  trackRef: RefObject<HTMLDivElement | null>;
   passage: string;
   layoutKey: string;
   startedAt: number | null;
@@ -40,8 +38,10 @@ export function TypingGhost({
   const cursorRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const track = trackRef.current;
     const cursor = cursorRef.current;
+    // A newly assigned passage remounts the track. The cursor's DOM parent is
+    // already present even before the ancestor ref is attached.
+    const track = cursor?.parentElement;
     if (!track || !cursor || startedAt === null) return;
 
     const element = cursor;
@@ -84,7 +84,7 @@ export function TypingGhost({
       cancelAnimationFrame(frame);
       resize.disconnect();
     };
-  }, [trackRef, passage, layoutKey, startedAt, finishedAt]);
+  }, [passage, layoutKey, startedAt, finishedAt]);
 
   return (
     <span
