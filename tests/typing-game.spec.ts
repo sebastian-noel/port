@@ -144,6 +144,13 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   await page.keyboard.up(firstWord[0]);
   await expect(firstKey).not.toHaveAttribute("data-pressed", "");
   await input.pressSequentially(`${firstWord[1]}  `);
+  const jumped = await ghost.evaluate(
+    (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+  );
+  const firstWordWidth = await words
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().width);
+  expect(jumped).toBeGreaterThanOrEqual(firstWordWidth);
   await expect(input).toHaveValue(`${firstWord.slice(0, 2)} `);
   await expect(words.nth(1)).toHaveAttribute("data-active", "true");
   await expect(words.first().locator('[data-state="missed"]')).toHaveCount(
@@ -544,7 +551,7 @@ test("first keystroke starts immediately and local result appears before verific
   page,
 }) => {
   await page.unroute("**/api/typing/*");
-  await mockRankedTyping(page, { finishDelayMs: 1500 });
+  await mockRankedTyping(page, { startDelayMs: 1000, finishDelayMs: 1500 });
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });

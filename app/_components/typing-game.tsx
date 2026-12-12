@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   memo,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -118,19 +119,14 @@ export function TypingGame() {
     newRound(typingPassages[initialPassage]),
   );
   const currentRound = useRef(round);
-  const ranked = useRankedTyping();
   const [initials, setInitials] = useState("");
-  useLayoutEffect(() => {
-    if (!ranked.prepared) return;
-    const prepared = ranked.prepared;
-    const frame = requestAnimationFrame(() => {
-      const next = newRound(prepared.passage);
-      currentRound.current = next;
-      setRound(next);
-      setInitials("");
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [ranked.prepared]);
+  const onPrepared = useCallback((passage: string) => {
+    const next = newRound(passage);
+    currentRound.current = next;
+    setRound(next);
+    setInitials("");
+  }, []);
+  const ranked = useRankedTyping(onPrepared);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const composing = useRef(false);

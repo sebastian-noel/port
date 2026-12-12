@@ -60,7 +60,7 @@ function message(error: unknown) {
   return "Connection interrupted. Please try again.";
 }
 
-export function useRankedTyping() {
+export function useRankedTyping(onPrepared: (passage: string) => void) {
   const [live, setLive] = useState<LiveTypingState | null>(null);
   const [stale, setStale] = useState(false);
   const [phase, setPhase] = useState<
@@ -94,6 +94,7 @@ export function useRankedTyping() {
     try {
       const next = await request<Prepared>("prepare", {});
       offer.current = next;
+      onPrepared(next.passage);
       setPrepared(next);
       setError("");
     } catch (err) {
@@ -101,7 +102,7 @@ export function useRankedTyping() {
     } finally {
       preparing.current = false;
     }
-  }, []);
+  }, [onPrepared]);
   const refresh = useCallback(async () => {
     if (refreshing.current) return;
     refreshing.current = true;
