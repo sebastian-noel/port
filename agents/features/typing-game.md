@@ -10,9 +10,9 @@ Title the challenge “Speed Type Test.” Ask “Can you beat me in a typing sp
 
 Place the challenge directly below Featured Experiences, above the footer. Use a centered passage with a compact leaderboard on the right when there is enough room and below on narrower screens. Show an honest coming-soon state until ranked data exists. Put three lowercase key rows and a spacebar below the desktop passage. Use flat keycaps that light up as they are pressed. Phones use the native keyboard.
 
-Center the WPM and accuracy together above the passage, with one “Try again” button. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses up to 25 lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
+Overlay WPM and accuracy on the dimmed, blurred completed passage without reflowing the layout. Keep Restart/Try again in the same header slot, next to the desktop keyboard shortcut. The local passage bank lives in `app/_content/typing-passages.ts`. Each entry has a stable ID and uses up to 25 lowercase words from public portfolio facts. Spell out short numbers and preserve the distinction between Sebastian's contributions and his team's results.
 
-After a test, immediately show estimated WPM and accuracy above the passage with a disabled Try again while verifying. Reconcile with the authoritative result, then enable Try again. Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
+After a test, immediately show estimated WPM and accuracy over the passage with a disabled Try again while verifying. Reconcile with the authoritative result, then enable Try again. Only a verified win triggers the celebration. A leaderboard qualification prompt is a separate step; declining initials does not change the win/loss result.
 
 ## Proposed ranked rules
 

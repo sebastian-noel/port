@@ -78,7 +78,7 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
     game.getByText("Can you beat me in a typing speed test?"),
   ).toBeVisible();
   await expect(game.getByText("100 WPM pace caret")).toBeVisible();
-  await expect(game.getByText(/tab \+ enter to restart/i)).toBeVisible();
+  await expect(game.getByText(/tab \+ enter/i)).toBeVisible();
   await expect(keyboard.locator("[data-code]")).toHaveCount(34);
   // Read all positions in one frame while the browser settles the anchor scroll.
   const { fieldBox, sidebarBox, keyboardBox, gameBox } = await game.evaluate(
@@ -199,7 +199,7 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   );
 });
 
-test("desktop results and the only retry button are centered above the passage", async ({
+test("desktop race state changes keep the field, keyboard and section anchored", async ({
   page,
 }, testInfo) => {
   await page.clock.install({ time: new Date("2026-12-10T12:00:00Z") });
@@ -209,12 +209,31 @@ test("desktop results and the only retry button are centered above the passage",
   const input = game.getByRole("textbox", { name: "Type the passage" });
   await expect(input).toBeEditable();
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+  const geometry = () =>
+    game.evaluate((section) => {
+      const base = section.getBoundingClientRect();
+      const position = (selector: string) => {
+        const box = section.querySelector(selector)!.getBoundingClientRect();
+        return [box.x - base.x, box.y - base.y, box.width, box.height].map(
+          Math.round,
+        );
+      };
+      return {
+        field: position("[data-race-window]"),
+        keyboard: position("[data-race-keyboard]"),
+        sectionHeight: Math.round(base.height),
+      };
+    });
+  const idle = await geometry();
+  const restartButton = game.getByRole("button", { name: "Restart" });
+  const actionPosition = await restartButton.boundingBox();
   await startRanked(input);
   const passage = (await game.locator("#game-passage").textContent())!;
   await replaceTyped(input, passage[0]);
   await expect(game.getByLabel("Global typing statistics")).toContainText(
     "1Global attempts",
   );
+  expect(await geometry()).toEqual(idle);
   await page.clock.fastForward(passage.length * 150);
   await replaceTyped(input, passage);
 
@@ -227,11 +246,19 @@ test("desktop results and the only retry button are centered above the passage",
   await expect(retry).toBeFocused();
   const field = (await input.boundingBox())!;
   const center = field.x + field.width / 2;
-  for (const item of [result, retry]) {
-    const box = (await item.boundingBox())!;
-    expect(box.x + box.width / 2).toBeCloseTo(center, 0);
-    expect(box.y + box.height).toBeLessThan(field.y);
-  }
+  const resultBox = (await result.boundingBox())!;
+  const retryBox = (await retry.boundingBox())!;
+  expect(resultBox.x + resultBox.width / 2).toBeCloseTo(center, 0);
+  expect(resultBox.y).toBeGreaterThanOrEqual(field.y);
+  expect(resultBox.y + resultBox.height).toBeLessThanOrEqual(
+    field.y + field.height,
+  );
+  expect(retryBox.y + retryBox.height).toBeLessThan(field.y);
+  expect(retryBox.x + retryBox.width).toBeCloseTo(
+    actionPosition!.x + actionPosition!.width,
+    0,
+  );
+  expect(await geometry()).toEqual(idle);
   await page.clock.resume();
   await game.screenshot({
     path: testInfo.outputPath("typing-desktop-result.png"),
@@ -248,11 +275,20 @@ test("a phone viewport can finish and retry a race with the native input", async
 
   const game = page.getByRole("region", { name: "Speed Type Test" });
   await expect(game.locator("[data-race-keyboard]")).toBeHidden();
-  await expect(game.getByText(/tab \+ enter to restart/i)).toBeHidden();
+  await expect(game.getByText(/tab \+ enter/i)).toBeHidden();
   const leaderboard = game.getByRole("complementary", { name: "Leaderboard" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   await expect(input).toBeEditable();
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
+  const phoneGeometry = () =>
+    game.evaluate((section) => {
+      const base = section.getBoundingClientRect();
+      const field = section
+        .querySelector("[data-race-window]")!
+        .getBoundingClientRect();
+      return [field.y - base.y, field.height, base.height].map(Math.round);
+    });
+  const idlePhone = await phoneGeometry();
   const fieldBox = (await input.boundingBox())!;
   const sidebarBox = (await leaderboard.boundingBox())!;
   expect(sidebarBox.y).toBeGreaterThan(fieldBox.y + fieldBox.height);
@@ -274,6 +310,7 @@ test("a phone viewport can finish and retry a race with the native input", async
   await expect(
     game.getByRole("status").getByText("100%", { exact: true }),
   ).toBeVisible();
+  expect(await phoneGeometry()).toEqual(idlePhone);
   const retry = game.getByRole("button", { name: "Try again" });
   await expect(retry).toBeFocused();
   await page.clock.resume();
@@ -543,7 +580,9 @@ test("first keystroke starts immediately and local result appears before verific
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   await expect(input).toBeEditable();
-  await expect(game.getByText("Across all visitors")).toBeVisible();
+  await expect(
+    game.getByText("Updated live across all visitors"),
+  ).toBeVisible();
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
   await input.click();
   await expect(input).toBeEditable();
