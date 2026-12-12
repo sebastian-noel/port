@@ -16,9 +16,10 @@ type StartResponse = {
 type FinishResponse = { result: RankedResult; state: LiveTypingState | null };
 type ClaimResponse = { claim: string; state: LiveTypingState | null };
 type Batch = { sequence: number; edits: TypingEdit[] };
+type Prepared = { passage: string; requestId: string; ticket: string };
 type Active = {
-  attempt: RankedAttempt;
-  start: number;
+  accepted?: Promise<RankedAttempt>;
+  serverStart: number;
   deadline: number;
   edits: TypingEdit[];
   batches: Batch[];
@@ -63,19 +64,15 @@ export function useRankedTyping() {
   const [live, setLive] = useState<LiveTypingState | null>(null);
   const [stale, setStale] = useState(false);
   const [phase, setPhase] = useState<
-    | "ready"
-    | "starting"
-    | "countdown"
-    | "running"
-    | "verifying"
-    | "finished"
-    | "finish-error"
+    "ready" | "running" | "verifying" | "finished" | "finish-error"
   >("ready");
   const [error, setError] = useState("");
   const [result, setResult] = useState<RankedResult | null>(null);
   const [claimStatus, setClaimStatus] = useState("");
   const active = useRef<Active | null>(null);
-  const pendingStart = useRef<string | null>(null);
+  const [prepared, setPrepared] = useState<Prepared | null>(null);
+  const offer = useRef<Prepared | null>(null);
+  const preparing = useRef(false);
   const busy = useRef(false);
   const currentPhase = useRef(phase);
   const visible = useRef(false);
@@ -90,18 +87,35 @@ export function useRankedTyping() {
     currentPhase.current = next;
     setPhase(next);
   }
+  const prepare = useCallback(async () => {
+    if (preparing.current || offer.current || currentPhase.current !== "ready")
+      return;
+    preparing.current = true;
+    try {
+      const next = await request<Prepared>("prepare", {});
+      offer.current = next;
+      setPrepared(next);
+      setError("");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      preparing.current = false;
+    }
+  }, []);
   const refresh = useCallback(async () => {
     if (refreshing.current) return;
     refreshing.current = true;
     try {
-      applyState(await request<LiveTypingState>("state"));
+      const next = await request<LiveTypingState>("state");
+      applyState(next);
+      if (next.available) void prepare();
       setStale(false);
     } catch {
       setStale(true);
     } finally {
       refreshing.current = false;
     }
-  }, [applyState]);
+  }, [applyState, prepare]);
 
   useEffect(() => {
     const section = document.getElementById("typing-game");
@@ -138,10 +152,17 @@ export function useRankedTyping() {
   const drain = useCallback((race: Active) => {
     if (race.draining) return race.draining;
     const work = async () => {
+      const attempt = await race.accepted!;
       while (race.batches.length && active.current === race) {
         const batch = race.batches[0];
+        // Never send a client timestamp ahead of the server's accepted start.
+        const delay =
+          race.serverStart + batch.edits.at(-1)!.elapsedMs - performance.now();
+        if (delay > 0)
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        if (active.current !== race) return;
         await request("batch", {
-          attemptId: race.attempt.attempt_id,
+          attemptId: attempt.attempt_id,
           ...batch,
         });
         race.batches.shift();
@@ -168,86 +189,101 @@ export function useRankedTyping() {
     return () => clearInterval(interval);
   }, [drain]);
 
-  async function start(
-    onAccepted: (attempt: RankedAttempt, startedAt: number) => void,
-  ) {
-    if (busy.current) return;
-    busy.current = true;
-    const previous = currentPhase.current;
-    move("starting");
+  function start(startedAt: number) {
+    const prompt = offer.current;
+    if (!prompt || currentPhase.current !== "ready" || busy.current)
+      return false;
+    offer.current = null;
+    setPrepared(null);
+    setResult(null);
+    setClaimStatus("");
     setError("");
-    try {
-      // Keep the same request key after a lost response, not after an accepted race.
-      pendingStart.current ??= crypto.randomUUID();
-      const response = await request<StartResponse>("start", {
-        requestId: pendingStart.current,
-      });
-      pendingStart.current = null;
-      const now = performance.now();
-      const startsAt =
-        now + Date.parse(response.attempt.starts_at) - response.serverNow;
-      const deadline =
-        now + Date.parse(response.attempt.deadline_at) - response.serverNow;
-      const race: Active = {
-        attempt: response.attempt,
-        start: startsAt,
-        deadline,
-        edits: [],
-        batches: [],
-        sequence: 0,
-        draining: null,
-      };
-      active.current = race;
-      setResult(null);
-      setClaimStatus("");
+    const race: Active = {
+      serverStart: startedAt,
+      deadline: startedAt + 120000,
+      edits: [],
+      batches: [],
+      sequence: 0,
+      draining: null,
+    };
+    active.current = race;
+    move("running");
+    race.accepted = (async () => {
+      const body = { requestId: prompt.requestId, ticket: prompt.ticket };
+      let response: StartResponse;
+      try {
+        response = await request<StartResponse>("start", body);
+      } catch (err) {
+        if (err instanceof RequestError && err.status < 500) throw err;
+        response = await request<StartResponse>("start", body);
+      }
+      if (response.attempt.passage !== prompt.passage)
+        throw new Error("passage mismatch");
+      race.serverStart =
+        performance.now() +
+        Date.parse(response.attempt.starts_at) -
+        response.serverNow;
+      race.deadline =
+        startedAt +
+        Date.parse(response.attempt.deadline_at) -
+        Date.parse(response.attempt.starts_at);
       if (response.state) {
         applyState(response.state);
         setStale(false);
       } else void refresh();
-      onAccepted(response.attempt, startsAt);
-      move(startsAt > performance.now() ? "countdown" : "running");
-      // The timer only opens input; the server owns the actual timing window.
-      window.setTimeout(
-        () => {
-          if (active.current === race && currentPhase.current === "countdown")
-            move("running");
-        },
-        Math.max(0, startsAt - performance.now()),
-      );
-      window.setTimeout(
-        () => {
-          if (
-            active.current === race &&
-            (currentPhase.current === "running" ||
-              currentPhase.current === "countdown")
-          ) {
-            move("verifying");
-            void request<FinishResponse>("abandon", {
-              attemptId: race.attempt.attempt_id,
-            })
-              .then((answer) => {
-                if (active.current !== race) return;
-                setResult(answer.result);
-                if (answer.state) applyState(answer.state);
-                move("finished");
-              })
-              .catch(() => {
-                if (active.current === race) {
-                  setError("Time expired. Reconnect to recover your result.");
-                  move("finish-error");
-                }
-              });
-          }
-        },
-        Math.max(0, deadline - performance.now()),
-      );
+      return response.attempt;
+    })();
+    void race.accepted.catch((err) => {
+      if (active.current === race) {
+        setError(message(err));
+        move("finish-error");
+      }
+    });
+    window.setTimeout(() => {
+      if (active.current !== race || currentPhase.current !== "running") return;
+      move("verifying");
+      void race
+        .accepted!.then((attempt) =>
+          request<FinishResponse>("abandon", { attemptId: attempt.attempt_id }),
+        )
+        .then((answer) => {
+          if (active.current !== race) return;
+          setResult(answer.result);
+          if (answer.state) applyState(answer.state);
+          move("finished");
+        })
+        .catch((err) => {
+          if (active.current !== race) return;
+          setError(message(err));
+          move("finish-error");
+        });
+    }, 120000);
+    return true;
+  }
+
+  async function restart() {
+    if (busy.current) return;
+    busy.current = true;
+    const race = active.current;
+    active.current = null;
+    try {
+      if (race && currentPhase.current !== "finished") {
+        const attempt = await race.accepted!.catch(() => null);
+        if (attempt) {
+          const answer = await request<FinishResponse>("abandon", {
+            attemptId: attempt.attempt_id,
+          });
+          if (answer.state) applyState(answer.state);
+        }
+      }
     } catch (err) {
-      if (err instanceof RequestError && err.status < 500)
-        pendingStart.current = null;
       setError(message(err));
-      move(previous === "starting" ? "ready" : previous);
     } finally {
+      setResult(null);
+      setClaimStatus("");
+      move("ready");
       busy.current = false;
+      void prepare();
     }
   }
 
@@ -286,6 +322,7 @@ export function useRankedTyping() {
     move("verifying");
     setError("");
     try {
+      const attempt = await race.accepted!;
       seal(race);
       try {
         await drain(race);
@@ -296,7 +333,7 @@ export function useRankedTyping() {
         )
           throw err;
         const answer = await request<FinishResponse>("abandon", {
-          attemptId: race.attempt.attempt_id,
+          attemptId: attempt.attempt_id,
         });
         setResult(answer.result);
         if (answer.state) applyState(answer.state);
@@ -308,13 +345,13 @@ export function useRankedTyping() {
       let answer: FinishResponse;
       try {
         answer = await request<FinishResponse>("finish", {
-          attemptId: race.attempt.attempt_id,
+          attemptId: attempt.attempt_id,
         });
       } catch (err) {
         if (!(err instanceof RequestError) || ![409, 422].includes(err.status))
           throw err;
         answer = await request<FinishResponse>("abandon", {
-          attemptId: race.attempt.attempt_id,
+          attemptId: attempt.attempt_id,
         });
       }
       if (active.current !== race) return;
@@ -337,8 +374,9 @@ export function useRankedTyping() {
     if (!race || busy.current) return;
     busy.current = true;
     try {
+      const attempt = await race.accepted!;
       const answer = await request<ClaimResponse>("claim", {
-        attemptId: race.attempt.attempt_id,
+        attemptId: attempt.attempt_id,
         initials,
       });
       setClaimStatus(
@@ -362,7 +400,9 @@ export function useRankedTyping() {
     error,
     result,
     claimStatus,
+    prepared,
     start,
+    restart,
     record,
     finish,
     claim,

@@ -148,3 +148,19 @@ export function meetsTypingWin(
     correct * 100 >= winAccuracy * total
   );
 }
+
+// Submitted incorrect words earn no WPM credit, including their separator.
+export function lostWordCredit(
+  target: string[],
+  typed: string[],
+  finished = false,
+) {
+  const submitted = finished ? target.length : typed.length - 1;
+  return target.reduce(
+    (lost, word, index) =>
+      index < submitted && typed[index] !== word
+        ? lost + word.length + Number(index < target.length - 1)
+        : lost,
+    0,
+  );
+}

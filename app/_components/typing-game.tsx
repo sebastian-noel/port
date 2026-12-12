@@ -3,7 +3,6 @@
 import {
   type CSSProperties,
   memo,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -14,10 +13,10 @@ import {
   scoreWpm,
   ghostWpm,
   initialPassage,
+  lostWordCredit,
   isPassageComplete,
   makePassageFromText,
   normalizeTypingInput,
-  shufflePassages,
 } from "../_lib/typing-race";
 import { typingPassages } from "../_content/typing-passages";
 import { typingEdit } from "../_lib/ranked-typing-contract";
@@ -121,18 +120,17 @@ export function TypingGame() {
   const currentRound = useRef(round);
   const ranked = useRankedTyping();
   const [initials, setInitials] = useState("");
-  const [countdown, setCountdown] = useState(3);
-
-  useEffect(() => {
-    // Shuffle in the browser so a cached server page never fixes the order.
+  useLayoutEffect(() => {
+    if (!ranked.prepared) return;
+    const prepared = ranked.prepared;
     const frame = requestAnimationFrame(() => {
-      const [first] = shufflePassages();
-      const next = newRound(typingPassages[first]);
+      const next = newRound(prepared.passage);
       currentRound.current = next;
       setRound(next);
+      setInitials("");
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [ranked.prepared]);
   const [draft, setDraft] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const composing = useRef(false);
@@ -152,7 +150,13 @@ export function TypingGame() {
   const layoutKey = extras.join(",");
   const finished = ranked.phase === "finished";
   const running = ranked.phase === "running";
-  const started = ranked.phase === "countdown" || running;
+  const started = running;
+  const ready =
+    ranked.phase === "ready" &&
+    !!ranked.prepared &&
+    round.passage === ranked.prepared.passage &&
+    !!ranked.live?.available &&
+    !ranked.stale;
   const checking = ranked.phase === "verifying";
   const activeWordIndex = Math.min(typed.length, passage.words.length) - 1;
   const result = ranked.result;
@@ -216,17 +220,6 @@ export function TypingGame() {
     if (finished) actionRef.current?.focus();
   }, [finished]);
 
-  useEffect(() => {
-    if (ranked.phase !== "countdown" || round.startedAt === null) return;
-    const start = round.startedAt;
-    const tick = () =>
-      setCountdown(
-        Math.max(1, Math.min(3, Math.ceil((start - performance.now()) / 1000))),
-      );
-    const timer = window.setInterval(tick, 50);
-    return () => clearInterval(timer);
-  }, [ranked.phase, round.startedAt]);
-
   function updateRound(next: Round) {
     currentRound.current = next;
     setRound(next);
@@ -235,27 +228,21 @@ export function TypingGame() {
   function restart() {
     composing.current = false;
     setDraft(null);
+    updateRound(newRound(currentRound.current.passage));
+    void ranked.restart();
     inputRef.current?.focus();
-    void ranked.start((attempt, startedAt) => {
-      setInitials("");
-      setCountdown(
-        Math.max(
-          1,
-          Math.min(3, Math.ceil((startedAt - performance.now()) / 1000)),
-        ),
-      );
-      updateRound({ ...newRound(attempt.passage), startedAt });
-      inputRef.current?.focus();
-    });
   }
 
   function edit(value: string) {
-    const previous = currentRound.current;
-    if (!running || previous.startedAt === null || previous.finishedAt !== null)
-      return;
+    let previous = currentRound.current;
+    if ((!running && !ready) || previous.finishedAt !== null) return;
     const text = normalizeTypingInput(value);
     if (text === previous.text || text.length > 400) return;
     const now = performance.now();
+    if (previous.startedAt === null) {
+      if (!ranked.start(now)) return;
+      previous = { ...previous, startedAt: now };
+    }
     const words = text.split(" ");
     if (
       words.length > passage.words.length &&
@@ -263,7 +250,7 @@ export function TypingGame() {
     )
       return;
     const complete = isPassageComplete(passage.words, words);
-    const elapsedMs = Math.max(0, Math.floor(now - previous.startedAt));
+    const elapsedMs = Math.max(0, Math.floor(now - previous.startedAt!));
     const keys = countNewKeystrokes(previous.text, text, passage.words);
     if (!ranked.record(typingEdit(previous.text, text, elapsedMs))) return;
     updateRound({
@@ -290,33 +277,41 @@ export function TypingGame() {
             Speed Type Test
           </h2>
           <p>Can you beat me in a typing speed test?</p>
+          <p className={styles.rules}>
+            Match my average of <strong>100 WPM</strong> with at least{" "}
+            <strong>85% accuracy</strong> to win.
+          </p>
         </header>
 
-        <div
-          className={styles.globalStats}
-          aria-label="Global typing statistics"
-        >
-          {[
-            ["Global attempts", ranked.live?.attempts.toLocaleString()],
-            ["Global wins", ranked.live?.wins.toLocaleString()],
-            [
-              "Global win rate",
-              ranked.live ? ranked.live.winRate.toFixed(1) + "%" : undefined,
-            ],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <strong>{value ?? "—"}</strong>
-              <span>{label}</span>
-            </div>
-          ))}
-        </div>
-        <p className={styles.globalNote}>
-          Across all visitors, not just your session.
-        </p>
-        {ranked.stale && (
-          <p className={styles.connection}>Live statistics reconnecting…</p>
-        )}
         <div className={styles.layout}>
+          <aside className={styles.globalPanel} aria-labelledby="game-global">
+            <h3 id="game-global">Global stats</h3>
+            <p className={styles.globalNote}>Across all visitors</p>
+            <div
+              className={styles.globalStats}
+              aria-label="Global typing statistics"
+            >
+              {[
+                ["Global attempts", ranked.live?.attempts.toLocaleString()],
+                ["Global wins", ranked.live?.wins.toLocaleString()],
+                [
+                  "Global win rate",
+                  ranked.live
+                    ? ranked.live.winRate.toFixed(1) + "%"
+                    : undefined,
+                ],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <strong>{value ?? "—"}</strong>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+
+            {ranked.stale && (
+              <p className={styles.connection}>Live statistics reconnecting…</p>
+            )}
+          </aside>
           <div className={styles.race} data-finished={finished || undefined}>
             <p className="sr-only" id="game-passage">
               {passage.text}
@@ -326,27 +321,31 @@ export function TypingGame() {
                 <button
                   className={styles.startButton}
                   type="button"
-                  disabled={!ranked.live?.available || ranked.stale}
-                  onClick={restart}
+                  disabled={!ready}
+                  onClick={() => inputRef.current?.focus()}
                 >
-                  Start race
+                  {ready || !ranked.live?.available
+                    ? "Start typing"
+                    : "Loading passage…"}
                 </button>
               )}
-              {ranked.phase === "starting" && <span>Starting race…</span>}
-              {ranked.phase === "countdown" && (
-                <span
-                  className={styles.countdown}
-                  role="status"
-                  aria-label={`Race starts in ${countdown}`}
-                >
-                  {countdown}
-                </span>
-              )}
+              {running && <small>Race in progress</small>}
               {(finished || checking || ranked.phase === "finish-error") && (
                 <div className={styles.topResults}>
                   <div role="status" className={styles.result}>
                     {finished && (
                       <strong>{won ? "You won" : "Race lost"}</strong>
+                    )}
+                    {finished && !won && hasVerifiedScore && (
+                      <small>
+                        {wpm < 100 && accuracy < 85
+                          ? "Below both win thresholds"
+                          : wpm < 100
+                            ? "Below 100 WPM"
+                            : accuracy < 85
+                              ? "Below 85% accuracy"
+                              : "Result not eligible"}
+                      </small>
                     )}
                     {checking && <small>Verifying result…</small>}
                     {provisional && !checking && (
@@ -371,7 +370,7 @@ export function TypingGame() {
                     )}
                     {ranked.error && <small>{ranked.error}</small>}
                   </div>
-                  {(finished || provisional) && (
+                  {(finished || (checking && provisional)) && (
                     <button
                       ref={actionRef}
                       type="button"
@@ -384,6 +383,11 @@ export function TypingGame() {
                   {ranked.phase === "finish-error" && (
                     <button type="button" onClick={() => void ranked.finish()}>
                       Retry verification
+                    </button>
+                  )}
+                  {ranked.phase === "finish-error" && (
+                    <button type="button" onClick={restart}>
+                      Try again
                     </button>
                   )}
                 </div>
@@ -416,13 +420,20 @@ export function TypingGame() {
                       active={!finished && index === activeWordIndex}
                       submitted={index < activeWordIndex || finished}
                       showCaret={
-                        focused && running && index === activeWordIndex
+                        focused &&
+                        (running || ready) &&
+                        index === activeWordIndex
                       }
                     />
                   ))}
                   <TypingGhost
                     passage={passage.text}
                     layoutKey={layoutKey}
+                    lostCredit={lostWordCredit(
+                      passage.words,
+                      typed,
+                      round.finishedAt !== null,
+                    )}
                     startedAt={
                       started ||
                       checking ||
@@ -446,20 +457,20 @@ export function TypingGame() {
                 spellCheck={false}
                 inputMode="text"
                 maxLength={400}
-                disabled={!ranked.live?.available && ranked.phase === "ready"}
-                aria-disabled={!running}
+                readOnly={!running && !ready}
+                aria-disabled={!running && !ready}
                 tabIndex={finished ? -1 : undefined}
                 value={draft ?? round.text}
                 onChange={(event) => {
                   const value = event.currentTarget.value;
-                  if (composing.current && running) setDraft(value);
+                  if (composing.current && (running || ready)) setDraft(value);
                   else edit(value);
                 }}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
                 onPaste={(event) => event.preventDefault()}
                 onBeforeInput={(event) => {
-                  if (!running) event.preventDefault();
+                  if (!running && !ready) event.preventDefault();
                 }}
                 onDrop={(event) => event.preventDefault()}
                 onCompositionStart={() => {
@@ -477,7 +488,7 @@ export function TypingGame() {
               {!finished && !provisional && (
                 <span className={styles.pace}>
                   <i className={styles.ghostMark} aria-hidden="true" />
-                  {ghostWpm} WPM ghost · My average typing speed
+                  {ghostWpm} WPM pace caret
                 </span>
               )}
               {started && (
@@ -538,7 +549,7 @@ export function TypingGame() {
             aria-labelledby="game-leaderboard"
           >
             <h3 id="game-leaderboard">Leaderboard</h3>
-            {monthLabel && <p>{monthLabel}</p>}
+            <p className={styles.month}>{monthLabel || "Monthly rankings"}</p>
             {ranked.live?.entries.length ? (
               <ol className={styles.rankList}>
                 {ranked.live.entries.map((entry, index) => (
@@ -559,6 +570,9 @@ export function TypingGame() {
                   : "Connecting to leaderboard…"}
               </p>
             )}
+            <small className={styles.leaderNote}>
+              Top 10 verified wins · resets monthly
+            </small>
           </aside>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   type LiveTypingState,
@@ -12,6 +13,8 @@ import {
   checkOrigin,
   createSession,
   networkDigest,
+  passageTicket,
+  readPassageTicket,
   RankedError,
   sessionCookie,
   sessionDigest,
@@ -113,17 +116,44 @@ export async function POST(request: NextRequest, context: Context) {
       throw new RankedError("invalid_request", 400);
     const action = (await context.params).action;
     const digest = sessionDigest(token);
+    if (action === "prepare") {
+      const [prompt] = await typingRpc<
+        { rule_version: number; passage_id: string; passage: string }[]
+      >("typing_prepare", { p_session_digest: digest });
+      if (!prompt) throw new RankedError("ranked_starts_paused");
+      const requestId = randomUUID();
+      return json({
+        passage: prompt.passage,
+        requestId,
+        ticket: passageTicket(
+          digest,
+          prompt.rule_version,
+          prompt.passage_id,
+          requestId,
+        ),
+      });
+    }
     if (action === "start") {
       if (
         typeof body.requestId !== "string" ||
         !uuidPattern.test(body.requestId)
       )
         throw new RankedError("invalid_request", 400);
-      const rows = await typingRpc<RankedAttempt[]>("typing_ranked_start", {
-        p_session_digest: digest,
-        p_request_id: body.requestId,
-        p_network_digest: networkDigest(request),
-      });
+      const [rule, passageId] = readPassageTicket(
+        digest,
+        body.ticket,
+        body.requestId,
+      );
+      const rows = await typingRpc<RankedAttempt[]>(
+        "typing_ranked_start_prepared",
+        {
+          p_rule_version: rule,
+          p_passage_id: passageId,
+          p_session_digest: digest,
+          p_request_id: body.requestId,
+          p_network_digest: networkDigest(request),
+        },
+      );
       const latest = await optionalState();
       return json({ attempt: rows[0], serverNow: Date.now(), state: latest });
     }

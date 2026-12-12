@@ -472,3 +472,137 @@
 .topResults small {
   color: var(--muted);
 }
+
+/* Keep the race centered, with quieter context on either side. */
+.game {
+  padding-block: clamp(48px, 5.5vw, 88px);
+}
+.intro {
+  margin-block-end: clamp(28px, 3vw, 44px);
+}
+.intro .rules {
+  margin-top: 0.35rem;
+  font-size: 0.94rem;
+}
+.rules strong {
+  color: var(--on-canvas);
+  font-weight: 600;
+}
+.layout {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(54rem, 62vw)) minmax(
+      0,
+      1fr
+    );
+  gap: clamp(16px, 2.4vw, 36px);
+}
+.globalPanel {
+  grid-column: 1;
+  padding: 14px 14px 14px 0;
+  border-inline-end: 1px solid #a0c9e94d;
+}
+.globalPanel h3,
+.leaderboard h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 0 0 5px;
+  color: var(--on-canvas);
+}
+.globalNote {
+  text-align: start;
+  margin: 0 0 20px;
+  font-size: 0.85rem;
+}
+.globalStats {
+  display: grid;
+  justify-content: start;
+  gap: 18px;
+  text-align: start;
+  margin: 0;
+}
+.globalStats > div {
+  gap: 1px;
+}
+.globalStats strong {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.1;
+}
+.globalStats span {
+  font-size: 0.84rem;
+}
+.startSlot {
+  margin-bottom: 8px;
+  min-height: 40px;
+}
+.startButton {
+  min-height: 40px;
+  padding: 7px 16px;
+}
+.playfield {
+  outline-color: transparent;
+}
+.playfield:focus-within {
+  outline-color: var(--ghost);
+}
+.controls {
+  margin-top: 20px;
+  gap: 8px 16px;
+}
+.leaderboard {
+  padding-block: 14px;
+}
+.rankList {
+  gap: 0;
+  margin-block: 14px;
+}
+.rankList li {
+  padding-block: 10px;
+  border-bottom: 1px solid #a0c9e922;
+  align-items: baseline;
+}
+.rankList li:first-child strong {
+  color: var(--ghost);
+}
+.leaderNote {
+  color: var(--muted);
+  display: block;
+  margin-top: 14px;
+  line-height: 1.4;
+  font-size: 0.78rem;
+}
+.topResults {
+  gap: 8px;
+  margin-bottom: 0;
+}
+.result {
+  gap: 6px;
+}
+.metrics {
+  gap: 12px 30px;
+}
+.metrics strong {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+}
+@media (max-width: 1199px) {
+  .layout {
+    grid-template-columns: minmax(0, 54rem);
+    row-gap: 24px;
+  }
+  .race {
+    grid-row: 1;
+  }
+  .globalPanel {
+    grid-column: 1;
+    padding: 16px 0 0;
+    border-inline-end: 0;
+    border-block-start: 1px solid #a0c9e94d;
+  }
+  .globalStats {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .leaderboard {
+    padding: 16px 0 0;
+  }
+}

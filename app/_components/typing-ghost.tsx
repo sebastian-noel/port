@@ -27,11 +27,13 @@ function readTrack(track: HTMLElement) {
 export function TypingGhost({
   passage,
   layoutKey,
+  lostCredit,
   startedAt,
   finishedAt,
 }: {
   passage: string;
   layoutKey: string;
+  lostCredit: number;
   startedAt: number | null;
   finishedAt: number | null;
 }) {
@@ -54,7 +56,7 @@ export function TypingGhost({
     function paint(now: number) {
       const elapsed = Math.max(0, (finishedAt ?? now) - start);
       const distance = Math.min(
-        (elapsed * ghostWpm * charactersPerWord) / 60_000,
+        (elapsed * ghostWpm * charactersPerWord) / 60_000 + lostCredit,
         passage.length,
       );
       const index = Math.floor(distance);
@@ -84,7 +86,7 @@ export function TypingGhost({
       cancelAnimationFrame(frame);
       resize.disconnect();
     };
-  }, [passage, layoutKey, startedAt, finishedAt]);
+  }, [passage, layoutKey, lostCredit, startedAt, finishedAt]);
 
   return (
     <span
