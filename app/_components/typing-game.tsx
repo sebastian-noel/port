@@ -325,6 +325,7 @@ export function TypingGame() {
                     : "Loading passage…"}
                 </button>
               )}
+              {ranked.phase === "preparing" && <small>Loading passage…</small>}
               {running && <small>Race in progress</small>}
               {(finished || checking || ranked.phase === "finish-error") && (
                 <div className={styles.topResults}>

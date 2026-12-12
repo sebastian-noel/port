@@ -64,7 +64,12 @@ export function useRankedTyping(onPrepared: (passage: string) => void) {
   const [live, setLive] = useState<LiveTypingState | null>(null);
   const [stale, setStale] = useState(false);
   const [phase, setPhase] = useState<
-    "ready" | "running" | "verifying" | "finished" | "finish-error"
+    | "ready"
+    | "preparing"
+    | "running"
+    | "verifying"
+    | "finished"
+    | "finish-error"
   >("ready");
   const [error, setError] = useState("");
   const [result, setResult] = useState<RankedResult | null>(null);
@@ -266,9 +271,11 @@ export function useRankedTyping(onPrepared: (passage: string) => void) {
     if (busy.current) return;
     busy.current = true;
     const race = active.current;
+    const previous = currentPhase.current;
     active.current = null;
+    move("preparing");
     try {
-      if (race && currentPhase.current !== "finished") {
+      if (race && previous !== "finished") {
         const attempt = await race.accepted!.catch(() => null);
         if (attempt) {
           const answer = await request<FinishResponse>("abandon", {
