@@ -257,7 +257,9 @@ export function TypingGame() {
       totalKeys: previous.totalKeys + keys.total,
       correctKeys: previous.correctKeys + keys.correct,
     });
-    if (complete) void ranked.finish();
+    if (complete) {
+      void ranked.finish();
+    }
   }
 
   return (

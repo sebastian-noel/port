@@ -67,8 +67,14 @@ export default async function Detail({ params }: Props) {
               className="detail-links study-top-links"
               aria-label="Project links"
             >
-              {entry.links.map((link) => (
-                <a className="text-link" href={link.href} key={link.href}>
+              {entry.links.map((link, index) => (
+                <a
+                  data-analytics="study-top"
+                  data-analytics-target={String(index)}
+                  className="text-link"
+                  href={link.href}
+                  key={link.href}
+                >
                   {link.label} <Icon name="external" />
                 </a>
               ))}
@@ -128,6 +134,8 @@ export default async function Detail({ params }: Props) {
                         {index > 0 ? ", " : ""}
                         {profile ? (
                           <a
+                            data-analytics="study-team"
+                            data-analytics-target={String(index)}
                             href={profile.href}
                             aria-label={`${name} on LinkedIn`}
                           >
@@ -231,8 +239,14 @@ export default async function Detail({ params }: Props) {
             !entry.visualStudy &&
             entry.links.length > 0 && (
               <nav className="detail-links" aria-label="Project links">
-                {entry.links.map((link) => (
-                  <a className="text-link" href={link.href} key={link.href}>
+                {entry.links.map((link, index) => (
+                  <a
+                    data-analytics="study-bottom"
+                    data-analytics-target={String(index)}
+                    className="text-link"
+                    href={link.href}
+                    key={link.href}
+                  >
                     {link.label} <Icon name="external" />
                   </a>
                 ))}
