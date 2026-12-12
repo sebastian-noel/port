@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  type CSSProperties,
   memo,
   useCallback,
   useLayoutEffect,
@@ -177,7 +176,7 @@ export function TypingGame() {
   const month = ranked.live?.month;
   const monthLabel = month
     ? new Date(month + "-15T12:00:00Z").toLocaleDateString("en-US", {
-        month: "long",
+        month: "short",
         year: "numeric",
         timeZone: "America/New_York",
       })
@@ -313,25 +312,24 @@ export function TypingGame() {
               {passage.text}
             </p>
             <div className={styles.startSlot}>
-              {ranked.phase === "ready" && (
-                <button
-                  className={styles.startButton}
-                  type="button"
-                  disabled={!ready}
-                  onClick={() => inputRef.current?.focus()}
-                >
-                  {ready || !ranked.live?.available
-                    ? "Start typing"
-                    : "Loading passage…"}
-                </button>
-              )}
-              {ranked.phase === "preparing" && <small>Loading passage…</small>}
-              {running && <small>Race in progress</small>}
               {(finished || checking || ranked.phase === "finish-error") && (
                 <div className={styles.topResults}>
                   <div role="status" className={styles.result}>
                     {finished && (
-                      <strong>{won ? "You won" : "Race lost"}</strong>
+                      <strong className={won ? styles.winTitle : undefined}>
+                        {won ? "You won" : "Race lost"}
+                        {won && (
+                          <span
+                            className={styles.winBurst}
+                            data-win-celebration=""
+                            aria-hidden="true"
+                          >
+                            {Array.from({ length: 8 }, (_, index) => (
+                              <i key={index} />
+                            ))}
+                          </span>
+                        )}
+                      </strong>
                     )}
                     {finished && !won && hasVerifiedScore && (
                       <small>
@@ -389,14 +387,31 @@ export function TypingGame() {
                   )}
                 </div>
               )}
-              {ranked.phase === "ready" && !ranked.live?.available && (
-                <small>Ranked races are temporarily unavailable.</small>
-              )}
             </div>
-            <div
-              className={styles.playfield}
-              style={{ "--line-width": passage.widest } as CSSProperties}
-            >
+            {!finished && !provisional && (
+              <div className={styles.raceHeader}>
+                <span className={styles.pace}>
+                  <i className={styles.ghostMark} aria-hidden="true" />
+                  {ghostWpm} WPM pace caret
+                </span>
+                <span className={styles.racePrompt}>
+                  {running
+                    ? "Race in progress"
+                    : ready || !ranked.live?.available
+                      ? "Start typing"
+                      : "Loading passage…"}
+                </span>
+                <small className={styles.restartHint}>
+                  <kbd>Tab</kbd> + <kbd>Enter</kbd> to restart
+                </small>
+              </div>
+            )}
+            {ranked.phase === "ready" && !ranked.live?.available && (
+              <p className={styles.connection}>
+                Ranked races are temporarily unavailable.
+              </p>
+            )}
+            <div className={styles.playfield}>
               <div
                 ref={windowRef}
                 className={styles.passageWindow}
@@ -482,12 +497,6 @@ export function TypingGame() {
             </div>
             <TypingKeyboard gameRef={gameRef} />
             <div className={styles.controls}>
-              {!finished && !provisional && (
-                <span className={styles.pace}>
-                  <i className={styles.ghostMark} aria-hidden="true" />
-                  {ghostWpm} WPM pace caret
-                </span>
-              )}
               {started && (
                 <button ref={actionRef} type="button" onClick={restart}>
                   Restart
@@ -533,20 +542,16 @@ export function TypingGame() {
               {ranked.claimStatus && (
                 <small role="status">{ranked.claimStatus}</small>
               )}
-              {started || ranked.phase === "ready" ? (
-                <small className={styles.restartHint}>
-                  Press <kbd>Tab</kbd> then <kbd>Enter</kbd> to restart while
-                  typing.
-                </small>
-              ) : null}
             </div>
           </div>
           <aside
             className={styles.leaderboard}
             aria-labelledby="game-leaderboard"
           >
-            <h3 id="game-leaderboard">Leaderboard</h3>
-            <p className={styles.month}>{monthLabel || "Monthly rankings"}</p>
+            <div className={styles.leaderHeader}>
+              <h3 id="game-leaderboard">Leaderboard</h3>
+              <p className={styles.month}>{monthLabel || "Monthly"}</p>
+            </div>
             {ranked.live?.entries.length ? (
               <ol className={styles.rankList}>
                 {ranked.live.entries.map((entry, index) => (
@@ -567,9 +572,6 @@ export function TypingGame() {
                   : "Connecting to leaderboard…"}
               </p>
             )}
-            <small className={styles.leaderNote}>
-              Top 10 verified wins · resets monthly
-            </small>
           </aside>
         </div>
       </div>

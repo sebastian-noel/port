@@ -66,7 +66,7 @@
   max-height: 3lh;
   overflow: hidden;
   font:
-    min(1.75rem, calc(100cqi / (var(--line-width) * 0.64))) / 1.62 ui-monospace,
+    clamp(1.2rem, 2.1cqi + 0.4rem, 1.75rem) / 1.62 ui-monospace,
     "Cascadia Code",
     "Liberation Mono",
     monospace;
@@ -239,7 +239,6 @@
   font: inherit;
 }
 
-.startButton,
 .controls button,
 .topResults button {
   flex-shrink: 0;
@@ -250,15 +249,6 @@
   color: var(--on-canvas);
   font-size: 1rem;
   transition: background-color 140ms ease;
-}
-
-.startButton {
-  background: var(--ghost);
-  color: var(--canvas);
-}
-
-.startButton:hover {
-  background: var(--on-canvas);
 }
 
 .controls button:hover,
@@ -360,7 +350,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .startButton,
   .controls button,
   .topResults button,
   .keycap {
@@ -401,7 +390,6 @@
   align-self: center;
 }
 
-.startButton:disabled,
 .controls button:disabled,
 .topResults button:disabled {
   opacity: 0.5;
@@ -490,7 +478,7 @@
 }
 .layout {
   align-items: start;
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(54rem, 62vw)) minmax(
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(54rem, 56vw)) minmax(
       0,
       1fr
     );
@@ -536,10 +524,6 @@
   margin-bottom: 8px;
   min-height: 40px;
 }
-.startButton {
-  min-height: 40px;
-  padding: 7px 16px;
-}
 .playfield {
   outline-color: transparent;
 }
@@ -564,13 +548,6 @@
 }
 .rankList li:first-child strong {
   color: var(--ghost);
-}
-.leaderNote {
-  color: var(--muted);
-  display: block;
-  margin-top: 14px;
-  line-height: 1.4;
-  font-size: 0.78rem;
 }
 .topResults {
   gap: 8px;
@@ -611,5 +588,173 @@
   }
   .leaderboard {
     padding: 16px 0 0;
+  }
+}
+
+/* Keep the instructions next to the passage, not the keyboard. */
+.startSlot:empty,
+.controls:empty {
+  display: none;
+}
+.raceHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 0 8px;
+  margin-bottom: 10px;
+}
+.racePrompt {
+  color: var(--on-canvas);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+.pace,
+.restartHint {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.restartHint {
+  text-align: end;
+}
+.restartHint kbd {
+  padding: 2px 4px;
+  border: 1px solid #a0c9e94d;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.leaderHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 12px;
+}
+.leaderHeader h3 {
+  margin: 0;
+}
+.leaderHeader .month {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 0.78rem;
+}
+.controls button,
+.topResults button {
+  border: 1px solid #a0c9e94d;
+  border-radius: 8px;
+  background: #173650;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  min-height: 42px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.controls button:hover,
+.topResults button:hover {
+  border-color: var(--ghost);
+  background: #234663;
+}
+.controls button:focus-visible,
+.topResults button:focus-visible {
+  outline: 2px solid var(--ghost);
+  outline-offset: 3px;
+}
+.winTitle {
+  position: relative;
+  color: var(--ghost);
+  font-size: 1.3rem;
+  isolation: isolate;
+}
+.winBurst {
+  position: absolute;
+  inset: 50% 0 auto;
+  pointer-events: none;
+  z-index: -1;
+}
+.winBurst i {
+  position: absolute;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--ghost);
+  opacity: 0;
+  animation: win-tile 900ms cubic-bezier(0.15, 0.65, 0.25, 1) both;
+}
+.winBurst i:nth-child(1) {
+  --x: -90px;
+  --y: -26px;
+}
+.winBurst i:nth-child(2) {
+  --x: -72px;
+  --y: 18px;
+  background: var(--player);
+}
+.winBurst i:nth-child(3) {
+  --x: -45px;
+  --y: -43px;
+}
+.winBurst i:nth-child(4) {
+  --x: -110px;
+  --y: 2px;
+}
+.winBurst i:nth-child(5) {
+  --x: 90px;
+  --y: -26px;
+}
+.winBurst i:nth-child(6) {
+  --x: 72px;
+  --y: 18px;
+  background: var(--player);
+}
+.winBurst i:nth-child(7) {
+  --x: 45px;
+  --y: -43px;
+}
+.winBurst i:nth-child(8) {
+  --x: 110px;
+  --y: 2px;
+}
+@keyframes win-tile {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  22% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(135deg) scale(0.65);
+  }
+}
+@media (max-width: 899px), (hover: none), (pointer: coarse) {
+  .raceHeader {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .restartHint {
+    display: none;
+  }
+  .racePrompt {
+    text-align: end;
+  }
+  .passageWindow {
+    font-size: clamp(1.2rem, 5vw, 1.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winBurst {
+    display: none;
+  }
+  .controls button,
+  .topResults button {
+    transition: none;
   }
 }

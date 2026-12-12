@@ -27,7 +27,7 @@ test("unconfigured database leaves the game unavailable rather than fabricated s
   await page.goto("/#typing-game");
   const game = page.getByRole("region", { name: "Speed Type Test" });
   await expect(
-    game.getByRole("button", { name: "Start typing" }),
+    game.getByRole("textbox", { name: "Type the passage" }),
   ).toBeDisabled();
   await expect(
     game.getByText("Ranked races are temporarily unavailable."),
