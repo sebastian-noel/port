@@ -4,6 +4,7 @@ import {
   analyticsCollecting,
   analyticsOrigin,
   analyticsRpc,
+  countryPermitted,
   validEvent,
 } from "../../_lib/analytics-server";
 
@@ -16,14 +17,30 @@ function empty(status = 204) {
   });
 }
 
+function eligible(request: NextRequest) {
+  return (
+    analyticsCollecting() &&
+    request.headers.get("host") === new URL(analyticsOrigin()!).host &&
+    countryPermitted(request.headers.get("x-vercel-ip-country")) &&
+    request.cookies.get(analyticsPreference)?.value !== "1" &&
+    request.headers.get("sec-gpc") !== "1" &&
+    request.headers.get("dnt") !== "1"
+  );
+}
+
+export function GET(request: NextRequest) {
+  return Response.json(
+    {
+      allowed:
+        request.headers.get("sec-fetch-site") === "same-origin" &&
+        eligible(request),
+    },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+
 export async function POST(request: NextRequest) {
-  if (
-    !analyticsCollecting() ||
-    request.headers.get("sec-gpc") === "1" ||
-    request.headers.get("dnt") === "1" ||
-    request.cookies.get(analyticsPreference)?.value === "1"
-  )
-    return empty();
+  if (!eligible(request)) return empty();
   if (
     request.headers.get("origin") !== analyticsOrigin() ||
     request.headers.get("sec-fetch-site") !== "same-origin"

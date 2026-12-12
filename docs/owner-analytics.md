@@ -15,7 +15,7 @@ create extension if not exists pg_cron;
 select cron.schedule('port-analytics-prune', '0 9 * * *', $$select public.port_analytics_prune();$$);
 ```
 
-Browser storage/access laws vary. No collection is enabled by default. Before turning it on, verify the applicable jurisdiction rules, privacy notice, and opt-out behavior, including hosting and processor practices. Where consent is required, keep collection disabled instead of enabling a banner-free collector. This is not a legal-compliance guarantee.
+Browser storage/access laws vary. No collection is enabled by default. The browser makes one nonblocking eligibility request per loaded document before generating analytics events. The server rejects unapproved or unknown countries using Vercel's country header; the code is not retained. This is a conservative geographic gate, not a determination of each visitor's legal jurisdiction. Before turning it on, verify the applicable jurisdiction rules, privacy notice, and opt-out behavior, including hosting and processor practices. Where consent is required, keep collection disabled instead of enabling a banner-free collector. This is not a legal-compliance guarantee.
 
 ## Rehearsal setup (no production writes)
 
@@ -28,6 +28,6 @@ Browser storage/access laws vary. No collection is enabled by default. Before tu
    - `PORT_OWNER_SESSION_SECRET`: random secret of at least 48 characters, generated securely and unique to this environment.
    - `ANALYTICS_SUPABASE_URL` and `ANALYTICS_SUPABASE_SERVICE_KEY`: isolated Supabase server credentials.
 4. Confirm owner sign-in, non-owner denial, logout, no-store headers, egress, scheduled pruning, and reports with synthetic data. Test public navigation with the collector blocked. Keep the sample traffic out of production.
-5. Once approved, explicitly enable both `PORT_ANALYTICS_ENABLED=true` (server kill switch) and `NEXT_PUBLIC_PORT_ANALYTICS_ENABLED=true` (build-time browser switch), then redeploy. Leaving either unset prevents collection. A server kill-switch deployment stops writes even from an older client. Separately configure production with its own OAuth app, database, and signing secret only after release/migration approval.
+5. Once approved, set `PORT_ANALYTICS_ALLOWED_COUNTRIES` to the comma-separated ISO country codes reviewed for banner-free collection (proposed initial scope: `US`; leave unset until reviewed). Explicitly enable both `PORT_ANALYTICS_ENABLED=true` (server kill switch) and `NEXT_PUBLIC_PORT_ANALYTICS_ENABLED=true` (build-time browser switch), then redeploy. Leaving either unset prevents collection. A server kill-switch deployment stops writes even from an older client. Separately configure production with its own OAuth app, database, and signing secret only after release/migration approval.
 
 To revoke existing owner sessions, rotate the session secret. Change the owner allowlist only with deliberate, verified account ownership. Use the owner dashboard only on the configured origin.

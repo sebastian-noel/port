@@ -17,8 +17,24 @@ export function analyticsOrigin() {
   }
 }
 
+export function permittedCountries() {
+  return (process.env.PORT_ANALYTICS_ALLOWED_COUNTRIES ?? "")
+    .split(",")
+    .map((country) => country.trim())
+    .filter((country) => /^[A-Z]{2}$/.test(country));
+}
+
 export function analyticsCollecting() {
-  return process.env.PORT_ANALYTICS_ENABLED === "true" && !!analyticsOrigin();
+  return (
+    process.env.PORT_ANALYTICS_ENABLED === "true" &&
+    !!analyticsOrigin() &&
+    permittedCountries().length > 0
+  );
+}
+
+export function countryPermitted(country: string | null) {
+  // Use the hosting proxy's coarse country solely to limit collection; never store it.
+  return !!country && permittedCountries().includes(country);
 }
 
 export function validEvent(input: unknown): input is AnalyticsEvent {

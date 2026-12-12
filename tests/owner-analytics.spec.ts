@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { validEvent } from "../app/_lib/analytics-server";
+import { countryPermitted, validEvent } from "../app/_lib/analytics-server";
 import { isOwner, ownerSession } from "../app/_lib/analytics-auth";
 
 const view = {
@@ -113,4 +113,76 @@ test("on-site buttons identify their exact placement and privacy controls are ac
   await expect(
     page.locator('a[data-analytics="study-top"][href*="github.com"]'),
   ).toHaveCount(1);
+});
+
+test("country allowlist denies unapproved and missing countries", () => {
+  const old = process.env.PORT_ANALYTICS_ALLOWED_COUNTRIES;
+  try {
+    process.env.PORT_ANALYTICS_ALLOWED_COUNTRIES = "US";
+    expect(countryPermitted("US")).toBe(true);
+    expect(countryPermitted("DE")).toBe(false);
+    expect(countryPermitted(null)).toBe(false);
+  } finally {
+    if (old === undefined) delete process.env.PORT_ANALYTICS_ALLOWED_COUNTRIES;
+    else process.env.PORT_ANALYTICS_ALLOWED_COUNTRIES = old;
+  }
+});
+
+test("collector failure does not block links and opt-out suppresses beacons", async ({
+  page,
+}) => {
+  test.skip(
+    process.env.NEXT_PUBLIC_PORT_ANALYTICS_ENABLED !== "true",
+    "analytics client enabled only in isolated CI",
+  );
+  const observed: unknown[][] = [];
+  await page.route("**/api/analytics", async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: { allowed: true } });
+      return;
+    }
+    observed.push(route.request().postDataJSON());
+    await route.abort();
+  });
+  await page.goto("/");
+  await expect
+    .poll(() =>
+      observed
+        .flat()
+        .some((event) => (event as typeof view).kind === "page_view"),
+    )
+    .toBe(true);
+  await page
+    .getByRole("link", { name: "Projects", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect
+    .poll(() =>
+      observed
+        .flat()
+        .some((event) => (event as typeof view).path === "/projects"),
+    )
+    .toBe(true);
+  await page
+    .locator('a[data-analytics="catalog"][href="/projects/permanence"]')
+    .click();
+  await expect(page).toHaveURL(/\/projects\/permanence$/);
+  await expect
+    .poll(() =>
+      observed
+        .flat()
+        .some((event) => (event as typeof view).kind === "case_study_click"),
+    )
+    .toBe(true);
+  await page.goto("/privacy");
+  await page.getByRole("button", { name: "Opt out of analytics" }).click();
+  await expect(
+    page.getByText("Analytics is disabled in this browser."),
+  ).toBeVisible();
+  await page.waitForTimeout(1500);
+  const before = observed.length;
+  await page.goto("/about");
+  await page.waitForTimeout(1500);
+  expect(observed.length).toBe(before);
 });

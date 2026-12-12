@@ -14,10 +14,10 @@ export default function Privacy() {
         <h1>Privacy</h1>
       </header>
       <p>
-        When analytics is enabled, this portfolio uses first-party aggregate
-        statistics to understand which pages and links are useful and how
-        visitors interact with the typing challenge. Analytics is optional and
-        can be turned off below.
+        In locations where analytics is enabled, this portfolio uses first-party
+        aggregate statistics to understand which pages and links are useful and
+        how visitors interact with the typing challenge. Analytics is optional
+        and can be turned off below.
       </p>
       <p>
         Counts include public page views, button placement, case-study opens,
@@ -30,8 +30,10 @@ export default function Privacy() {
       <p>
         The ranked typing game uses its own session and anti-abuse mechanisms to
         operate the competition. Analytics does not read or join that session.
-        Hosting and database providers process requests to deliver this site;
-        external links and embedded media have their own privacy practices.
+        The hosting platform supplies a coarse country code to restrict
+        collection to approved locations; analytics does not retain it. Hosting
+        and database providers process requests to deliver this site; external
+        links and embedded media have their own privacy practices.
       </p>
       <AnalyticsPreference />
       <p>

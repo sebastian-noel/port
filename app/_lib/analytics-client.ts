@@ -9,18 +9,37 @@ import {
 } from "./analytics-contract";
 
 let participated = false;
+let eligibility: Promise<boolean> | undefined;
+
+function checkEligibility() {
+  eligibility ??= fetch("/api/analytics", {
+    cache: "no-store",
+    credentials: "same-origin",
+    signal: AbortSignal.timeout(4000),
+  })
+    .then(
+      async (response) =>
+        response.ok && (await response.json()).allowed === true,
+    )
+    .catch(() => false);
+  return eligibility;
+}
 let queue: AnalyticsEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 export function optedOut() {
-  return (
-    navigator.doNotTrack === "1" ||
-    (navigator as Navigator & { globalPrivacyControl?: boolean })
-      .globalPrivacyControl === true ||
-    document.cookie
-      .split(";")
-      .some((part) => part.trim() === analyticsPreference + "=1")
-  );
+  try {
+    return (
+      navigator.doNotTrack === "1" ||
+      (navigator as Navigator & { globalPrivacyControl?: boolean })
+        .globalPrivacyControl === true ||
+      document.cookie
+        .split(";")
+        .some((part) => part.trim() === analyticsPreference + "=1")
+    );
+  } catch {
+    return true;
+  }
 }
 
 export function flushAnalytics() {
@@ -52,23 +71,29 @@ export function flushAnalytics() {
 
 export function track(kind: EventKind, placement = "", target = "") {
   if (!analyticsEnabled || typeof window === "undefined") return;
+  const path = window.location.pathname;
+  if (!publicPath(path) || optedOut()) return;
+  // Check deployment and jurisdiction eligibility once per loaded document before collecting.
   try {
-    const path = window.location.pathname;
-    if (!publicPath(path) || optedOut()) return;
-    queue.push({
-      id: crypto.randomUUID(),
-      kind,
-      path,
-      placement,
-      target,
-      device: window.matchMedia("(max-width: 767px)").matches
-        ? "mobile"
-        : "desktop",
-    });
-    if (queue.length >= 12) flushAnalytics();
-    else timer ??= setTimeout(flushAnalytics, 1200);
+    void checkEligibility()
+      .then((allowed) => {
+        if (!allowed || optedOut()) return;
+        queue.push({
+          id: crypto.randomUUID(),
+          kind,
+          path,
+          placement,
+          target,
+          device: window.matchMedia("(max-width: 767px)").matches
+            ? "mobile"
+            : "desktop",
+        });
+        if (placement || queue.length >= 12) flushAnalytics();
+        else timer ??= setTimeout(flushAnalytics, 1200);
+      })
+      .catch(() => {});
   } catch {
-    // Blocked or unavailable browser APIs are not a user-facing error.
+    // Older or restricted browser APIs must never affect the interaction.
   }
 }
 
