@@ -580,7 +580,9 @@ test("first keystroke starts immediately and local result appears before verific
   const game = page.getByRole("region", { name: "Speed Type Test" });
   const input = game.getByRole("textbox", { name: "Type the passage" });
   await expect(input).toBeEditable();
-  await expect(game.getByText("Across all visitors")).toBeVisible();
+  await expect(
+    game.getByText("Updated live across all visitors"),
+  ).toBeVisible();
   await page.clock.pauseAt(new Date("2026-12-10T12:01:00Z"));
   await input.click();
   await expect(input).toBeEditable();

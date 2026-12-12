@@ -275,14 +275,16 @@ export function TypingGame() {
           <p>Can you beat me in a typing speed test?</p>
           <p className={styles.rules}>
             Match my average of <strong>100 WPM</strong> with at least{" "}
-            <strong>85% accuracy</strong> to win.
+            <strong>85% accuracy</strong> to win
           </p>
         </header>
 
         <div className={styles.layout}>
           <aside className={styles.globalPanel} aria-labelledby="game-global">
-            <h3 id="game-global">Global stats</h3>
-            <p className={styles.globalNote}>Across all visitors</p>
+            <h3 id="game-global">Global Stats</h3>
+            <p className={styles.globalNote}>
+              Updated live across all visitors
+            </p>
             <div
               className={styles.globalStats}
               aria-label="Global typing statistics"
