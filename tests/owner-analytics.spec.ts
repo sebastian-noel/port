@@ -1,3 +1,6 @@
+import { NextRequest } from "next/server";
+import { GET, POST } from "../app/api/analytics/auth/[action]/route";
+import { ownerCookie, stateCookie } from "../app/_lib/analytics-auth";
 import { expect, test } from "@playwright/test";
 import { countryPermitted, validEvent } from "../app/_lib/analytics-server";
 import { isOwner, ownerSession } from "../app/_lib/analytics-auth";
@@ -193,4 +196,72 @@ test("collector failure does not block links and opt-out suppresses beacons", as
   await page.goto("/about");
   await page.waitForTimeout(1500);
   expect(observed.length).toBe(before);
+});
+
+test("GitHub callback issues a private cookie only for the configured owner", async () => {
+  const origin = "https://example.test";
+  const oldEnv = process.env;
+  const oldFetch = globalThis.fetch;
+  try {
+    process.env = {
+      ...oldEnv,
+      PORT_ANALYTICS_ORIGIN: origin,
+      PORT_OWNER_GITHUB_CLIENT_ID: "fixture",
+      PORT_OWNER_GITHUB_CLIENT_SECRET: "fixture",
+      PORT_OWNER_GITHUB_ID: "42",
+      PORT_OWNER_SESSION_SECRET: "x".repeat(50),
+    };
+    const ctx = (action: string) => ({ params: Promise.resolve({ action }) });
+    const headers = { host: "example.test" };
+    const login = await GET(
+      new NextRequest(origin + "/api/analytics/auth/login", { headers }),
+      ctx("login"),
+    );
+    const state = login.headers.get("set-cookie")!.split(";")[0];
+    expect(state.startsWith(stateCookie + "=")).toBe(true);
+    const query = new URL(login.headers.get("location")!).searchParams;
+    expect(query.get("code_challenge_method")).toBe("S256");
+    let identity = 43,
+      calls = 0;
+    globalThis.fetch = async (url) => {
+      calls++;
+      return Response.json(
+        String(url).includes("access_token")
+          ? { access_token: "synthetic" }
+          : { id: identity },
+      );
+    };
+    const callback = (value: string) =>
+      GET(
+        new NextRequest(
+          origin + "/api/analytics/auth/callback?code=example&state=" + value,
+          { headers: { ...headers, cookie: state } },
+        ),
+        ctx("callback"),
+      );
+    await callback("incorrect");
+    expect(calls).toBe(0);
+    const other = await callback(query.get("state")!);
+    expect(other.headers.get("set-cookie")).not.toContain(ownerCookie + "=");
+    identity = 42;
+    const owner = await callback(query.get("state")!);
+    expect(owner.headers.get("location")).toBe(origin + "/admin");
+    const session = owner.headers
+      .getSetCookie()
+      .find((value) => value.startsWith(ownerCookie + "="));
+    expect(session).toContain("HttpOnly");
+    expect(session).toContain("Secure");
+    expect(isOwner(session?.split(";")[0].split("=")[1])).toBe(true);
+    const logout = await POST(
+      new NextRequest(origin + "/api/analytics/auth/logout", {
+        method: "POST",
+        headers: { ...headers, origin },
+      }),
+      ctx("logout"),
+    );
+    expect(logout.headers.get("set-cookie")).toContain("Max-Age=0");
+  } finally {
+    process.env = oldEnv;
+    globalThis.fetch = oldFetch;
+  }
 });
