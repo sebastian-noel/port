@@ -472,3 +472,7 @@ and keep links to the Mentor and Outreach Member entries.
 ## 2026-12-12 ranked typing refinements
 
 Sebastian confirmed version two: at least 100 WPM and 85% accuracy before display rounding; calculate local completion estimates immediately, reconcile with verified server results, and enable Try again only after verification. Label counters as global, make the ghost visible at the first character, show a 3-2-1 countdown and place results and retry above the passage with a separated leaderboard. Lifetime totals remain; the monthly board uses the active rule version. [Issue #158](https://github.com/sebastian-noel/port/issues/158).
+
+### First-key ranked timing and layout
+
+Sebastian requested immediate first-letter timing and pace, focus-only outline, and clear 100 WPM / 85% win conditions. Incorrect submitted words advance the pace caret by lost credit. Global stats sit to the left and leaderboard to the right on desktop, stacked on smaller screens. Rule version three eliminates the countdown without changing scoring; lifetime counts are preserved.

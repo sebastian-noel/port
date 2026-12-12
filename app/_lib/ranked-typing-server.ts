@@ -121,3 +121,42 @@ export async function typingRpc<T>(
   }
   return response.json() as Promise<T>;
 }
+
+// A prepared passage is bound to the signed browser session, not chosen by the client.
+export function passageTicket(
+  session: string,
+  rule: number,
+  passageId: string,
+  requestId: string,
+) {
+  const payload = Buffer.from(
+    JSON.stringify([rule, passageId, requestId]),
+  ).toString("base64url");
+  return payload + "." + digest("passage:" + session + ":" + payload);
+}
+
+export function readPassageTicket(
+  session: string,
+  ticket: unknown,
+  requestId: string,
+): [number, string] {
+  if (
+    typeof ticket !== "string" ||
+    !/^[A-Za-z0-9_-]{1,256}\.[a-f0-9]{64}$/.test(ticket)
+  )
+    throw new RankedError("invalid_request", 400);
+  const [payload, signature] = ticket.split(".");
+  if (
+    !timingSafeEqual(
+      Buffer.from(signature, "hex"),
+      Buffer.from(digest("passage:" + session + ":" + payload), "hex"),
+    )
+  )
+    throw new RankedError("invalid_request", 400);
+  const [rule, passage, assignedRequest] = JSON.parse(
+    Buffer.from(payload, "base64url").toString(),
+  );
+  if (assignedRequest !== requestId)
+    throw new RankedError("invalid_request", 400);
+  return [rule, passage];
+}

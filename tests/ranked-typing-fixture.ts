@@ -16,7 +16,7 @@ export async function mockRankedTyping(
   page: Page,
   options: {
     available?: boolean;
-    countdown?: number;
+    startDelayMs?: number;
     finishDelayMs?: number;
   } = {},
 ) {
@@ -36,6 +36,8 @@ export async function mockRankedTyping(
   let result: RankedResult | null = null;
   let edits: TypingEdit[] = [];
   let sequence = 0;
+  let preparedIndex = 0;
+  const offers = new Map<string, [string, string]>();
   const requests = new Map<string, RankedAttempt>();
   await page.route("**/api/typing/*", async (route) => {
     state.observedAt = Date.now();
@@ -44,6 +46,12 @@ export async function mockRankedTyping(
     const reply = (json: unknown, status = 200) =>
       route.fulfill({ status, json });
     if (action === "state") return reply(state);
+    if (action === "prepare") {
+      const requestId = crypto.randomUUID();
+      const [id, passage] = passages[preparedIndex++ % passages.length];
+      offers.set(requestId, [id, passage]);
+      return reply({ requestId, ticket: requestId, passage });
+    }
     if (action === "start") {
       if (!state.available)
         return reply({ error: "ranked_starts_paused" }, 503);
@@ -54,11 +62,11 @@ export async function mockRankedTyping(
         state.pending--;
         state.losses++;
       }
-      const [passageId, passage] = passages[state.attempts % passages.length];
-      const start = now + (options.countdown ?? 0);
+      const [passageId, passage] = offers.get(body.requestId)!;
+      const start = now;
       active = {
         attempt_id: crypto.randomUUID(),
-        rule_version: 2,
+        rule_version: 3,
         passage_id: passageId,
         passage,
         starts_at: new Date(start).toISOString(),
@@ -73,7 +81,11 @@ export async function mockRankedTyping(
       state.attempts++;
       state.pending++;
       state.winRate = (100 * state.wins) / state.attempts;
-      return reply({ attempt: active, serverNow: now, state });
+      if (options.startDelayMs)
+        await new Promise((resolve) =>
+          setTimeout(resolve, options.startDelayMs),
+        );
+      return reply({ attempt: active, serverNow: Date.now(), state });
     }
     if (!active || body.attemptId !== active.attempt_id)
       return reply({ error: "attempt_not_found" }, 404);

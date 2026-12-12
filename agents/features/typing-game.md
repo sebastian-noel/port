@@ -6,7 +6,7 @@ Sebastian confirmed on December 11 that every accepted race is ranked. No practi
 
 ## Experience
 
-Title the challenge “Speed Type Test.” Ask “Can you beat me in a typing speed test?” and identify the 100 WPM ghost as Sebastian’s average typing speed. Keep the passage large and centered on a solid background. The heading and live play omit the elapsed timer, passage length, and win threshold. Show a server-synchronized 3, 2, 1 countdown before input unlocks. Clearly label lifetime counters as global and separate the leaderboard visually. Show a small Tab then Enter restart hint. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
+Title the challenge “Speed Type Test.” Ask “Can you beat me in a typing speed test?” and identify the 100 WPM ghost as Sebastian’s average typing speed. Keep the passage large and centered on a solid background. The heading explains that 100 WPM is Sebastian’s average and that matching it with at least 85% accuracy wins. Omit the elapsed timer and passage length. Start timing and the pace caret on the first typed letter, without a countdown. Outline the input only when focused. Place global stats to the left and monthly leaderboard to the right on desktop. Clearly label lifetime counters as global and separate the leaderboard visually. Show a small Tab then Enter restart hint. Time the attempt internally for the score and the ghost. Add sound controls once the recordings are available. Explain ranked rules when ranked play ships.
 
 Place the challenge directly below Featured Experiences, above the footer. Use a centered passage with a compact leaderboard on the right when there is enough room and below on narrower screens. Show an honest coming-soon state until ranked data exists. Put three lowercase key rows and a spacebar below the desktop passage. Use flat keycaps that light up as they are pressed. Phones use the native keyboard.
 
@@ -21,7 +21,7 @@ After a test, immediately show estimated WPM and accuracy above the passage with
 | Length, confirmed | Up to 25 words from one or more sentences | Keep the passage-completion format and the 100 WPM pacer |
 | Format, interpreted | Finish the assigned passage; measure elapsed time | Replaces the earlier fixed 30-second proposal |
 | Text, confirmed | Lowercase letters and spaces; no punctuation or numeric digits | Normalize passages before display; case and punctuation are not challenges |
-| Start | Explicit Start action, server acceptance, then a short 3-second countdown | Clear counted attempt and fixed timing |
+| Start | First typed letter on a server-prepared passage | Clear counted attempt and fixed timing |
 | Threshold | Unrounded verified WPM at least 100 | Require visitors to match or exceed the 100 WPM pace |
 | Completion | Advance on Space after at least one letter, including an incorrect or incomplete word. Ignore Space on an empty word. End after the last word is correct or submitted with Space. | All assigned word positions are traversed. Correct words earn speed credit. |
 | Accuracy | Unrounded accuracy at least 85% | Sebastian confirmed both thresholds |
@@ -40,7 +40,7 @@ Use five characters as one standardized word. Only exact-match words earn credit
 
 Normalize case and ignore punctuation. Use one space per submitted word. Ignore leading and consecutive spaces so empty words cannot advance the race. A trailing Space can submit the last word but does not earn speed credit. Error correction consumes time. The server-side version should replay the same input rules before it credits a result.
 
-Ranked timing proposal: measure from the scheduled end of the countdown to the final accepted input that completes the passage, excluding the countdown and bounded network transport delay. The server validates elapsed-time claims against its own timestamps and checkpoint arrivals; it never trusts a submitted WPM. Client timing remains forgeable, so plausibility checks are deterrence rather than proof of human typing.
+Ranked timing proposal: measure from the first typed letter to the final accepted input that completes the passage, excluding bounded network transport delay. The server validates elapsed-time claims against its own timestamps and checkpoint arrivals; it never trusts a submitted WPM. Client timing remains forgeable, so plausibility checks are deterrence rather than proof of human typing.
 
 Example: 150 credited characters in 18 seconds gives exactly 100 WPM and wins if accuracy is at least 85%. Compare both unrounded ratios.
 
@@ -56,7 +56,7 @@ Compare the player’s correctly entered prefix with the pace position and show 
 
 ## Attempt outcomes and public statistics
 
-- One server-accepted Start creates one counted attempt, even if the visitor then leaves during the countdown.
+- One server-accepted first-key start creates one counted attempt, even if the visitor then leaves; preparation alone never counts.
 - A completed, valid test at or above the threshold is a win. A completed test below it is a loss. Confirmed fraud counts as a loss, including when it is found after a win was recorded.
 - A started but unfinished test becomes a loss on explicit abandonment or server expiration. Closing the page cannot erase it.
 - Rejected start requests, pre-start loading, and failed pre-start checks are not started attempts.
@@ -87,7 +87,7 @@ Proposed assignment: the server-validated completion time determines the month. 
 
 ## Mobile input
 
-Use a real, labeled input/textarea with a normal focus path. Open/focus it directly in the user's Start gesture, before awaiting network work, so mobile browsers can open their keyboard. Keep it focused while the countdown starts. Use `beforeinput`, `input`, and composition handling; desktop `keydown` alone will not cover software keyboards.
+Use a real, labeled input/textarea with a normal focus path. Open/focus it directly in the user's Start gesture, before awaiting network work, so mobile browsers can open their keyboard. Keep it focused while the first-key start is acknowledged. Use `beforeinput`, `input`, and composition handling; desktop `keydown` alone will not cover software keyboards.
 
 Request autocorrect, autocapitalization, spellcheck, and autocomplete off, while acknowledging these settings are not fully enforceable on every keyboard. Distinguish a known paste/drop operation from legitimate composition or replacement input. Do not reject every multi-character input event as cheating. A successful composition should score once and should not play a burst of one sound per inserted character.
 
@@ -107,6 +107,8 @@ Paste, drag/drop insertion, and identifiable auto-fill of the ranked response ar
 
 ## Game states to design
 
-Ready, preparing, counted countdown, running, verifying/retrying result, won, lost, initials entry, rank changed, rate limited, stale live data, and unavailable service. Before a counted start, an unavailable backend leaves an honest unavailable state; there is no separate practice mode.
+Ready, preparing, running, verifying/retrying result, won, lost, initials entry, rank changed, rate limited, stale live data, and unavailable service. Before a counted start, an unavailable backend leaves an honest unavailable state; there is no separate practice mode.
 
 See [backend](../engineering/game-backend.md) for persistence and validation and [roadmap](../planning/roadmap.md) for acceptance tests.
+
+The pace caret jumps forward by the uncredited target word and separator when the visitor submits an incorrect word, and adjusts back if the word is corrected.
