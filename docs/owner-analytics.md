@@ -1,6 +1,6 @@
 # Owner analytics
 
-The dashboard is at `/admin/analytics` with Overview and Details tabs. It requires a verified GitHub OAuth identity matching the configured stable numerical owner ID. It is excluded from public navigation and indexing, uses private/no-store responses, and checks the owner before reading aggregates. The database's private schema and RPC grants deny both anonymous and ordinary authenticated roles.
+The dashboard is at `/admin` (the former `/admin/analytics` redirects here) with Overview and Details tabs. It requires a verified GitHub OAuth identity matching the configured stable numerical owner ID. It is excluded from public navigation and indexing, uses private/no-store responses, and checks the owner before reading aggregates. The database's private schema and RPC grants deny both anonymous and ordinary authenticated roles.
 
 ## Collection and privacy
 

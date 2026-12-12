@@ -8,7 +8,7 @@ import { analyticsOrigin } from "./analytics-server";
 
 export const ownerCookie = "__Host-port-owner";
 export const stateCookie = "__Host-port-owner-state";
-export const ownerPath = "/admin/analytics";
+export const ownerPath = "/admin";
 export const authPath = "/api/analytics/auth";
 
 export function ownerConfig() {

@@ -10,7 +10,10 @@
   width: min(94%, 1240px);
 }
 .login {
-  max-width: 520px;
+  max-width: 440px;
+  margin: auto;
+  text-align: center;
+  justify-items: center;
   min-height: 280px;
   display: grid;
   align-content: center;
@@ -22,12 +25,6 @@
   font-weight: 720;
   letter-spacing: -0.04em;
   margin: 6px 0 8px;
-}
-.eyebrow {
-  color: #91b7ff;
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.16em;
 }
 .muted,
 .note {
@@ -262,4 +259,39 @@
   .chart {
     gap: 1px;
   }
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.primary,
+.secondary,
+.tabs a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.primary {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.secondary {
+  border-radius: 12px;
+}
+.primary:hover {
+  background: #bcdaff;
+}
+.secondary:hover,
+.tabs a:not([aria-current]):hover {
+  background: #304569;
+}
+.dashboard {
+  border: none;
+  background: transparent;
+  padding-inline: 0;
+  margin: 0 auto;
 }

@@ -82,11 +82,16 @@ test("owner session checks stable identity, signature, expiry and configuration"
 test("anonymous dashboard does not render reports or cache private HTML", async ({
   page,
 }) => {
-  const response = await page.goto("/admin/analytics");
+  const response = await page.goto("/admin");
   await expect(
     page.getByRole("heading", { name: "Owner analytics" }),
   ).toBeVisible();
   await expect(page.getByText("Traffic over time")).toHaveCount(0);
+  await expect(page.locator(".site-header,.footer-band")).toHaveCount(0);
+  await expect(page.getByText(/PORT \/ PRIVATE/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /View site/ })).toBeVisible();
+  await page.goto("/admin/analytics");
+  await expect(page).toHaveURL(/\/admin$/);
   expect(response?.headers()["cache-control"]).toContain("no-store");
   expect(response?.headers()["x-robots-tag"]).toContain("noindex");
 });
@@ -104,6 +109,9 @@ test("on-site buttons identify their exact placement and privacy controls are ac
   await expect(
     page.locator('a[data-analytics="featured"][href="/projects/permanence"]'),
   ).toHaveCount(1);
+  await expect(page.locator('.site-footer a[href="/privacy"] svg')).toHaveCount(
+    1,
+  );
   await page.goto("/privacy");
   await expect(
     page.getByRole("button", { name: "Opt out of analytics" }),

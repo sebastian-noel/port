@@ -1,5 +1,6 @@
 import { pageMetadata } from "../_lib/site";
 import { AnalyticsPreference } from "./preferences";
+import styles from "./privacy.module.css";
 
 export const metadata = pageMetadata(
   "Privacy",
@@ -9,36 +10,32 @@ export const metadata = pageMetadata(
 
 export default function Privacy() {
   return (
-    <article className="wrap prose">
-      <header className="page-heading">
-        <h1>Privacy</h1>
-      </header>
+    <article className={styles.page}>
+      <h1>Privacy</h1>
       <p>
-        In locations where analytics is enabled, this portfolio uses first-party
-        aggregate statistics to understand which pages and links are useful and
-        how visitors interact with the typing challenge. Analytics is optional
-        and can be turned off below.
-      </p>
-      <p>
-        Counts include public page views, button placement, case-study opens,
-        typing starts and completions, and mobile-sized or desktop-sized
-        layouts. Analytics does not store IP addresses, full referrers, search
-        terms, typing input, names, emails, or tracking identifiers. A random
-        event identifier prevents duplicate counting and is retained for at most
-        two calendar days. Daily counts are retained for up to 13 months.
-      </p>
-      <p>
-        The ranked typing game uses its own session and anti-abuse mechanisms to
-        operate the competition. Analytics does not read or join that session.
-        The hosting platform supplies a coarse country code to restrict
-        collection to approved locations; analytics does not retain it. Hosting
-        and database providers process requests to deliver this site; external
-        links and embedded media have their own privacy practices.
+        Where enabled, I count page views, link clicks and typing test activity
+        by screen size to improve this site. Analytics uses no tracking cookies
+        and stores no IP addresses or typed text.
       </p>
       <AnalyticsPreference />
-      <p>
-        Contact: <a href="mailto:sebastian@snoel.dev">sebastian@snoel.dev</a>.
-      </p>
+      <details>
+        <summary>How data is handled</summary>
+        <p>
+          Your country code determines whether analytics can run. I don’t save
+          it. Random event IDs prevent double counting for up to two calendar
+          days. Daily totals last up to 13 months.
+        </p>
+        <p>
+          Opting out saves your choice in a cookie for one year. I also respect
+          Global Privacy Control and Do Not Track.
+        </p>
+        <p>
+          Ranked typing uses a separate session and checks input to verify
+          scores. Hosting providers process site requests. External sites and
+          embedded media have their own privacy policies.
+        </p>
+      </details>
+      <a href="mailto:sebastian@snoel.dev">Contact me about privacy</a>
     </article>
   );
 }
