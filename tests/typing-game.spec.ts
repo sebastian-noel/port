@@ -162,6 +162,18 @@ test("space advances an unfinished word, the ghost interpolates, and Tab then En
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("");
   await expect(prompt).not.toHaveText(opening);
+  // Restart assigns a different passage and remounts its track. The ghost must
+  // advance without a typo or any input to trigger a second layout effect.
+  await expect(ghost).toBeVisible();
+  const restartGhost = await ghost.evaluate(
+    (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+  );
+  await page.clock.runFor(64);
+  expect(
+    await ghost.evaluate(
+      (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41,
+    ),
+  ).toBeGreaterThan(restartGhost);
   await expect(game.getByLabel("Global typing statistics")).toContainText(
     "2Global attempts",
   );

@@ -421,7 +421,6 @@ export function TypingGame() {
                     />
                   ))}
                   <TypingGhost
-                    trackRef={trackRef}
                     passage={passage.text}
                     layoutKey={layoutKey}
                     startedAt={
