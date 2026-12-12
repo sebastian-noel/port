@@ -96,6 +96,7 @@ test("anonymous dashboard does not render reports or cache private HTML", async 
   await page.goto("/admin/analytics");
   await expect(page).toHaveURL(/\/admin$/);
   expect(response?.headers()["cache-control"]).toContain("no-store");
+  expect(response?.headers()["referrer-policy"]).toBe("same-origin");
   expect(response?.headers()["x-robots-tag"]).toContain("noindex");
 });
 
