@@ -498,6 +498,8 @@
 }
 .globalPanel {
   grid-column: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 14px 14px 14px 0;
   border-inline-end: 1px solid #a0c9e94d;
 }
@@ -600,7 +602,12 @@
   .globalStats {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
+  }
+  .globalStats > div {
+    flex: 1 1 5rem;
+    min-width: 0;
   }
   .leaderboard {
     padding: 16px 0 0;
