@@ -61,10 +61,6 @@ export function validEvent(input: unknown): input is AnalyticsEvent {
   );
   if (e.path.startsWith("/projects/") && !project) return false;
   if (e.kind === "page_view") return e.placement === "" && e.target === "";
-  if (
-    ["typing_start", "typing_participant", "typing_complete"].includes(e.kind)
-  )
-    return e.path === "/" && e.placement === "" && e.target === "";
   if (e.kind === "case_study_click")
     return (
       projects.some((entry) => entry.slug === e.target) &&

@@ -1,5 +1,5 @@
 .workspace {
-  background: #111c30;
+  background: var(--canvas);
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);

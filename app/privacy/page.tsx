@@ -13,29 +13,32 @@ export default function Privacy() {
     <article className={styles.page}>
       <h1>Privacy</h1>
       <p>
-        Where enabled, I count page views, link clicks and typing test activity
-        by screen size to improve this site. Analytics uses no tracking cookies
-        and stores no IP addresses or typed text.
+        Where enabled, I count page views and link clicks by device type to see
+        which parts of the site people use. These counts don’t use tracking
+        cookies or store IP addresses.
       </p>
       <AnalyticsPreference />
       <details>
         <summary>How data is handled</summary>
         <p>
-          Your country code determines whether analytics can run. I don’t save
-          it. Random event IDs prevent double counting for up to two calendar
-          days. Daily totals last up to 13 months.
+          I use your country code to check whether analytics can run, then
+          discard it. Random event IDs prevent duplicate counts for up to two
+          calendar days. I keep daily totals for up to 13 months.
         </p>
         <p>
-          Opting out saves your choice in a cookie for one year. I also respect
-          Global Privacy Control and Do Not Track.
+          If you opt out, a cookie remembers your choice for one year. I also
+          respect Global Privacy Control and Do Not Track.
         </p>
         <p>
-          Ranked typing uses a separate session and checks input to verify
-          scores. Hosting providers process site requests. External sites and
-          embedded media have their own privacy policies.
+          Hosting providers process site requests. External links and embedded
+          media have their own privacy policies.
         </p>
       </details>
-      <a href="mailto:sebastian@snoel.dev">Contact me about privacy</a>
+      <p>
+        Contact me about privacy
+        <br />
+        <a href="mailto:sebastian@snoel.dev">sebastian@snoel.dev</a>
+      </p>
     </article>
   );
 }

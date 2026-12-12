@@ -15,9 +15,6 @@ export const dynamic = "force-dynamic";
 type Row = Omit<AnalyticsEvent, "id"> & { day: string; count: number };
 type Group = { label: string; count: number };
 const format = (n: number) => n.toLocaleString("en-US");
-const percentage = (n: number, total: number) =>
-  total ? Math.round((n * 100) / total) + "%" : "—";
-
 function group(rows: Row[], label: (row: Row) => string): Group[] {
   const result = new Map<string, number>();
   for (const row of rows) {
@@ -87,7 +84,7 @@ function Ranking({
           </tbody>
         </table>
       ) : (
-        <p className={styles.empty}>No activity recorded for this period.</p>
+        <p className={styles.empty}>No data for this period.</p>
       )}
     </section>
   );
@@ -162,10 +159,7 @@ function Dashboard({
     selected.filter((row) => row.kind === kind);
   const total = (kind: Row["kind"]) =>
     events(kind).reduce((sum, row) => sum + Number(row.count), 0);
-  const views = total("page_view"),
-    starts = total("typing_start"),
-    participants = total("typing_participant"),
-    completed = total("typing_complete");
+  const views = total("page_view");
   const trendMap = new Map(
     group(events("page_view"), (row) => row.day).map((row) => [
       row.label,
@@ -178,16 +172,10 @@ function Dashboard({
   }));
   const max = Math.max(1, ...trend.map((row) => row.count));
   const cards = [
-    ["Page views", views, "Includes repeat views"],
-    ["Resume clicks", total("resume_click"), "PDF button activations"],
-    ["GitHub clicks", total("github_click"), "Profiles and repositories"],
-    ["LinkedIn clicks", total("linkedin_click"), "Profiles and project posts"],
-    ["Typing participants", participants, "Distinct loaded page sessions"],
-    [
-      "Case-study opens",
-      total("case_study_click"),
-      "Featured and catalog clicks",
-    ],
+    ["Resume clicks", total("resume_click")],
+    ["Case-study opens", total("case_study_click")],
+    ["GitHub clicks", total("github_click")],
+    ["LinkedIn clicks", total("linkedin_click")],
   ] as const;
   const url = (nextDays: number, nextDevice: string, nextDetail: boolean) =>
     `?days=${nextDays}&device=${nextDevice}&view=${nextDetail ? "details" : "overview"}`;
@@ -246,107 +234,80 @@ function Dashboard({
         </div>
       </div>
       {!analyticsCollecting() && (
-        <p className={styles.notice}>
-          Collection is off. Existing reports remain readable; no new events are
-          accepted.
-        </p>
+        <p className={styles.notice}>Collection is off</p>
       )}
-      <div className={styles.metrics}>
-        {cards.map(([label, value, note]) => (
-          <section key={label} className={styles.metric}>
-            <span>{label}</span>
-            <strong>{format(value)}</strong>
-            <small>{note}</small>
-          </section>
-        ))}
+      <div className={styles.summary}>
+        <section className={styles.traffic}>
+          <div className={styles.chartHeader}>
+            <div>
+              <h2>Page views</h2>
+              <strong>{format(views)}</strong>
+            </div>
+            <span>Daily · Eastern time</span>
+          </div>
+          <div
+            className={styles.chart}
+            role="img"
+            aria-label={trend
+              .map((row) => row.day + ": " + row.count)
+              .join("; ")}
+          >
+            {trend.map((row) => (
+              <div
+                key={row.day}
+                className={styles.barSlot}
+                title={row.day + ": " + format(row.count) + " views"}
+              >
+                <div
+                  className={styles.bar}
+                  data-peak={row.count === max}
+                  style={{
+                    height: row.count
+                      ? Math.max(2, (row.count / max) * 100) + "%"
+                      : "2px",
+                    opacity: row.count ? 1 : 0.25,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className={styles.axis}>
+            <span>{trend[0]?.day}</span>
+            <span>{trend.at(-1)?.day}</span>
+          </div>
+        </section>
+        <div className={styles.metrics}>
+          {cards.map(([label, value]) => (
+            <section key={label} className={styles.metric}>
+              <h2>{label}</h2>
+              <strong>{format(value)}</strong>
+            </section>
+          ))}
+        </div>
       </div>
       {!detail ? (
-        <>
-          <section className={styles.panel}>
-            <div className={styles.chartHeader}>
-              <div>
-                <h2>Traffic over time</h2>
-                <p className={styles.muted}>Daily page views · Eastern time</p>
-              </div>
-              <strong>{format(views)} views</strong>
-            </div>
-            <div
-              className={styles.chart}
-              role="img"
-              aria-label={trend
-                .map((row) => row.day + ": " + row.count)
-                .join("; ")}
-            >
-              {trend.map((row) => (
-                <div
-                  key={row.day}
-                  className={styles.barSlot}
-                  title={row.day + ": " + format(row.count) + " views"}
-                >
-                  <div
-                    className={styles.bar}
-                    style={{
-                      height: row.count
-                        ? Math.max(2, (row.count / max) * 100) + "%"
-                        : "2px",
-                      opacity: row.count ? 1 : 0.25,
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className={styles.axis}>
-              <span>{trend[0]?.day}</span>
-              <span>{trend.at(-1)?.day}</span>
-            </div>
-          </section>
-          <div className={styles.columns}>
-            <Ranking
-              title="Most visited pages"
-              data={group(events("page_view"), (row) =>
-                displayPath(row.path),
-              ).slice(0, 7)}
-            />
-            <Ranking
-              title="Most opened case studies"
-              caption="Clicks from Home and Projects."
-              data={group(events("case_study_click"), (row) =>
-                projectLabel(row.target),
-              ).slice(0, 7)}
-            />
-            <Ranking
-              title="Device breakdown"
-              caption="Based on layout width, not device fingerprinting."
-              data={group(events("page_view"), (row) =>
-                row.device === "mobile" ? "Mobile-sized" : "Desktop-sized",
-              )}
-            />
-            <section className={styles.panel}>
-              <h2>Typing challenge</h2>
-              <p className={styles.muted}>
-                Best-effort engagement; not ranked game results.
-              </p>
-              <dl className={styles.funnel}>
-                <div>
-                  <dt>Participating page sessions</dt>
-                  <dd>{format(participants)}</dd>
-                </div>
-                <div>
-                  <dt>Attempts started</dt>
-                  <dd>{format(starts)}</dd>
-                </div>
-                <div>
-                  <dt>Passages completed</dt>
-                  <dd>{format(completed)}</dd>
-                </div>
-                <div>
-                  <dt>Completion / starts</dt>
-                  <dd>{percentage(completed, starts)}</dd>
-                </div>
-              </dl>
-            </section>
-          </div>
-        </>
+        <div className={styles.overview}>
+          <Ranking
+            title="Most visited pages"
+            data={group(events("page_view"), (row) =>
+              displayPath(row.path),
+            ).slice(0, 7)}
+          />
+          <Ranking
+            title="Top case studies"
+
+            data={group(events("case_study_click"), (row) =>
+              projectLabel(row.target),
+            ).slice(0, 7)}
+          />
+          <Ranking
+            title="Device breakdown"
+            caption="Page views by layout"
+            data={group(events("page_view"), (row) =>
+              row.device === "mobile" ? "Mobile-sized" : "Desktop-sized",
+            )}
+          />
+        </div>
       ) : (
         <div className={styles.columns}>
           <Ranking
@@ -375,30 +336,11 @@ function Dashboard({
             title="LinkedIn buttons"
             data={group(events("linkedin_click"), placement)}
           />
-          <Ranking
-            title="Typing engagement by layout"
-            data={group(
-              selected.filter((row) => row.kind.startsWith("typing_")),
-              (row) =>
-                row.device +
-                " · " +
-                ({
-                  typing_start: "Attempts",
-                  typing_participant: "Participating page sessions",
-                  typing_complete: "Completions",
-                }[
-                  row.kind as
-                    "typing_start" | "typing_participant" | "typing_complete"
-                ] ?? row.kind),
-            )}
-          />
         </div>
       )}
       <footer className={styles.note}>
-        All counts are aggregated. A participating page session is counted once
-        per loaded document, and may represent the same person on another visit.
-        Blocked analytics, privacy choices, bots and failed delivery affect
-        coverage. Clicks do not prove that an external destination was read.
+        Views include repeat visits. Clicks count button presses, even if the
+        destination never loads.
       </footer>
     </div>
   );

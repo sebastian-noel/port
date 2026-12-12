@@ -7,10 +7,7 @@ export type EventKind =
   | "resume_click"
   | "github_click"
   | "linkedin_click"
-  | "case_study_click"
-  | "typing_start"
-  | "typing_participant"
-  | "typing_complete";
+  | "case_study_click";
 
 export type AnalyticsEvent = {
   id: string;
