@@ -26,7 +26,7 @@ Browser storage/access laws vary. No collection is enabled by default. The brows
    - `PORT_OWNER_GITHUB_CLIENT_ID` and `PORT_OWNER_GITHUB_CLIENT_SECRET`: OAuth application values.
    - `PORT_OWNER_GITHUB_ID`: verified numerical GitHub account ID.
    - `PORT_OWNER_SESSION_SECRET`: random secret of at least 48 characters, generated securely and unique to this environment.
-   - `ANALYTICS_SUPABASE_URL` and `ANALYTICS_SUPABASE_SERVICE_KEY`: isolated Supabase server credentials.
+   - `ANALYTICS_SUPABASE_URL` and `ANALYTICS_SUPABASE_SERVICE_KEY`: isolated Supabase server credentials. On the exact rehearsal origin only, leaving both unset uses the existing rehearsal Supabase server credentials. Analytics uses separate tables and does not read typing sessions.
 4. Confirm owner sign-in, non-owner denial, logout, no-store headers, egress, scheduled pruning, and reports with synthetic data. Test public navigation with the collector blocked. Keep the sample traffic out of production.
 5. Once approved, set `PORT_ANALYTICS_ALLOWED_COUNTRIES` to the comma-separated ISO country codes reviewed for banner-free collection (proposed initial scope: `US`; leave unset until reviewed). Explicitly enable both `PORT_ANALYTICS_ENABLED=true` (server kill switch) and `NEXT_PUBLIC_PORT_ANALYTICS_ENABLED=true` (build-time browser switch), then redeploy. Leaving either unset prevents collection. A server kill-switch deployment stops writes even from an older client. Separately configure production with its own OAuth app, database, and signing secret only after release/migration approval.
 

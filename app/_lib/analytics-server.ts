@@ -113,8 +113,17 @@ export async function analyticsRpc<T>(
   name: string,
   args: Record<string, unknown>,
 ): Promise<T> {
-  const url = process.env.ANALYTICS_SUPABASE_URL;
-  const key = process.env.ANALYTICS_SUPABASE_SERVICE_KEY;
+  // Rehearsal shares the existing Supabase project, with separate schemas and RPCs.
+  const shared =
+    analyticsOrigin() === "https://port-rehearsal.vercel.app" &&
+    !process.env.ANALYTICS_SUPABASE_URL &&
+    !process.env.ANALYTICS_SUPABASE_SERVICE_KEY;
+  const url = shared
+    ? process.env.TYPING_SUPABASE_URL
+    : process.env.ANALYTICS_SUPABASE_URL;
+  const key = shared
+    ? process.env.TYPING_SUPABASE_SERVICE_KEY
+    : process.env.ANALYTICS_SUPABASE_SERVICE_KEY;
   if (!url || !key || new URL(url).protocol !== "https:")
     throw new Error("Analytics unavailable");
   const response = await fetch(new URL("/rest/v1/rpc/" + name, url), {
