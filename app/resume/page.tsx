@@ -12,6 +12,8 @@ export default function Resume() {
         <h1>Resume</h1>
       </header>
       <a
+        data-analytics="resume-page"
+        data-analytics-target="pdf"
         className="button"
         href="/resume.pdf"
         target="_blank"

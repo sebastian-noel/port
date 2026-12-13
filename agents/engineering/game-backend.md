@@ -1,6 +1,32 @@
 # Typing game backend and realtime data
 
-Status: Supabase Free is the selected backend. Detailed implementation remains proposed. No database, endpoint, or account has been created.
+Status: Supabase Free is the selected backend. The first migration adds private
+rules, passages, attempts, and totals. Starts default to paused with no rule
+version selected. The hosted project setup and the remaining design below are
+pending.
+
+## Database foundation
+
+[Issue #147](https://github.com/sebastian-noel/port/issues/147) adds server-only database functions. `typing_start` assigns a passage and counts one
+start for an idempotency key bound to a server-derived session digest. It allows
+one pending attempt per session and returns existing attempts even during a
+pause. A new request may replace a named attempt owned by that session. An
+unfinished replacement target is settled as a loss in the same transaction
+that counts the new start. A completed target keeps its result. `typing_expire` settles due pending attempts in bounded batches and
+updates lifetime totals in the same transaction. `typing_settle_verified`
+locks the attempt, checks the score and timing bounds, and persists the result
+with its counter changes. `typing_stats` returns aggregate counts and the win
+rate to the server. The replay module derives score inputs from ordered edits
+and server-recorded receipt times. The batch migration ([Issue #153](https://github.com/sebastian-noel/port/issues/153))
+stores at most 32 ordered batches of up to 64 normalized edits with database
+receipt times. Identical retries preserve the receipt; conflicting retries,
+sequence gaps, foreign-session access and writes outside the attempt window
+are rejected. `typing_read_replay` returns the owned attempt's timing and
+ordered edits together with a revision. `typing_settle_replay` locks the row
+and checks that revision before accepting trusted replay-derived counts;
+the earlier settlement function is no longer callable by the service role.
+Issue #154 adds the ranked-only HTTP lifecycle, public snapshot, monthly claims, moderation, rate limits and maintenance. The browser polls the sanitized snapshot every five seconds while the game is visible and refreshes immediately after starts and results; no raw attempt records are public. Hosted migration and Cron scheduling are operational steps. The migrations ship without a live rule or
+passage seed. Exercise them using the [local database guide](../../docs/ranked-typing.md).
 
 ## Selected backend
 
@@ -38,13 +64,13 @@ The browser cannot write scores/counters/initials directly to public database ta
 | `public_game_state` | Current rule/month, reset instant, lifetime totals, sanitized monthly top-10 JSON, monotonic revision, updated timestamp | Public read, server write |
 | `request_limits` | Short-lived keyed request windows and counts, if using the SQL limiter | Server only |
 
-Use database constraints for unique start keys, batch sequences, and leaderboard attempts; validate `won` and score at least 101 again in the claim transaction. Store scoring inputs sufficient for validation, not unrestricted keylogs. Do not retain submitted data unrelated to the generated prompt. Proposed retention: delete detailed input batches after 7 days unless flagged for a short review; retain compact monthly results and accounting data within the free storage budget. Archive reconciled older counters before pruning attempts; never delete the only basis for checking lifetime totals.
+Use database constraints for unique start keys, batch sequences, and leaderboard attempts; validate `won` and score at least 100 WPM and 85% accuracy again in the claim transaction. Store scoring inputs sufficient for validation, not unrestricted keylogs. Do not retain submitted data unrelated to the generated prompt. Proposed retention: delete detailed input batches after 7 days unless flagged for a short review; retain compact monthly results and accounting data within the free storage budget. Archive reconciled older counters before pruning attempts; never delete the only basis for checking lifetime totals.
 
 ## Lifecycle
 
 1. **Prepare locally:** load the game, show rules, establish an anonymous browser session, load sound if enabled, and check readiness. No counted attempt yet.
 2. **Accept Start:** enforce request limits, origin/session checks, and any required server-verified Turnstile challenge. In one transaction, check the ranked-start setting, create the attempt, and increment `total_starts` and `pending`. Return the existing result for a repeated idempotency key with the same payload even when new starts are paused. A changed payload using that key is rejected. [Degraded operation](release-operations.md#monitoring-and-degraded-operation)
-3. **Schedule timing:** proposal is a 3-second countdown after acceptance, then elapsed-time passage entry. Persist the scheduled start and an abandonment deadline, proposed 120 seconds later, with a 15-second final transport grace. The timeout is not the test duration. Sync a monotonic client clock to server timing bounds; device wall-clock changes do not extend deadlines.
+3. **Schedule timing:** prepare a passage without counting, then accept the first-key start and begin elapsed-time passage entry without a countdown. Persist the accepted start and an abandonment deadline, proposed 120 seconds later, with a 15-second final transport grace. The timeout is not the test duration. Sync a monotonic client clock to server timing bounds; device wall-clock changes do not extend deadlines.
 4. **Run:** the server assigns a normalized passage of up to 25 words from a versioned pool. Submit bounded sequenced input batches, proposed every 5 seconds, retaining unacknowledged batches for retry. Freeze and flush immediately on passage completion; short tests need not wait for a checkpoint interval. Rendering/input/audio never wait for batch responses.
 5. **Finish:** reconstruct operations and require completion through all assigned word positions. Space advances only after a word has at least one letter. Incorrect or incomplete words earn no credit. Validate reported final-input timing against server start, receipt times, and previous checkpoint envelopes, including a bounded network allowance. Compute WPM from correctly completed word characters, eligible separators, and validated elapsed time; do not use the timeout as denominator. The same validated completion instant determines the leaderboard month. Neither client timestamps nor checkpoint logs prove honest human input.
 6. **Finalize once:** lock/compare the pending row. A valid completed result becomes won or lost; decrement pending and increment the lifetime result counter atomically. Duplicated finish requests return the existing outcome. Only a verified win that currently ranks in its month's top ten can issue a claim ticket, including on an empty board.
@@ -55,14 +81,14 @@ stateDiagram-v2
   [*] --> Preparing
   Preparing --> Active: Server accepts Start
   Preparing --> [*]: Cancel or start rejected
-  Active --> Won: Valid full test at least 101 WPM
-  Active --> Lost: Valid full test under 101 WPM
+  Active --> Won: Valid full test at least 100 WPM and 85% accuracy
+  Active --> Lost: Valid full test under 100 WPM or 85% accuracy
   Active --> Lost: Abort or expiration
   Won --> [*]
   Lost --> [*]
 ```
 
-“Active” includes the counted countdown, passage entry, and bounded result-delivery grace. Closing a tab or losing a network request cannot delete the attempt. Unload beacons are an optimization, never the source of truth. A short focus change does not pause elapsed time or automatically terminate the attempt.
+“Active” includes passage entry, and bounded result-delivery grace. Closing a tab or losing a network request cannot delete the attempt. Unload beacons are an optimization, never the source of truth. A short focus change does not pause elapsed time or automatically terminate the attempt.
 
 Supabase Cron supports sub-minute scheduling; propose a bounded expiration/period-maintenance sweep every 10 seconds. Monitor runs, process indexed batches, and make retries safe. An abandoned attempt settles no later than approximately its 120-second deadline plus transport grace and one sweep while services are available. Retain only bounded cron execution history so frequent no-op jobs do not consume the free database. If Supabase is paused/quota-limited, catch up expired attempts on restoration; do not promise timely updates during an outage. Neither Vercel Hobby's legacy daily Cron Jobs nor its new Schedules beta (minimum recurring interval 15 minutes) can substitute for this frequent sweep. See [Hobby limits](../research/vercel-hobby-limits.md) and [Supabase Cron](https://supabase.com/docs/guides/cron).
 
@@ -85,14 +111,10 @@ Maintain the invariant:
 
 These are lifetime totals across monthly leaderboard periods. Resetting a board changes neither the invariant nor historical outcomes. Use a separate query/filter for monthly analytics if desired.
 
-Proposed public percentage labels:
-
-- Win rate = `100 × wins / (wins + losses)`.
-- Loss rate = `100 × losses / (wins + losses)`.
-- With no settled attempts, show an em dash or “No results yet,” not a division-by-zero value.
-- Show pending separately and label rates “of completed or expired attempts.”
-
-Example: 100 starts, 20 wins, 70 losses, and 10 pending gives 22.2% wins and 77.8% losses among 90 settled attempts. If Sebastian prefers percentages of every start, show 20% wins, 70% losses, and 10% in progress instead. Do not mix denominator conventions. This choice is open in the decision log.
+Show global attempts, verified wins, and win rate. Win rate is
+`100 × wins / total_starts`. Include pending and abandoned races in the
+denominator. With zero starts, show “No results yet.” For example, 100 starts
+with 20 wins, 70 losses, and 10 pending yields a 20% win rate.
 
 Counters and leaderboard snapshots update transactionally with a monotonically increasing revision. Do not optimistically add local global wins, and do not count an accepted API retry twice. A reconciliation job should be able to compare counters against durable attempts and alert on discrepancies.
 
@@ -108,7 +130,7 @@ Counters and leaderboard snapshots update transactionally with a monotonically i
 
 ## Ranking and concurrent initials
 
-Only a winning finish response can include an attempt-bound, month-bound claim ticket, proposed 2 minutes. Require the matching session, finalized `won` result, and verified WPM at least 101. In a transaction, recheck rank among submitted wins in that exact month/ruleset and insert at most one entry per attempt. Use a period/ruleset-level lock or equivalent serializable operation so simultaneous claims cannot both assume the last slot is free. Update the current snapshot atomically when the affected period is current; a late previous-month claim updates its archive only.
+Only a winning finish response can include an attempt-bound, month-bound claim ticket, proposed 2 minutes. Require the matching session, finalized `won` result, and verified WPM at least 100 and accuracy at least 85%. In a transaction, recheck rank among submitted wins in that exact month/ruleset and insert at most one entry per attempt. Use a period/ruleset-level lock or equivalent serializable operation so simultaneous claims cannot both assume the last slot is free. Update the current snapshot atomically when the affected period is current; a late previous-month claim updates its archive only.
 
 The two-letter prompt is optional and does not reserve a slot. Store enough eligible entries to recompute top ten after moderation; publishing only the top ten does not require permanently deleting lower ranked records. Changing initials does not allow another score entry. Preserve successful idempotent responses even after a claim ticket's nominal expiration.
 

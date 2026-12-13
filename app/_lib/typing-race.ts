@@ -1,7 +1,8 @@
 import { typingPassages } from "../_content/typing-passages";
 
 export const ghostWpm = 100;
-export const winWpm = 101;
+export const winWpm = 100;
+export const winAccuracy = 85;
 export const charactersPerWord = 5;
 
 export type PassageId = keyof typeof typingPassages;
@@ -9,7 +10,10 @@ export const initialPassage: PassageId = "permanence-demo";
 const passageIds = Object.keys(typingPassages) as PassageId[];
 
 export function makePassage(id: PassageId) {
-  const text = typingPassages[id];
+  return makePassageFromText(typingPassages[id]);
+}
+
+export function makePassageFromText(text: string) {
   const words = text.split(" ");
   let breaks = [1, 2];
   let widest = text.length;
@@ -99,13 +103,64 @@ export function countNewKeystrokes(
   return { total: end - start, correct };
 }
 
-export function scoreWpm(target: string[], typed: string[], elapsedMs: number) {
-  const correctCharacters = target.reduce((total, word, index) => {
+export function normalizeTypingInput(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z ]/g, "")
+    .replace(/ {2,}/g, " ")
+    .trimStart();
+}
+
+export function isPassageComplete(target: string[], typed: string[]) {
+  const last = target.length - 1;
+  return (
+    typed.length > target.length ||
+    (typed.length === target.length && typed[last] === target[last])
+  );
+}
+
+export function countCreditedCharacters(target: string[], typed: string[]) {
+  return target.reduce((total, word, index) => {
     if (typed[index] !== word) return total;
     return total + word.length + Number(index < target.length - 1);
   }, 0);
+}
 
+export function scoreWpm(target: string[], typed: string[], elapsedMs: number) {
   return (
-    (correctCharacters * 60_000) / charactersPerWord / Math.max(1, elapsedMs)
+    (countCreditedCharacters(target, typed) * 60_000) /
+    charactersPerWord /
+    Math.max(1, elapsedMs)
+  );
+}
+
+// Compare without display rounding; the database uses these same integer ratios.
+export function meetsTypingWin(
+  credit: number,
+  elapsedMs: number,
+  correct: number,
+  total: number,
+) {
+  return (
+    elapsedMs > 0 &&
+    total > 0 &&
+    credit * 12000 >= winWpm * elapsedMs &&
+    correct * 100 >= winAccuracy * total
+  );
+}
+
+// Submitted incorrect words earn no WPM credit, including their separator.
+export function lostWordCredit(
+  target: string[],
+  typed: string[],
+  finished = false,
+) {
+  const submitted = finished ? target.length : typed.length - 1;
+  return target.reduce(
+    (lost, word, index) =>
+      index < submitted && typed[index] !== word
+        ? lost + word.length + Number(index < target.length - 1)
+        : lost,
+    0,
   );
 }

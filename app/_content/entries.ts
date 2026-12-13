@@ -1591,43 +1591,47 @@ export function validateEntries(items: Entry[]) {
 }
 
 validateEntries(records);
-for (const entry of records) {
-  if (
-    entry.demoClip &&
-    (!/^\/media\/[a-z0-9/-]+\.(webm|mp4)$/.test(entry.demoClip) ||
-      !existsSync(`public${entry.demoClip}`))
-  ) {
-    throw new Error(`Invalid demo clip: ${entry.demoClip}`);
-  }
-  if (
-    entry.demoPoster &&
-    (!/^\/media\/[a-z0-9/-]+\.(avif|webp|png|jpg|jpeg)$/.test(
-      entry.demoPoster,
-    ) ||
-      !existsSync(`public${entry.demoPoster}`))
-  ) {
-    throw new Error(`Invalid demo poster: ${entry.demoPoster}`);
-  }
-  for (const photo of [
-    entry.cover,
-    entry.winnerPhoto,
-    ...(entry.gallery ?? []),
-    ...entry.sections.flatMap((section) => section.images ?? []),
-  ]) {
-    if (photo && !photo.placeholder && !existsSync(`public${photo.src}`)) {
-      throw new Error(`Missing cover file: ${photo.src}`);
-    }
-  }
-  for (const { clip } of entry.sections) {
+export function validateEntryMedia() {
+  for (const entry of records) {
     if (
-      clip &&
-      (!/^\/media\/[a-z0-9/-]+\.(webm|mp4)$/.test(clip.src) ||
-        !/^\/media\/[a-z0-9/-]+\.(avif|webp|png|jpg|jpeg)$/.test(clip.poster) ||
-        !clip.caption.trim() ||
-        !existsSync(`public${clip.src}`) ||
-        !existsSync(`public${clip.poster}`))
+      entry.demoClip &&
+      (!/^\/media\/[a-z0-9/-]+\.(webm|mp4)$/.test(entry.demoClip) ||
+        !existsSync(`public${entry.demoClip}`))
     ) {
-      throw new Error(`Invalid section clip: ${clip.src}`);
+      throw new Error(`Invalid demo clip: ${entry.demoClip}`);
+    }
+    if (
+      entry.demoPoster &&
+      (!/^\/media\/[a-z0-9/-]+\.(avif|webp|png|jpg|jpeg)$/.test(
+        entry.demoPoster,
+      ) ||
+        !existsSync(`public${entry.demoPoster}`))
+    ) {
+      throw new Error(`Invalid demo poster: ${entry.demoPoster}`);
+    }
+    for (const photo of [
+      entry.cover,
+      entry.winnerPhoto,
+      ...(entry.gallery ?? []),
+      ...entry.sections.flatMap((section) => section.images ?? []),
+    ]) {
+      if (photo && !photo.placeholder && !existsSync(`public${photo.src}`)) {
+        throw new Error(`Missing cover file: ${photo.src}`);
+      }
+    }
+    for (const { clip } of entry.sections) {
+      if (
+        clip &&
+        (!/^\/media\/[a-z0-9/-]+\.(webm|mp4)$/.test(clip.src) ||
+          !/^\/media\/[a-z0-9/-]+\.(avif|webp|png|jpg|jpeg)$/.test(
+            clip.poster,
+          ) ||
+          !clip.caption.trim() ||
+          !existsSync(`public${clip.src}`) ||
+          !existsSync(`public${clip.poster}`))
+      ) {
+        throw new Error(`Invalid section clip: ${clip.src}`);
+      }
     }
   }
 }

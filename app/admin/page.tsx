@@ -1,0 +1,422 @@
+import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
+import { collectionEntries } from "../_content/entries";
+import { isOwner, ownerConfig, ownerCookie } from "../_lib/analytics-auth";
+import { analyticsCollecting, analyticsRpc } from "../_lib/analytics-server";
+import type { AnalyticsEvent } from "../_lib/analytics-contract";
+import styles from "./analytics/dashboard.module.css";
+
+export const metadata: Metadata = {
+  title: "Private analytics",
+  robots: { index: false, follow: false },
+};
+export const dynamic = "force-dynamic";
+
+type Row = Omit<AnalyticsEvent, "id"> & { day: string; count: number };
+type Group = { label: string; count: number };
+const format = (n: number) => n.toLocaleString("en-US");
+function group(rows: Row[], label: (row: Row) => string): Group[] {
+  const result = new Map<string, number>();
+  for (const row of rows) {
+    const key = label(row);
+    result.set(key, (result.get(key) ?? 0) + Number(row.count));
+  }
+  return [...result]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
+function dateKeys(days: number) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const today = ["year", "month", "day"]
+    .map((type) => parts.find((part) => part.type === type)?.value)
+    .join("-");
+  const start = new Date(today + "T00:00:00Z");
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() - days + i + 1);
+    return date.toISOString().slice(0, 10);
+  });
+}
+
+function Ranking({
+  title,
+  caption,
+  data,
+}: {
+  title: string;
+  caption?: string;
+  data: Group[];
+}) {
+  const max = Math.max(1, ...data.map((row) => row.count));
+  return (
+    <section className={styles.panel}>
+      <h2>{title}</h2>
+      {caption && <p className={styles.muted}>{caption}</p>}
+      {data.length ? (
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.label}>
+                <th scope="row">
+                  <span>{row.label}</span>
+                  <div className={styles.track}>
+                    <div
+                      className={styles.fill}
+                      style={{ width: (row.count / max) * 100 + "%" }}
+                    />
+                  </div>
+                </th>
+                <td>{format(row.count)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className={styles.empty}>No data for this period.</p>
+      )}
+    </section>
+  );
+}
+
+function displayPath(path: string) {
+  if (path === "/") return "Home";
+  const project = collectionEntries("projects").find(
+    (entry) => path === "/projects/" + entry.slug,
+  );
+  return (
+    project?.title ?? path.slice(1).replace(/^./, (char) => char.toUpperCase())
+  );
+}
+
+function placement(row: Row) {
+  const named: Record<string, string> = {
+    header: "Header",
+    footer: "Footer",
+    "mobile-menu": "Mobile menu",
+    about: "About profiles",
+    "resume-page": "Resume page",
+    featured: "Featured project",
+    catalog: "Projects catalog",
+    "study-top": "Case study · top links",
+    "study-bottom": "Case study · bottom links",
+    "study-team": "Case study · team",
+    "experience-resource": "Experience resource",
+  };
+  let target = row.target;
+  if (["study-top", "study-bottom", "study-team"].includes(row.placement)) {
+    const entry = collectionEntries("projects").find(
+      (entry) => row.path === "/projects/" + entry.slug,
+    );
+    target =
+      row.placement === "study-team"
+        ? (entry?.team?.[Number(target)] ?? target)
+        : (entry?.links[Number(target)]?.label ?? target);
+  }
+  if (row.placement === "experience-resource") {
+    const [slug, index] = target.split(":");
+    const entry = collectionEntries("experiences").find(
+      (entry) => entry.slug === slug,
+    );
+    target = entry
+      ? entry.title + " · " + (entry.links[Number(index)]?.label ?? index)
+      : target;
+  }
+  return (
+    (named[row.placement] ?? row.placement) +
+    " · " +
+    displayPath(row.path) +
+    " · " +
+    target
+  );
+}
+
+function Dashboard({
+  rows,
+  days,
+  device,
+  detail,
+}: {
+  rows: Row[];
+  days: number;
+  device: string;
+  detail: boolean;
+}) {
+  const selected =
+    device === "all" ? rows : rows.filter((row) => row.device === device);
+  const events = (kind: Row["kind"]) =>
+    selected.filter((row) => row.kind === kind);
+  const total = (kind: Row["kind"]) =>
+    events(kind).reduce((sum, row) => sum + Number(row.count), 0);
+  const views = total("page_view");
+  const trendMap = new Map(
+    group(events("page_view"), (row) => row.day).map((row) => [
+      row.label,
+      row.count,
+    ]),
+  );
+  const trend = dateKeys(days).map((day) => ({
+    day,
+    count: trendMap.get(day) ?? 0,
+  }));
+  const max = Math.max(1, ...trend.map((row) => row.count));
+  const cards = [
+    ["Resume clicks", total("resume_click")],
+    ["Case-study opens", total("case_study_click")],
+    ["GitHub clicks", total("github_click")],
+    ["LinkedIn clicks", total("linkedin_click")],
+  ] as const;
+  const url = (nextDays: number, nextDevice: string, nextDetail: boolean) =>
+    `?days=${nextDays}&device=${nextDevice}&view=${nextDetail ? "details" : "overview"}`;
+  const projectLabel = (slug: string) =>
+    collectionEntries("projects").find((entry) => entry.slug === slug)?.title ??
+    slug;
+  return (
+    <div className={styles.dashboard}>
+      <header className={styles.header}>
+        <h1>Portfolio analytics</h1>
+        <div className={styles.actions}>
+          <ViewSite />
+          <form method="post" action="/api/analytics/auth/logout">
+            <button className={styles.secondary}>Sign out</button>
+          </form>
+        </div>
+      </header>
+      <div className={styles.controls}>
+        <nav aria-label="Report view" className={styles.tabs}>
+          <a
+            aria-current={!detail ? "page" : undefined}
+            href={url(days, device, false)}
+          >
+            Overview
+          </a>
+          <a
+            aria-current={detail ? "page" : undefined}
+            href={url(days, device, true)}
+          >
+            Details
+          </a>
+        </nav>
+        <div className={styles.filters}>
+          <nav aria-label="Date range" className={styles.tabs}>
+            {[7, 30, 90].map((n) => (
+              <a
+                key={n}
+                aria-current={days === n ? "page" : undefined}
+                href={url(n, device, detail)}
+              >
+                {n} days
+              </a>
+            ))}
+          </nav>
+          <nav aria-label="Device filter" className={styles.tabs}>
+            {["all", "mobile", "desktop"].map((d) => (
+              <a
+                key={d}
+                aria-current={device === d ? "page" : undefined}
+                href={url(days, d, detail)}
+              >
+                {d === "all" ? "All devices" : d[0].toUpperCase() + d.slice(1)}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+      {!analyticsCollecting() && (
+        <p className={styles.notice}>Collection is off</p>
+      )}
+      <div className={styles.summary}>
+        <section className={styles.traffic}>
+          <div className={styles.chartHeader}>
+            <div>
+              <h2>Page views</h2>
+              <strong>{format(views)}</strong>
+            </div>
+            <span>Daily · Eastern time</span>
+          </div>
+          <div
+            className={styles.chart}
+            role="img"
+            aria-label={trend
+              .map((row) => row.day + ": " + row.count)
+              .join("; ")}
+          >
+            {trend.map((row) => (
+              <div
+                key={row.day}
+                className={styles.barSlot}
+                title={row.day + ": " + format(row.count) + " views"}
+              >
+                <div
+                  className={styles.bar}
+                  data-peak={row.count === max}
+                  style={{
+                    height: row.count
+                      ? Math.max(2, (row.count / max) * 100) + "%"
+                      : "2px",
+                    opacity: row.count ? 1 : 0.25,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <div className={styles.axis}>
+            <span>{trend[0]?.day}</span>
+            <span>{trend.at(-1)?.day}</span>
+          </div>
+        </section>
+        <div className={styles.metrics}>
+          {cards.map(([label, value]) => (
+            <section key={label} className={styles.metric}>
+              <h2>{label}</h2>
+              <strong>{format(value)}</strong>
+            </section>
+          ))}
+        </div>
+      </div>
+      {!detail ? (
+        <div className={styles.overview}>
+          <Ranking
+            title="Most visited pages"
+            data={group(events("page_view"), (row) =>
+              displayPath(row.path),
+            ).slice(0, 7)}
+          />
+          <Ranking
+            title="Top case studies"
+
+            data={group(events("case_study_click"), (row) =>
+              projectLabel(row.target),
+            ).slice(0, 7)}
+          />
+          <Ranking
+            title="Device breakdown"
+            caption="Page views by layout"
+            data={group(events("page_view"), (row) =>
+              row.device === "mobile" ? "Mobile-sized" : "Desktop-sized",
+            )}
+          />
+        </div>
+      ) : (
+        <div className={styles.columns}>
+          <Ranking
+            title="Page views by route"
+            data={group(events("page_view"), (row) => displayPath(row.path))}
+          />
+          <Ranking
+            title="Case-study clicks by placement"
+            data={group(
+              events("case_study_click"),
+              (row) =>
+                (row.placement === "featured" ? "Home" : "Catalog") +
+                " · " +
+                projectLabel(row.target),
+            )}
+          />
+          <Ranking
+            title="Resume buttons"
+            data={group(events("resume_click"), placement)}
+          />
+          <Ranking
+            title="GitHub buttons"
+            data={group(events("github_click"), placement)}
+          />
+          <Ranking
+            title="LinkedIn buttons"
+            data={group(events("linkedin_click"), placement)}
+          />
+        </div>
+      )}
+      <footer className={styles.note}>
+        Views include repeat visits. Clicks count button presses, even if the
+        destination never loads.
+      </footer>
+    </div>
+  );
+}
+
+function ViewSite() {
+  return (
+    <form action="/" method="get">
+      <button className={styles.secondary}>View site ↗</button>
+    </form>
+  );
+}
+export default async function AnalyticsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string; device?: string; view?: string }>;
+}) {
+  const config = ownerConfig();
+  const host = (await headers()).get("host");
+  if (
+    !config ||
+    host !== new URL(config.origin).host ||
+    !isOwner((await cookies()).get(ownerCookie)?.value)
+  ) {
+    return (
+      <section className={styles.login}>
+        <h1>Owner analytics</h1>
+
+        {config && host === new URL(config.origin).host ? (
+          <form method="get" action="/api/analytics/auth/login">
+            <button className={styles.primary}>Sign in with GitHub</button>
+          </form>
+        ) : (
+          <p className={styles.muted}>
+            Sign-in is unavailable on this deployment.
+          </p>
+        )}
+        <ViewSite />
+      </section>
+    );
+  }
+  const params = await searchParams;
+  const days = [7, 30, 90].includes(Number(params.days))
+    ? Number(params.days)
+    : 30;
+  const device =
+    params.device === "mobile" || params.device === "desktop"
+      ? params.device
+      : "all";
+  const rows = await analyticsRpc<Row[]>("port_analytics_report", {
+    days,
+  }).catch(() => null);
+  if (rows === null) {
+    return (
+      <section className={styles.login}>
+        <h1>Analytics unavailable</h1>
+        <p>
+          The private analytics database could not be reached. Try again
+          shortly.
+        </p>
+        <form method="get" action="/admin">
+          <button className={styles.primary}>Retry</button>
+        </form>
+        <form method="post" action="/api/analytics/auth/logout">
+          <button className={styles.secondary}>Sign out</button>
+        </form>
+        <ViewSite />
+      </section>
+    );
+  }
+  return (
+    <Dashboard
+      rows={rows}
+      days={days}
+      device={device}
+      detail={params.view === "details"}
+    />
+  );
+}

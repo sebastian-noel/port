@@ -1,0 +1,7 @@
+.workspace {
+  background: var(--canvas);
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 24px 0;
+}

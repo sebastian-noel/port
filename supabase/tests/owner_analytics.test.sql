@@ -1,0 +1,14 @@
+begin;
+select plan(10);
+select ok(not has_schema_privilege('anon', 'port_analytics', 'USAGE'), 'anonymous cannot access analytics schema');
+select ok(not has_schema_privilege('authenticated', 'port_analytics', 'USAGE'), 'signed-in non-owner cannot access analytics schema');
+select ok(not has_function_privilege('anon', 'public.port_analytics_record(jsonb)', 'EXECUTE'), 'anonymous cannot write via RPC');
+select ok(not has_function_privilege('authenticated', 'public.port_analytics_report(integer)', 'EXECUTE'), 'authenticated non-owner cannot read via RPC');
+select ok(not has_function_privilege('anon', 'public.port_analytics_report(integer)', 'EXECUTE'), 'anonymous cannot read via RPC');
+select ok(has_function_privilege('service_role', 'public.port_analytics_report(integer)', 'EXECUTE'), 'server can read aggregate report');
+select is(public.port_analytics_record('[{"id":"ac2e1379-1df7-42df-ae62-4f59fceeda11","kind":"page_view","path":"/","placement":"","target":"","device":"desktop"}]'::jsonb),1,'first event accepted');
+select is(public.port_analytics_record('[{"id":"ac2e1379-1df7-42df-ae62-4f59fceeda11","kind":"page_view","path":"/","placement":"","target":"","device":"desktop"}]'::jsonb),0,'event retry deduplicated');
+select is((select count from port_analytics.daily where kind='page_view' and path='/' and device='desktop'),1::bigint,'aggregate has one view');
+select is(jsonb_array_length(public.port_analytics_report(7)),1,'report contains the aggregate');
+select * from finish();
+rollback;
