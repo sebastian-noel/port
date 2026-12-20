@@ -414,9 +414,12 @@ test("homepage clips leave interaction to the project links", async ({
   page,
 }) => {
   await page.goto("/");
-  for (const slug of ["recall", "greghouse"]) {
+  for (const [slug, file] of [
+    ["recall", "recall-preview"],
+    ["greghouse", "greghouse"],
+  ]) {
     const clip = page.locator(`[data-project="${slug}"] a video`);
-    await expect(clip).toHaveAttribute("data-src", `/media/videos/${slug}.mp4`);
+    await expect(clip).toHaveAttribute("data-src", `/media/videos/${file}.mp4`);
     await expect(clip).toHaveJSProperty("controls", false);
     await expect(clip).toHaveJSProperty("loop", true);
     await expect(clip).toHaveCSS("pointer-events", "none");

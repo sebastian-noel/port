@@ -295,7 +295,7 @@ export const records: Entry[] = [
   {
     collection: "projects",
     slug: "recall",
-    demoClip: "/media/videos/recall.mp4",
+    demoClip: "/media/videos/recall-preview.mp4",
     demoPoster: "/media/recall-glasses.webp",
     featuredSummary:
       "AI memory, built into a pair of glasses. Captures everyday sights and conversations, then turns them into searchable memories you can recall with a question.",
