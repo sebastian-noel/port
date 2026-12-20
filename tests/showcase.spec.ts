@@ -410,6 +410,19 @@ test("mobile leads with Permanence and keeps visible keyboard links", async ({
   await expect(page).toHaveURL(/\/experiences#bny$/);
 });
 
+test("homepage clips leave interaction to the project links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const slug of ["recall", "greghouse"]) {
+    const clip = page.locator(`[data-project="${slug}"] a video`);
+    await expect(clip).toHaveAttribute("data-src", `/media/videos/${slug}.mp4`);
+    await expect(clip).toHaveJSProperty("controls", false);
+    await expect(clip).toHaveJSProperty("loop", true);
+    await expect(clip).toHaveCSS("pointer-events", "none");
+  }
+});
+
 test("showcase stays readable without JavaScript and loads only approved media", async ({
   browser,
 }) => {
@@ -424,7 +437,7 @@ test("showcase stays readable without JavaScript and loads only approved media",
   await expect(page.locator("[data-project]")).toHaveCount(3);
   await expect(
     page.getByText("Video placeholder", { exact: true }),
-  ).toHaveCount(2);
+  ).toHaveCount(0);
   const poster = page.getByRole("img", { name: /Permanence's winning team/ });
   await poster.scrollIntoViewIfNeeded();
   await expect(poster).toBeVisible();

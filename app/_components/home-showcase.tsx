@@ -72,6 +72,11 @@ function FeaturedProject({ entry }: { entry: Entry }) {
                   className={styles.clip}
                   data-src={entry.demoClip}
                   poster={entry.demoPoster}
+                  controls={false}
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  tabIndex={-1}
+                  style={{ pointerEvents: "none" }}
                   muted
                   loop
                   playsInline

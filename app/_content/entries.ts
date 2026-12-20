@@ -295,6 +295,8 @@ export const records: Entry[] = [
   {
     collection: "projects",
     slug: "recall",
+    demoClip: "/media/videos/recall.mp4",
+    demoPoster: "/media/recall-glasses.webp",
     featuredSummary:
       "AI memory, built into a pair of glasses. Captures everyday sights and conversations, then turns them into searchable memories you can recall with a question.",
     demoBrief: "Glasses capturing a moment. A memory recalled on screen.",
@@ -497,6 +499,8 @@ export const records: Entry[] = [
   {
     collection: "projects",
     slug: "greghouse",
+    demoClip: "/media/videos/greghouse.mp4",
+    demoPoster: "/media/greghouse/device-and-garden.webp",
     featuredSummary:
       "A real plant, connected to a shared pixel garden. Soil sensors shape its virtual mood while friends explore, leave messages, and remind you when it needs water.",
     demoBrief: "A real plant. Its pixel garden responding to water.",
