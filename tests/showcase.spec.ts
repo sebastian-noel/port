@@ -415,7 +415,7 @@ test("homepage clips leave interaction to the project links", async ({
 }) => {
   await page.goto("/");
   for (const [slug, file] of [
-    ["recall", "recall-preview"],
+    ["recall", "recall-focus"],
     ["greghouse", "greghouse"],
   ]) {
     const clip = page.locator(`[data-project="${slug}"] a video`);
