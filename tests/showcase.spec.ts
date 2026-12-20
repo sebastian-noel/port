@@ -438,7 +438,13 @@ test("showcase stays readable without JavaScript and loads only approved media",
   await expect(
     page.getByText("Video placeholder", { exact: true }),
   ).toHaveCount(0);
-  const poster = page.getByRole("img", { name: /Permanence's winning team/ });
+  const card = page.locator('[data-project="permanence"]');
+  const poster = card.getByRole("img", { name: /Permanence rover/ });
+  await expect(poster).toHaveAttribute("src", /permanence-opening/);
+  await expect(card.locator("video")).toHaveAttribute(
+    "poster",
+    "/media/permanence-opening.webp",
+  );
   await poster.scrollIntoViewIfNeeded();
   await expect(poster).toBeVisible();
   await expect

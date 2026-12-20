@@ -126,9 +126,8 @@ export const records: Entry[] = [
       },
     ],
     demoClip: "/media/videos/permanence.mp4",
-    demoPoster: "/media/permanence-winners.webp",
-    demoPosterAlt:
-      "Permanence's winning team on stage for Best Overall, NVIDIA, and Hugging Face at Knight Hacks IX.",
+    demoPoster: "/media/permanence-opening.webp",
+    demoPosterAlt: "Permanence rover beside a purple ball and a red cup.",
     visualStudy: true,
     heroCaption:
       "The prototype: an iPhone supplies the eyes, a Jetson runs perception and memory, and an Arduino drives the wheels.",
