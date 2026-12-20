@@ -125,6 +125,7 @@ export const records: Entry[] = [
         logo: "/media/awards/hugging-face.svg",
       },
     ],
+    demoClip: "/media/videos/permanence.mp4",
     demoPoster: "/media/permanence-winners.webp",
     demoPosterAlt:
       "Permanence's winning team on stage for Best Overall, NVIDIA, and Hugging Face at Knight Hacks IX.",

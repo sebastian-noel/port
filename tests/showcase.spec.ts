@@ -415,6 +415,7 @@ test("homepage clips leave interaction to the project links", async ({
 }) => {
   await page.goto("/");
   for (const [slug, file] of [
+    ["permanence", "permanence"],
     ["recall", "recall-focus"],
     ["greghouse", "greghouse"],
   ]) {
