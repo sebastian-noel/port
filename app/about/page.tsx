@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Icon } from "../_components/icons";
 import Link from "next/link";
 import { pageMetadata, site } from "../_lib/site";
@@ -33,9 +34,14 @@ export default function About() {
         <h1>Hi, I’m Sebastian</h1>
       </header>
       <div className="about-columns">
-        <div className="portrait-placeholder tone-coral" aria-hidden="true">
-          S
-        </div>
+        <Image
+          className="about-portrait"
+          src="/media/sebastian-noel.webp"
+          alt="Sebastian Noel holding the Knight Hacks mascot by Lake Eola"
+          width={1080}
+          height={1350}
+          unoptimized
+        />
         <div className="prose">
           <p className="lead">
             I’m interested in what happens when software meets the physical
