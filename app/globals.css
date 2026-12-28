@@ -977,12 +977,10 @@ dialog nav a[aria-current] {
   gap: 60px;
   align-items: start;
 }
-.portrait-placeholder {
-  aspect-ratio: 4 / 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 160px;
+.about-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .prose {
   background: var(--canvas);
@@ -1257,9 +1255,8 @@ dialog nav a[aria-current] {
   .about-columns {
     grid-template-columns: 1fr;
   }
-  .portrait-placeholder {
+  .about-portrait {
     max-width: 360px;
-    font-size: 130px;
   }
   .detail {
     padding-top: 24px;
