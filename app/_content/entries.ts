@@ -1580,7 +1580,9 @@ export function validateEntries(items: Entry[]) {
       entry.published &&
       (entry.placeholder ||
         entry.cover.placeholder ||
-        entry.sections.length === 0)
+        (entry.collection === "projects"
+          ? entry.sections.length === 0
+          : !entry.role?.trim() || !entry.startDate))
     ) {
       throw new Error(`Published record needs real media and body: ${path}`);
     }

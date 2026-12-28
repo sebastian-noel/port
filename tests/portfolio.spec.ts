@@ -641,3 +641,24 @@ test("scroll hint waits for the intro and disappears after scrolling", async ({
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(hint).not.toHaveClass(/is-visible/);
 });
+
+test("experience cards can publish without case-study sections", () => {
+  const project = records.find((entry) => entry.collection === "projects")!;
+  const card: Entry = {
+    ...project,
+    collection: "experiences",
+    role: "Mentor",
+    startDate: "2026-09",
+    published: true,
+    sections: [],
+  };
+  expect(() => validateEntries([card])).not.toThrow();
+  for (const invalid of [
+    { ...card, role: " " },
+    { ...card, startDate: undefined },
+    { ...card, cover: { placeholder: true as const } },
+    { ...project, published: true, sections: [] },
+  ]) {
+    expect(() => validateEntries([invalid])).toThrow(/real media/);
+  }
+});
