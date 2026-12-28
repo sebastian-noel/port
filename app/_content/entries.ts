@@ -99,7 +99,7 @@ export const records: Entry[] = [
     summary:
       "A rover that remembers hidden objects and drives to them using a persistent 3D world map.",
     context: "Robotics · Knight Hacks IX",
-    published: false,
+    published: true,
     featured: true,
     award: "1st Best Overall · 1st NVIDIA · 1st Hugging Face",
     featuredAwards: [
@@ -305,7 +305,7 @@ export const records: Entry[] = [
     summary:
       "Prototype AI glasses that turn everyday sights and conversations into memories you can search by asking a question.",
     context: "Wearables · HackUSF 2026",
-    published: false,
+    published: true,
     featured: true,
     award: "2nd Best Overall",
     featuredAwards: [
@@ -509,7 +509,7 @@ export const records: Entry[] = [
     summary:
       "A real plant connected to a multiplayer pixel garden, where soil readings shape its mood.",
     context: "Connected devices · BloomKnights 2026",
-    published: false,
+    published: true,
     featured: true,
     award: "3rd Best Overall",
     featuredAwards: [
@@ -691,7 +691,7 @@ export const records: Entry[] = [
     summary:
       "A solo or co-op Roblox dungeon adventure with sword and bow classes, a cyber city, and payload progression.",
     context: "Game development · Knight Hacks Project Launch, Spring 2026",
-    published: false,
+    published: true,
     featured: false,
     visualStudy: true,
     heroCaption:
@@ -853,7 +853,7 @@ export const records: Entry[] = [
     summary:
       "A mobile prototype exploring computer vision for rip-current awareness, with beach conditions and scan history.",
     context: "Mobile computer vision · SharkByte 2025",
-    published: false,
+    published: true,
     featured: false,
     visualStudy: true,
     cover: {
@@ -991,7 +991,7 @@ export const records: Entry[] = [
     summary:
       "Practice auto, home, and health insurance emergencies through realistic conversations with an AI voice agent.",
     context: "Conversational learning · ShellHacks 2025",
-    published: false,
+    published: true,
     featured: false,
     visualStudy: true,
     heroCaption: "Choose a topic to begin a guided practice conversation.",
@@ -1118,7 +1118,7 @@ export const records: Entry[] = [
     summary:
       "Enter the ingredients you have and browse up to 100 matching recipes from a recipe database.",
     context: "Recipe search · Knight Hacks VII, 2024",
-    published: false,
+    published: true,
     featured: false,
     visualStudy: true,
     cover: {

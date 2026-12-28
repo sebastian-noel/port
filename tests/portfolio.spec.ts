@@ -19,6 +19,23 @@ const routes = [
     .map((entry) => `/projects/${entry.slug}`),
 ];
 
+test("indexing retains the seven public case studies", () => {
+  const published = visibleEntries(records, true)
+    .filter((entry) => entry.collection === "projects")
+    .map((entry) => entry.slug);
+  expect(published).toEqual(
+    expect.arrayContaining([
+      "permanence",
+      "recall",
+      "greghouse",
+      "tks-revenge",
+      "tidesense",
+      "next-step",
+      "dishdash",
+    ]),
+  );
+});
+
 test("content records validate and publication excludes drafts", () => {
   expect(() => validateEntries(records)).not.toThrow();
   expect(visibleEntries(records, false)).toHaveLength(records.length);
